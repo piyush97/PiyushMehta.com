@@ -18,6 +18,7 @@ export const chatRequestSchema = z.object({
   trigger: z.string().max(50).optional(),
   messageId: z.string().max(100).optional(),
   turnstileToken: z.string().max(4_096).optional(),
+  genui: z.boolean().optional(),
 });
 
 export type ChatMessage = { role: 'user' | 'assistant'; text: string };
@@ -26,10 +27,14 @@ export type ChatMessage = { role: 'user' | 'assistant'; text: string };
  * Validates the wire shape, then returns plain-text turns. The last turn must
  * be a user message within the length cap; older turns are trimmed to the window.
  */
-export function parseChatRequest(
-  raw: unknown,
-):
-  | { ok: true; history: ChatMessage[]; question: string; turnstileToken?: string }
+export function parseChatRequest(raw: unknown):
+  | {
+      ok: true;
+      history: ChatMessage[];
+      question: string;
+      turnstileToken?: string;
+      genui?: boolean;
+    }
   | { ok: false; reason: string } {
   const parsed = chatRequestSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, reason: 'invalid_shape' };
@@ -49,6 +54,7 @@ export function parseChatRequest(
     history: turns.slice(-MAX_HISTORY_TURNS - 1, -1),
     question: last.text,
     turnstileToken: parsed.data.turnstileToken,
+    genui: parsed.data.genui,
   };
 }
 

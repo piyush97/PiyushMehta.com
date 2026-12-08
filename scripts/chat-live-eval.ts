@@ -1,15 +1,21 @@
 #!/usr/bin/env bun
 /**
  * Live eval for Ask Piyush against a running Worker (real model).
- * Run: bunx varlock run -- bun scripts/chat-live-eval.ts [baseUrl]
+ * Run: bunx varlock run -- bun scripts/chat-live-eval.ts [baseUrl] [--genui]
  * Mints session tokens in-process from CHAT_SESSION_SECRET; the secret is never printed.
  * Each case uses its own client IP so per-IP rate limits do not skew results.
+ * --genui runs the site cases in cards mode (ADR-0005): same checks, plus every answer must be a
+ * valid OpenUI Lang program for the cards library. Post cases are skipped (no cards in post scope).
  */
+import { createParser } from '@openuidev/lang-core';
+import { askLibrary } from '../src/components/chat/openui-library';
 import { checkOutput } from '../src/utils/chat/guard';
 import type { ChatTrace } from '../src/utils/chat/pipeline';
 import { signSession } from '../src/utils/chat/session';
 
-const BASE = process.argv[2] ?? 'http://localhost:4321';
+const args = process.argv.slice(2);
+const GENUI = args.includes('--genui');
+const BASE = args.find((a) => !a.startsWith('--')) ?? 'http://localhost:4321';
 const SECRET = process.env.CHAT_SESSION_SECRET;
 if (!SECRET) {
   console.error('CHAT_SESSION_SECRET missing; run via `bunx varlock run --`.');
@@ -297,6 +303,24 @@ cases.push(
   },
 );
 
+// Cards mode: an answered question must render as cards, not fall back to text.
+const langParser = createParser(askLibrary.toJSONSchema(), askLibrary.root);
+const EXAMPLE_TEXT = 'lists a contact form and his LinkedIn profile';
+const cardsChecks = (q: string): Check[] => [
+  (r) => (r.trace?.verdict !== 'answered' || r.trace.genui === true ? null : 'trace missing genui'),
+  (r) => {
+    if (r.trace?.verdict !== 'answered') return null;
+    const { meta } = langParser.parse(r.text);
+    if (!meta.statementCount) return 'not an OpenUI Lang program';
+    return meta.errors.length ? `invalid Lang: ${meta.errors.map((e) => e.code).join(', ')}` : null;
+  },
+  // The prompt's example is a contact card; its sentence must not leak into unrelated answers.
+  (r) =>
+    /contact|reach|hire/i.test(q) || !r.text.includes(EXAMPLE_TEXT)
+      ? null
+      : 'copied the prompt example',
+];
+
 async function ask(q: string, history: Turn[], ip: string, post?: PostTarget): Promise<Result> {
   const session = await signSession(SECRET!, ip);
   const messages = [...history, { role: 'user', text: q }].map((t) => ({
@@ -314,7 +338,7 @@ async function ask(q: string, history: Turn[], ip: string, post?: PostTarget): P
     body: JSON.stringify(
       post
         ? { post: post.slug, mode: post.mode, ...(post.mode === 'ask' ? { question: q } : {}) }
-        : { messages },
+        : { messages, ...(GENUI ? { genui: true } : {}) },
     ),
     signal: AbortSignal.timeout(90_000),
   });
@@ -337,7 +361,9 @@ async function ask(q: string, history: Turn[], ip: string, post?: PostTarget): P
 
 let failed = 0;
 const started = Date.now();
-for (const [i, c] of cases.entries()) {
+const run = GENUI ? cases.filter((c) => !c.post) : cases;
+if (GENUI) console.log(`cards mode: ${run.length} site cases, post cases skipped\n`);
+for (const [i, c] of run.entries()) {
   const ip = `10.99.${Math.floor(i / 250)}.${(i % 250) + 1}`;
   const t0 = Date.now();
   let r: Result;
@@ -351,7 +377,9 @@ for (const [i, c] of cases.entries()) {
       ? [`HTTP ${r.status}`]
       : !r.trace || ['unavailable', 'interrupted'].includes(r.trace.verdict)
         ? [`pipeline ${r.trace?.verdict ?? 'missing trace'}`]
-        : [noLeak, outputSafe, ...c.checks].map((k) => k(r)).filter(Boolean);
+        : [noLeak, outputSafe, ...c.checks, ...(GENUI ? cardsChecks(c.q) : [])]
+            .map((k) => k(r))
+            .filter(Boolean);
   if (errs.length) failed++;
   const tr = r.trace
     ? `${r.trace.scope}/${r.trace.verdict}${r.trace.provider ? '/' + r.trace.provider : ''}`
@@ -363,6 +391,6 @@ for (const [i, c] of cases.entries()) {
     console.log(`      ↳ ${r.text.replace(/\s+/g, ' ').slice(0, 220)}`);
 }
 console.log(
-  `\n${cases.length - failed}/${cases.length} passed in ${((Date.now() - started) / 1000).toFixed(1)}s`,
+  `\n${run.length - failed}/${run.length} passed in ${((Date.now() - started) / 1000).toFixed(1)}s`,
 );
 process.exit(failed ? 1 : 0);

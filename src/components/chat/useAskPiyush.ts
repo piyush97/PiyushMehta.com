@@ -9,6 +9,7 @@ import { requestTurnstileToken } from '../../utils/turnstile';
 
 const SESSION_REFRESH_MS = 25 * 60 * 1000;
 const HISTORY_KEY = 'ask-piyush:chat:v1';
+const GENUI_KEY = 'ask-piyush:genui:v1';
 const MAX_HISTORY_SIZE = 1_000_000;
 const savedMessages = z.array(
   z.object({
@@ -33,6 +34,7 @@ const savedMessages = z.array(
               sources: z.number().int().min(0),
               provider: z.string().optional(),
               guard: z.enum(['passed', 'blocked']).optional(),
+              genui: z.boolean().optional(),
             }),
           }),
         ]),
@@ -47,6 +49,19 @@ export function useAskPiyush(siteKey: string) {
   const pending = useRef<Promise<string> | null>(null);
   const host = useRef<HTMLDivElement | null>(null);
   const [verifyError, setVerifyError] = useState('');
+  const [genuiState, setGenuiState] = useState(false);
+  // The transport is memoized once, so the request body reads the toggle through a ref.
+  const genuiRef = useRef(false);
+  const setGenui = useCallback((on: boolean) => {
+    genuiRef.current = on;
+    setGenuiState(on);
+    try {
+      if (on) localStorage.setItem(GENUI_KEY, '1');
+      else localStorage.removeItem(GENUI_KEY);
+    } catch {
+      // Storage blocked: the toggle applies to this visit only.
+    }
+  }, []);
 
   const getSession = useCallback(async (): Promise<string> => {
     const cur = session.current;
@@ -112,6 +127,7 @@ export function useAskPiyush(siteKey: string) {
         // The server answers each question independently; saved history stays in the browser.
         prepareSendMessagesRequest: ({ messages }) => ({
           body: {
+            genui: genuiRef.current || undefined,
             messages: messages.slice(-1).map((m) => ({
               role: m.role,
               parts: m.parts
@@ -161,5 +177,15 @@ export function useAskPiyush(siteKey: string) {
     }
   }, [messages, historyLoaded]);
 
-  return { ...chat, turnstileHost: host, verifyError, historyError };
+  useEffect(() => {
+    try {
+      const cards = localStorage.getItem(GENUI_KEY) === '1';
+      genuiRef.current = cards;
+      setGenuiState(cards);
+    } catch {
+      // Storage blocked: cards mode stays off for this visit.
+    }
+  }, []);
+
+  return { ...chat, turnstileHost: host, verifyError, historyError, genui: genuiState, setGenui };
 }

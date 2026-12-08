@@ -22,6 +22,7 @@ The accepted target is not a database-backed blog. It is a build-time content sy
 - Cloudflare Workers Static Assets serves public content from the edge.
 - Workers execute only routes that require runtime behavior.
 - Upstash Redis holds explicitly owned operational state, including rate limits, reaction counters, and TTL'd memoized post summaries (ADR-0004).
+- `/ask` can answer as OpenUI Lang cards when a visitor opts in; it uses the same pipeline and guard with a different format rule (ADR-0005).
 - Resend owns contact and newsletter email delivery. Confirmed newsletter addresses live in the Redis set `newsletter:subscribers` (double opt-in, signed unsubscribe links); no Resend audience is retained.
 - No application database is introduced until a named feature requires durable, queryable state.
 - The target release uses the Astro-generated `dist/server/wrangler.json` as the canonical deployment configuration, with `dist/client/` as the public asset directory.
