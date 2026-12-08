@@ -10,6 +10,7 @@ import {
 } from 'ai';
 import { createStreamGuard } from './guard';
 import { NO_THINKING, chatModels, classifyScope, isFallbackError } from './models';
+import { genuiSystemPrompt } from './openui';
 import {
   POST_UNAVAILABLE,
   REFUSAL,
@@ -47,10 +48,13 @@ export interface ChatTrace {
   sources: number;
   provider?: string;
   guard?: 'passed' | 'blocked';
+  genui?: boolean;
 }
 export type ChatUIMessage = UIMessage<unknown, { trace: ChatTrace }>;
 
 const MAX_OUTPUT_TOKENS = 400;
+// Lang programs carry component scaffolding around the same facts, so they need headroom.
+const MAX_GENUI_OUTPUT_TOKENS = 800;
 const NO_STORE = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 
 function textResponse(text: string, source: string, trace: ChatTrace) {
@@ -79,6 +83,8 @@ interface AnswerPlan {
   sources: Chunk[];
   refusal: string;
   unavailable: string;
+  genui?: boolean;
+  maxOutputTokens?: number;
   /** Called with the guarded text of a completed, unblocked answer (summary memoization). */
   onAnswered?: (text: string) => Promise<void>;
 }
@@ -101,7 +107,13 @@ function streamAnswer(
         writer.write({
           type: 'data-trace',
           id: 'trace',
-          data: { scope, verdict: 'answered', sources: sourceCount, ...extra },
+          data: {
+            scope,
+            verdict: 'answered',
+            sources: sourceCount,
+            ...(plan.genui ? { genui: true } : {}),
+            ...extra,
+          },
         });
       trace();
       for (const [i, { name, model }] of models.entries()) {
@@ -121,7 +133,7 @@ function streamAnswer(
             system: plan.system(canary),
             messages: plan.messages,
             temperature: 0.2,
-            maxOutputTokens: MAX_OUTPUT_TOKENS,
+            maxOutputTokens: plan.maxOutputTokens ?? MAX_OUTPUT_TOKENS,
             maxRetries: 0,
             // Reasoning models would spend the whole output budget thinking.
             reasoning: 'none',
@@ -198,11 +210,17 @@ function streamAnswer(
   return createUIMessageStreamResponse({ stream, headers: NO_STORE });
 }
 
+export interface RunChatOptions {
+  /** Cards mode: answer as one OpenUI Lang program instead of Markdown (ADR-0005). */
+  genui?: boolean;
+}
+
 export async function runChat(
   question: string,
   history: ChatMessage[],
   deps: PipelineDeps,
   abortSignal?: AbortSignal,
+  { genui = false }: RunChatOptions = {},
 ): Promise<Response> {
   const { models, onEvent } = deps;
   if (models.length === 0)
@@ -235,7 +253,9 @@ export async function runChat(
   return streamAnswer(
     {
       scope: gate.kind === 'classify' ? 'classifier' : 'meta',
-      system: systemPrompt,
+      system: genui ? genuiSystemPrompt : systemPrompt,
+      genui,
+      maxOutputTokens: genui ? MAX_GENUI_OUTPUT_TOKENS : undefined,
       messages: buildMessages(history, question, chunks),
       sources: chunks,
       refusal: REFUSAL,

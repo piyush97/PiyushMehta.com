@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ChatTrace, ChatUIMessage } from '../../utils/chat/pipeline';
+import { langToMarkdown } from '../../utils/chat/openui-text';
 import { HANDOFF_KEY, buildHandoff } from '../../utils/contact-handoff';
 const Answer = lazy(() => import('./Answer'));
+const OpenUIAnswer = lazy(() => import('./OpenUIAnswer'));
 import { useAskPiyush } from './useAskPiyush';
 
 const MAX = 500;
@@ -126,9 +128,13 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
     turnstileHost,
     verifyError,
     historyError,
+    genui,
+    setGenui,
   } = useAskPiyush(siteKey);
   const [input, setInput] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
+  // Cards answers that fell back to Markdown; their trace must not claim cards.
+  const [plainCards, setPlainCards] = useState<ReadonlySet<string>>(() => new Set());
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const hintId = useId();
@@ -139,7 +145,9 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
   const answers = useMemo(() => messages.filter((m) => m.role === 'assistant'), [messages]);
   const active = answers.find((m) => m.id === picked) ?? answers.at(-1);
   const activeParts = active ? partsOf(active) : undefined;
-  const activeIsLive = busy && active?.id === answers.at(-1)?.id;
+  // The answer still streaming in, if any.
+  const liveId = busy ? answers.at(-1)?.id : undefined;
+  const activeIsLive = busy && active?.id === liveId;
   const waiting = busy && messages.at(-1)?.role === 'user';
 
   // Fragments never reach server logs. Prefill only; a link cannot spend quota.
@@ -216,14 +224,28 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
             }
             if (!text && sources.length === 0) return null;
             const isActive = active?.id === m.id;
+            // Cards only for a complete, unblocked answer; blocked or cut-off Lang shows as text.
+            const cards =
+              trace?.genui === true && trace.verdict === 'answered' && trace.guard !== 'blocked';
+            const readable = trace?.genui ? langToMarkdown(text) : text;
             return (
               <article
                 key={m.id}
                 className={`ask__a${isActive ? ' is-active' : ''}`}
                 aria-label="Answer"
               >
-                <Suspense fallback={<p>{text}</p>}>
-                  <Answer text={text} />
+                <Suspense fallback={<p>{readable}</p>}>
+                  {cards ? (
+                    <OpenUIAnswer
+                      text={text}
+                      isStreaming={m.id === liveId}
+                      onFallback={() =>
+                        setPlainCards((ids) => (ids.has(m.id) ? ids : new Set(ids).add(m.id)))
+                      }
+                    />
+                  ) : (
+                    <Answer text={readable} />
+                  )}
                 </Suspense>
                 {trace && (
                   <p className="ask__trace">
@@ -235,6 +257,7 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
                     )}
                     {trace.provider && <span>{trace.provider}</span>}
                     {trace.guard && <span>guard {trace.guard}</span>}
+                    {cards && !plainCards.has(m.id) && <span>cards</span>}
                   </p>
                 )}
                 {sources.length > 0 && (
@@ -341,6 +364,10 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
                 {input.length}/{MAX}
               </span>
             </p>
+            <label className="ask__genui" title="Render answers as structured cards (experimental)">
+              <input type="checkbox" checked={genui} onChange={(e) => setGenui(e.target.checked)} />
+              Cards
+            </label>
             <div className="ask__buttons">
               {messages.length > 0 && !busy && (
                 <button

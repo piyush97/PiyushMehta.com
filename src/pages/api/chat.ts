@@ -65,6 +65,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
       [],
       { models, onEvent: (e, detail) => console.info('[chat]', e, JSON.stringify(detail ?? {})) },
       request.signal,
+      { genui: parsed.genui === true },
     );
   } catch (err) {
     captureException(new Error('Chat request failed.'));
