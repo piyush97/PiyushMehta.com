@@ -10,7 +10,9 @@ import { requestTurnstileToken } from '../../utils/turnstile';
 const SESSION_REFRESH_MS = 25 * 60 * 1000;
 const HISTORY_KEY = 'ask-piyush:chat:v1';
 const GENUI_KEY = 'ask-piyush:genui:v1';
-const MAX_HISTORY_SIZE = 1_000_000;
+// Keep well under the ~5MB localStorage quota (shared with session + genui keys)
+// so heavy usage doesn't hit QuotaExceededError and spam the save-error UI.
+const MAX_HISTORY_SIZE = 200_000;
 const savedMessages = z.array(
   z.object({
     id: z.string().max(200),
