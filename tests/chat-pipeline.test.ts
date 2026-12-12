@@ -60,6 +60,36 @@ async function read(res: Response) {
 }
 
 describe('runChat', () => {
+  it('reports a provider that stalls mid-answer as interrupted, not answered', async () => {
+    const res = await runChat('hello', [], {
+      models: [{ name: 'm', model: model({ deltas: ['Piyush works at '], stall: true }) }],
+      providerTimeoutMs: 50,
+    });
+    const r = await read(res);
+    assert.equal(r.text, 'Piyush works at ');
+    assert.equal(r.trace?.verdict, 'interrupted');
+    assert.equal(r.sources, 0, 'a cut-off answer must not cite sources');
+  });
+
+  it('reports a client abort mid-answer as interrupted', async () => {
+    const abort = new AbortController();
+    setTimeout(() => abort.abort(), 50);
+    const res = await runChat(
+      'hello',
+      [],
+      { models: [{ name: 'm', model: model({ deltas: ['Piyush works at '], stall: true }) }] },
+      abort.signal,
+    );
+    assert.equal((await read(res)).trace?.verdict, 'interrupted');
+  });
+
+  it('marks a length-truncated answer as interrupted', async () => {
+    const res = await runChat('hello', [], {
+      models: [{ name: 'm', model: model({ deltas: ['Piyush works at '], finish: 'length' }) }],
+    });
+    assert.equal((await read(res)).trace?.verdict, 'interrupted');
+  });
+
   it('times out a stalled provider and falls back before emitting an answer', async () => {
     const stalled = new MockLanguageModelV4({
       doStream: ({ abortSignal }) => new Promise<never>((_resolve, reject) => {

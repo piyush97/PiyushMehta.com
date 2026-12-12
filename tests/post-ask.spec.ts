@@ -14,7 +14,10 @@ const answerStream = (text: string, trace: object = {}) =>
     { type: 'source-url', sourceId: 'p2', url: 'https://piyushmehta.com/blog/rabbit-mq', title: 'RabbitMQ' },
   ]);
 
-async function stubChat(page: Page, opts: { summary?: string; answer?: string; status?: number } = {}) {
+async function stubChat(
+  page: Page,
+  opts: { summary?: string; answer?: string; status?: number; summaryTrace?: object; askBody?: string } = {},
+) {
   const seen: { header: string; body: Record<string, unknown> }[] = [];
   await page.route('https://challenges.cloudflare.com/**', (route) =>
     route.fulfill({
@@ -28,9 +31,13 @@ async function stubChat(page: Page, opts: { summary?: string; answer?: string; s
     const body = route.request().postDataJSON();
     seen.push({ header: route.request().headers()['x-chat-session'] ?? '', body });
     if (opts.status) return route.fulfill({ status: opts.status, json: { error: 'x' } });
+    if (body.mode === 'ask' && opts.askBody) return route.fulfill({ headers: SSE_HEADERS, body: opts.askBody });
     await route.fulfill({
       headers: SSE_HEADERS,
-      body: answerStream(body.mode === 'summary' ? (opts.summary ?? 'The note explains containers.\n\n- **Intro**: why containers') : (opts.answer ?? 'It uses **Docker** images.')),
+      body:
+        body.mode === 'summary'
+          ? answerStream(opts.summary ?? 'The note explains containers.\n\n- **Intro**: why containers', opts.summaryTrace)
+          : answerStream(opts.answer ?? 'It uses **Docker** images.'),
     });
   });
   return seen;
@@ -141,6 +148,33 @@ test.describe('Ask this note', () => {
     await panel(page).getByRole('button', { name: 'Send' }).click();
     await expect(panel(page).getByRole('alert')).toContainText('Too many questions in a short time');
     await expect(panel(page)).not.toContainText(/at \w+ \(|TypeError|stack/i);
+  });
+
+  test('a summary that was cut off is not shown as ready; retry is offered', async ({ page }) => {
+    await stubChat(page, { summary: 'The note explains half of', summaryTrace: { verdict: 'interrupted', sources: 0 } });
+    await page.goto(POST);
+    await ready(page);
+    await trigger(page).click();
+    await expect(panel(page).getByRole('button', { name: 'Retry summary' })).toBeVisible();
+    await expect(panel(page).locator('[data-post-ask-brief]')).toBeEmpty();
+    await expect(panel(page).locator('[data-post-ask-live]')).not.toHaveText('Summary ready.');
+  });
+
+  test('a stream error event surfaces an error instead of a silent partial answer', async ({ page }) => {
+    await stubChat(page, {
+      askBody: sse([
+        { type: 'text-start', id: 't' },
+        { type: 'text-delta', id: 't', delta: 'Partial ' },
+        { type: 'error', errorText: 'boom' },
+      ]),
+    });
+    await page.goto(POST);
+    await ready(page);
+    await trigger(page).click();
+    await panel(page).getByLabel('Ask about this note').fill('what?');
+    await panel(page).getByRole('button', { name: 'Send' }).click();
+    await expect(panel(page).getByRole('alert')).toContainText('Something went wrong');
+    await expect(panel(page).locator('[data-post-ask-live]')).not.toHaveText('Answer ready.');
   });
 
   test('model output is rendered as DOM text; HTML and off-allowlist links never become elements', async ({ page }) => {

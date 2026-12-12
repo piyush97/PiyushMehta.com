@@ -669,11 +669,14 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
         buffer = buffer.slice(at + 2);
         for (const line of chunk.split('\n')) {
           if (!line.startsWith('data: ') || line === 'data: [DONE]') continue;
+          let event: StreamEvent;
           try {
-            on(JSON.parse(line.slice(6)) as StreamEvent);
+            event = JSON.parse(line.slice(6)) as StreamEvent;
           } catch {
-            /* keepalive or partial line */
+            continue; /* keepalive or partial line */
           }
+          // Outside the parse guard: a handler that throws (stream `error`) must reach the caller.
+          on(event);
         }
       }
     }
@@ -822,7 +825,12 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
             cancelAnimationFrame(frame);
             frame = requestAnimationFrame(() => renderAnswer(brief, text));
           } else if (ev.type === 'error') failed = true;
-          else if (ev.type === 'data-trace' && ev.data?.verdict === 'unavailable') failed = true;
+          // A cut-off summary is not a summary; offer a retry instead of half a sentence.
+          else if (
+            ev.type === 'data-trace' &&
+            (ev.data?.verdict === 'unavailable' || ev.data?.verdict === 'interrupted')
+          )
+            failed = true;
         });
         cancelAnimationFrame(frame);
         if (failed || !text.trim()) throw new Error('summary');

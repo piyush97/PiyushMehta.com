@@ -123,6 +123,9 @@ function streamAnswer(
         let started = false;
         let shown = '';
         let finishReason: string | undefined;
+        // AI SDK v7 reports an aborted stream (client stop or provider timeout) as an `abort`
+        // part and closes cleanly; it does not throw.
+        let aborted = false;
         const providerSignal = AbortSignal.any([
           ...(abortSignal ? [abortSignal] : []),
           AbortSignal.timeout(deps.providerTimeoutMs ?? 30_000),
@@ -155,6 +158,8 @@ function streamAnswer(
               if (guard.tripped) break;
             } else if (part.type === 'finish') {
               finishReason = part.finishReason;
+            } else if (part.type === 'abort') {
+              aborted = true;
             } else if (part.type === 'error') {
               throw part.error;
             }
@@ -165,6 +170,15 @@ function streamAnswer(
           if (!started && !guard.tripped)
             throw Object.assign(new Error('empty completion'), { statusCode: 503 });
           writer.write({ type: 'text-end', id: 't' });
+          // A blocked answer ends early by design. Anything else that did not finish with `stop`
+          // (aborted, timed out, cut at the token limit) is a partial answer and must say so.
+          const interrupted =
+            !guard.tripped && (aborted || providerSignal.aborted || finishReason !== 'stop');
+          if (interrupted) {
+            trace({ verdict: 'interrupted', provider: name, guard: 'passed', sources: 0 });
+            onEvent?.('interrupted', { provider: name, finishReason, aborted });
+            return;
+          }
           if (!guard.tripped)
             for (const s of dedupe(chunks))
               writer.write({
