@@ -353,7 +353,7 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
       } else {
         this.userReactions.add(reaction);
         this.reactionCounts.set(reaction, (this.reactionCounts.get(reaction) || 0) + 1);
-        this.showFeedback();
+        this.showFeedback('Thanks for your feedback!');
       }
 
       this.saveUserReactions();
