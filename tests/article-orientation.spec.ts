@@ -223,7 +223,8 @@ test.describe('article orientation and heading-derived table of contents', () =>
     await nextRead.click();
     await expect(page).toHaveURL(new RegExp(`${nextHref?.replaceAll('/', '\\/')}$`));
     await page.goBack();
-    await expect(page).toHaveURL(new RegExp(`${articlePath.replaceAll('/', '\\/')}$`));
+    // Preview canonicalizes to no trailing slash; the dev server keeps it.
+    await expect(page).toHaveURL(new RegExp(`${articlePath.replace(/\/$/, '').replaceAll('/', '\\/')}\\/?$`));
 
     await expect(page.locator('[data-article-toc="desktop"] a[aria-current="location"]')).toHaveCount(1);
   });

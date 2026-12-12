@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
+import NativeModal, { NativeModalClose } from './NativeModal';
 
 const phases = [
   {
@@ -247,6 +248,7 @@ function getConnectionStyle(type?: string) {
 const ArchitectureDiagram: React.FC = () => {
   const [selectedPhase, setSelectedPhase] = useState<number>(0);
   const [showDetails, setShowDetails] = useState<string | null>(null);
+  const detailsTitleId = useId();
 
   const currentPhase = phases[selectedPhase];
 
@@ -263,7 +265,7 @@ const ArchitectureDiagram: React.FC = () => {
             onClick={() => setSelectedPhase(index)}
             className={`px-4 py-2 rounded-lg text-sm transition-all ${
               selectedPhase === index
-                ? 'bg-accent text-white'
+                ? 'bg-accent text-accent-foreground'
                 : 'bg-card-bg text-text-secondary hover:bg-accent/20'
             }`}
           >
@@ -341,8 +343,12 @@ const ArchitectureDiagram: React.FC = () => {
 
       {/* Component Details Modal */}
       {showDetails && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-surface-100 rounded-lg max-w-md">
+        <NativeModal
+          labelledBy={detailsTitleId}
+          onClose={() => setShowDetails(null)}
+          className="max-w-md"
+        >
+          <div>
             <div className="p-6">
               {(() => {
                 const component = currentPhase.components.find((c) => c.id === showDetails);
@@ -358,16 +364,12 @@ const ArchitectureDiagram: React.FC = () => {
                   <>
                     <div className="flex items-start justify-between mb-4">
                       <div>
-                        <h4 className="text-lg font-bold text-text-primary">{details.title}</h4>
+                        <h4 id={detailsTitleId} className="text-lg font-bold text-text-primary">
+                          {details.title}
+                        </h4>
                         <p className="text-text-secondary mt-1">{details.description}</p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setShowDetails(null)}
-                        className="text-text-secondary hover:text-text-primary text-2xl"
-                      >
-                        ×
-                      </button>
+                      <NativeModalClose label="Close component details" />
                     </div>
                     <div className="space-y-2">
                       <h5 className="font-semibold text-text-primary">Specifications:</h5>
@@ -385,7 +387,7 @@ const ArchitectureDiagram: React.FC = () => {
               })()}
             </div>
           </div>
-        </div>
+        </NativeModal>
       )}
 
       {/* Legend */}

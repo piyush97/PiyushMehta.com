@@ -54,9 +54,28 @@ export default defineConfig({
     processor: unified({
       rehypePlugins: [
         () => (tree) => {
-          visit(tree, 'element', (node) => {
+          visit(tree, 'element', (node, index, parent) => {
             // Post tables scroll horizontally (overflow-x: auto); tabindex lets keyboard users scroll them.
             if (node.tagName === 'table') node.properties.tabIndex = 0;
+            // GFM task lists are static checklists, not form controls: an unlabeled disabled
+            // checkbox fails axe `label`. Hide it and say the state in text instead.
+            if (
+              node.tagName === 'input' &&
+              node.properties?.type === 'checkbox' &&
+              node.properties.disabled != null &&
+              parent &&
+              typeof index === 'number'
+            ) {
+              node.properties.ariaHidden = 'true';
+              node.properties.tabIndex = -1;
+              parent.children.splice(index + 1, 0, {
+                type: 'element',
+                tagName: 'span',
+                properties: { className: ['sr-only'] },
+                children: [{ type: 'text', value: node.properties.checked ? 'Done: ' : 'To do: ' }],
+              });
+              return index + 2;
+            }
             const href = node.properties?.href;
             if (
               node.tagName === 'a' &&

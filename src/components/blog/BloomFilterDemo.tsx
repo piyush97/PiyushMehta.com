@@ -103,7 +103,7 @@ export const BloomFilterDemo: React.FC<BloomFilterDemoProps> = () => {
           {[...filter.bits.entries()].map(([pos, bit]) => (
             <div
               key={`bit-${pos}`}
-              className={`bloom-filter-bit w-12 h-12 shrink-0 rounded-full flex items-center justify-center text-white font-bold ${
+              className={`bloom-filter-bit w-12 h-12 shrink-0 rounded-full flex items-center justify-center text-gray-950 font-bold ${
                 bit ? 'bg-green-500' : 'bg-gray-400'
               }`}
             >
@@ -204,11 +204,11 @@ export const BloomFilterDemo: React.FC<BloomFilterDemoProps> = () => {
       {/* Explanation */}
       <div className="mt-4 p-4 bg-light-700 border border-card-border rounded">
         <h5 className="font-semibold text-accent mb-2">How it works:</h5>
-        <ul className="text-sm text-text-secondary space-y-1">
-          <li>• Each item gets hashed to 3 different positions</li>
-          <li>• Those positions are set to 1 in the bit array</li>
-          <li>• To check: if ALL 3 positions are 1, item "might" exist</li>
-          <li>• If ANY position is 0, item "definitely doesn't" exist</li>
+        <ul className="text-sm text-text-secondary space-y-1 list-disc pl-5">
+          <li>Each item gets hashed to 3 different positions</li>
+          <li>Those positions are set to 1 in the bit array</li>
+          <li>To check: if ALL 3 positions are 1, item "might" exist</li>
+          <li>If ANY position is 0, item "definitely doesn't" exist</li>
         </ul>
       </div>
     </div>

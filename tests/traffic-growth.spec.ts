@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-const preview = process.env.TRAFFIC_TEST_URL || 'http://localhost:4321';
+const preview =
+  process.env.TRAFFIC_TEST_URL || process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:4321';
 
 test('crawler discovery URLs agree with canonical HTML', async ({ request }) => {
   const sitemap = await request.get(`${preview}/sitemap.xml`);

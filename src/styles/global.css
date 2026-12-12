@@ -50,6 +50,8 @@
   --color-darker: var(--color-darker);
   --color-dark: var(--color-darker);
   --color-accent: var(--color-accent);
+  /* Text on an accent fill: ink in dark (11.5:1), paper in light (7.2:1). Never text-white. */
+  --color-accent-foreground: var(--color-accent-foreground);
   --color-accent-light: var(--color-light-300);
   --color-surface-primary: var(--color-bg);
   --color-surface-secondary: var(--color-surface-raised, var(--color-light-800));
@@ -2337,4 +2339,18 @@ html {
   .bloom-filter-control-row button {
     width: 100%;
   }
+}
+
+/* NativeModal (article demo details): scroll stays inside the dialog. */
+.native-modal {
+  border: 1px solid var(--color-card-border);
+  color: var(--color-text-primary);
+}
+.native-modal:modal {
+  overscroll-behavior: contain;
+}
+.native-modal::backdrop {
+  background: rgb(0 0 0 / 0.5);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }

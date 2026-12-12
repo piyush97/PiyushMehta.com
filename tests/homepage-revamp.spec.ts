@@ -59,7 +59,7 @@ test.describe('approved homepage revamp', () => {
       // Then the page stays within the viewport and preserves the intended reading order
       await expect(
         page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', {
-          name: 'Piyush Mehta (PM) home',
+          name: 'Piyush Mehta (home)',
         })
       ).toHaveAttribute('href', '/');
 

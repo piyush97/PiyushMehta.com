@@ -34,6 +34,7 @@ export const prerender = true;
 
   <section class="page-section" data-pagefind-ignore>
     <div class="search-shell">
+      <label id="search-label" class="search-label">Search writing</label>
       <div id="search"></div>
 
       <p id="search-state" class="search-state" role="status">
@@ -105,6 +106,15 @@ export const prerender = true;
         return fail('init');
       }
       if (state) state.hidden = true;
+
+      // Pagefind ships a placeholder-only input; tie it to the visible label (WCAG 1.3.1, 2.5.3).
+      var field = document.querySelector('.pagefind-ui__search-input');
+      var label = document.getElementById('search-label');
+      if (field && label) {
+        if (!field.id) field.id = 'search-input';
+        label.setAttribute('for', field.id);
+        field.setAttribute('aria-labelledby', 'search-label');
+      }
 
       // '/', when not already typing, jumps to the field.
       document.addEventListener('keydown', function (event) {
@@ -197,6 +207,13 @@ export const prerender = true;
   }
 
   /* Map Pagefind's widget onto the site's tokens so it follows both themes. */
+  .search-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--color-text-primary);
+    font-weight: 700;
+  }
+
   .search-shell {
     --pagefind-ui-scale: 0.9;
     --pagefind-ui-primary: var(--color-text-primary);

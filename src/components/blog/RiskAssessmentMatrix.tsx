@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
+import NativeModal, { NativeModalClose } from './NativeModal';
 
 interface Risk {
   id: string;
@@ -225,6 +226,7 @@ function getStatusIcon(status: string): string {
 
 const RiskAssessmentMatrix: React.FC = () => {
   const [selectedRisk, setSelectedRisk] = useState<Risk | null>(null);
+  const titleId = useId();
   const [filterCategory, setFilterCategory] = useState<
     'all' | 'technical' | 'business' | 'operational'
   >('all');
@@ -270,6 +272,7 @@ const RiskAssessmentMatrix: React.FC = () => {
             type="button"
             key={category}
             onClick={() => setFilterCategory(category)}
+            aria-pressed={filterCategory === category}
             className={`px-4 py-2 rounded-lg capitalize transition-all ${
               filterCategory === category
                 ? 'bg-accent text-darker shadow-lg'
@@ -290,7 +293,6 @@ const RiskAssessmentMatrix: React.FC = () => {
               key={risk.id}
               type="button"
               onClick={() => setSelectedRisk(risk)}
-              aria-label={`View details for ${risk.title}`}
               className={`w-full text-left p-4 rounded-lg border-2 cursor-pointer transition-all hover:shadow-lg ${getRiskColor(riskLevel)}`}
             >
               <div className="flex items-start justify-between mb-2">
@@ -330,21 +332,21 @@ const RiskAssessmentMatrix: React.FC = () => {
 
       {/* Risk Detail Modal */}
       {selectedRisk && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-surface-100 rounded-lg max-w-2xl max-h-[80vh] overflow-y-auto">
+        <NativeModal
+          labelledBy={titleId}
+          onClose={() => setSelectedRisk(null)}
+          className="max-w-2xl"
+        >
+          <div>
             <div className="p-6">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h4 className="text-xl font-bold text-text-primary">{selectedRisk.title}</h4>
+                  <h4 id={titleId} className="text-xl font-bold text-text-primary">
+                    {selectedRisk.title}
+                  </h4>
                   <p className="text-text-secondary mt-1">{selectedRisk.description}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedRisk(null)}
-                  className="text-text-secondary hover:text-text-primary text-2xl"
-                >
-                  ×
-                </button>
+                <NativeModalClose label="Close risk details" />
               </div>
 
               <div className="grid grid-cols-2 gap-4 mb-6">
@@ -404,7 +406,7 @@ const RiskAssessmentMatrix: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
+        </NativeModal>
       )}
 
       {/* Legend */}

@@ -259,6 +259,7 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
                     )}
                     {trace.provider && <span>{trace.provider}</span>}
                     {trace.guard && <span>guard {trace.guard}</span>}
+                    {trace.verdict === 'interrupted' && <span>cut off</span>}
                     {cards && !plainCards.has(m.id) && <span>cards</span>}
                   </p>
                 )}
@@ -455,6 +456,12 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
                 detail={t?.guard}
               />
             </ol>
+            {t?.verdict === 'interrupted' && (
+              <p className="ask__rail-note">
+                This answer stopped before it finished, so no sources are cited. Ask again for a
+                complete answer.
+              </p>
+            )}
             {refused && (
               <p className="ask__rail-note">
                 The classifier judged this outside what the assistant covers, so no answer was
