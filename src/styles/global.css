@@ -68,6 +68,7 @@
   --color-danger: #ff5252;
   --color-success: var(--color-success);
   --color-card-border: var(--color-card-border);
+  --color-input-border: var(--color-input-border);
   --color-card-border-hover: var(--color-card-border-hover);
   --color-card-gradient-light: var(--color-card-gradient-light);
   --color-card-gradient-dark: var(--color-card-gradient-dark);
@@ -115,9 +116,9 @@
    faint yellow on light, so the chip is recognizable across themes. Code
    blocks (`pre code`) override this via the rule below. */
 code {
-  background: rgba(255, 204, 104, 0.15);
+  background: rgba(var(--color-accent-rgb), 0.12);
   color: var(--color-accent);
-  border: 1px solid rgba(255, 204, 104, 0.3);
+  border: 1px solid rgba(var(--color-accent-rgb), 0.3);
   border-radius: 0.3rem;
   padding: 0.12rem 0.32rem;
   font-family: var(--font-mono);
@@ -207,6 +208,8 @@ pre code {
   --color-text-secondary: #b4bad8;
   --color-text-muted: #8f96ba;
   --color-card-border: #343a5f;
+  /* Form field boundaries need 3:1 (WCAG 1.4.11); hairlines can stay faint. 4.09:1 on bg. */
+  --color-input-border: #717aa3;
   --color-accent: #ffcc68;
   --color-accent-rgb: 255, 204, 104;
   --color-success: #a8e6b8;
@@ -235,6 +238,7 @@ pre code {
   --color-text-secondary: #4b5871;
   --color-text-muted: #656d80;
   --color-card-border: #ddd3c2;
+  --color-input-border: #857a69; /* 3.80:1 on bg */
   --color-accent: #8d3d1f;
   --color-accent-rgb: 141, 61, 31;
   --color-success: #176b3a;
@@ -510,6 +514,7 @@ html {
 .btn-secondary:hover {
   transform: translateY(-1px);
   border-color: rgba(var(--color-accent-rgb), 0.55);
+  background: var(--color-bg);
   color: var(--color-accent);
 }
 
@@ -1574,41 +1579,7 @@ html {
       border-color 200ms ease-in-out;
   }
 
-  .btn-primary {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.75rem 1.5rem;
-    background: var(--color-accent);
-    color: var(--color-darker);
-    font-weight: 500;
-    border-radius: 0.5rem;
-    transition:
-      background-color 200ms ease-in-out,
-      color 200ms ease-in-out;
-  }
-
-  .btn-primary:hover {
-    background: var(--color-light-300);
-  }
-
-  .btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.75rem 1.5rem;
-    background: var(--color-light-800);
-    color: var(--color-light-100);
-    border: 1px solid var(--color-card-border);
-    font-weight: 500;
-    border-radius: 0.5rem;
-    transition:
-      background-color 200ms ease-in-out,
-      color 200ms ease-in-out,
-      border-color 200ms ease-in-out;
-  }
-
-  .btn-secondary:hover {
-    background: var(--color-bg);
-  }
+  /* .btn-primary / .btn-secondary live un-layered near the top of this file. */
 
   .btn-ghost {
     display: inline-flex;
@@ -2071,7 +2042,7 @@ html {
     width: 100%;
     padding: 0.7rem 0.9rem;
     background: var(--color-bg);
-    border: 1px solid var(--color-card-border);
+    border: 1px solid var(--color-input-border);
     border-radius: 6px;
     color: var(--color-text-primary);
     font-size: 0.95rem;
@@ -2099,7 +2070,7 @@ html {
 
   .contact-form__field input[aria-invalid='true'],
   .contact-form__field textarea[aria-invalid='true'] {
-    border-color: #e05252;
+    border-color: var(--color-danger);
   }
 
   .contact-form__field textarea {
@@ -2109,15 +2080,15 @@ html {
 
   .contact-form__error {
     font-size: 0.78rem;
-    color: #e05252;
+    color: var(--color-danger);
     font-weight: 500;
   }
 
   .contact-form__server-error {
     font-size: 0.875rem;
-    color: #e05252;
-    background: rgba(224, 82, 82, 0.08);
-    border: 1px solid rgba(224, 82, 82, 0.25);
+    color: var(--color-danger);
+    background: color-mix(in srgb, var(--color-danger) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-danger) 25%, transparent);
     border-radius: 6px;
     padding: 0.65rem 0.9rem;
     margin: 0;

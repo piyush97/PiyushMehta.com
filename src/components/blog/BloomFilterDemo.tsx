@@ -131,7 +131,7 @@ export const BloomFilterDemo: React.FC<BloomFilterDemoProps> = () => {
             onKeyDown={(e) => e.key === 'Enter' && addItem(inputValue)}
             placeholder="Enter a word (e.g., 'username123')"
             aria-label="Add item to filter"
-            className="flex-1 min-w-0 p-2 border border-card-border rounded bg-light-800 text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
+            className="flex-1 min-w-0 p-2 border border-input-border rounded bg-bg text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
           />
           <button type="button" onClick={() => addItem(inputValue)} className="btn-primary">
             Add
@@ -162,14 +162,14 @@ export const BloomFilterDemo: React.FC<BloomFilterDemoProps> = () => {
             onKeyDown={(e) => e.key === 'Enter' && checkItem(checkValue)}
             placeholder="Check if item exists"
             aria-label="Check if item exists in filter"
-            className="flex-1 min-w-0 p-2 border border-card-border rounded bg-light-800 text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
+            className="flex-1 min-w-0 p-2 border border-input-border rounded bg-bg text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
           />
           <button type="button" onClick={() => checkItem(checkValue)} className="btn-primary">
             Check
           </button>
         </div>
         {checkResult && (
-          <div className="p-3 bg-light-700 border border-card-border rounded">
+          <div className="p-3 bg-surface-secondary border border-card-border rounded">
             <p className="text-text-primary">{checkResult}</p>
           </div>
         )}
@@ -196,13 +196,13 @@ export const BloomFilterDemo: React.FC<BloomFilterDemoProps> = () => {
       <button
         type="button"
         onClick={reset}
-        className="bg-red-700 hover:bg-red-800 text-white px-4 py-2 rounded font-medium transition-colors duration-200"
+        className="border border-danger text-danger hover:bg-danger hover:text-bg px-4 py-2 rounded font-medium transition-colors duration-200"
       >
         Reset Filter
       </button>
 
       {/* Explanation */}
-      <div className="mt-4 p-4 bg-light-700 border border-card-border rounded">
+      <div className="mt-4 p-4 bg-surface-secondary border border-card-border rounded">
         <h5 className="font-semibold text-accent mb-2">How it works:</h5>
         <ul className="text-sm text-text-secondary space-y-1 list-disc pl-5">
           <li>Each item gets hashed to 3 different positions</li>

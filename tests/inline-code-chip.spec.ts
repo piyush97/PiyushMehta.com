@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
  * Inline code (e.g. `ctrl+b q`) must:
  *   1. Render as a styled chip (not raw text on a plain background).
  *   2. Have a background that visually distinguishes it from surrounding prose.
- *   3. Use the accent yellow as the chip's background tint.
+ *   3. Use the active theme's accent as the chip's background tint.
  *   4. NOT include literal backtick characters anywhere in the rendered output.
  *      (Tailwind typography injects `code::before { content: "`" }` and the
  *      matching `::after` on inline code by default; this site suppresses them.)
@@ -54,17 +54,20 @@ test.describe('Inline code chips in blog posts', () => {
       `inline code contains literal backticks: ${JSON.stringify(visibleText)}`,
     ).not.toContain('`');
 
-    // 3. The background must be the accent yellow chip.
-    //    Accept either opaque accent or accent-with-alpha (a translucent tint chip).
-    const bg = await inlineCode.evaluate((el) => getComputedStyle(el).backgroundColor);
+    // 3. The background is a tint of the active theme's accent (amber in dark, rust in light).
+    const { bg, accent } = await inlineCode.evaluate((el) => ({
+      bg: getComputedStyle(el).backgroundColor,
+      accent: getComputedStyle(document.documentElement).getPropertyValue('--color-accent-rgb').trim(),
+    }));
     const m = bg.match(/[\d.]+/g);
     expect(m, `could not parse background-color: ${bg}`).not.toBeNull();
     const [r, g, b, a] = (m as RegExpMatchArray).map(Number);
     if (a !== undefined) {
       expect(a, `background alpha is too transparent: ${bg}`).toBeGreaterThanOrEqual(0.05);
     }
-    expect(Math.abs(r - 255), `red channel off: ${bg}`).toBeLessThanOrEqual(5);
-    expect(Math.abs(g - 204), `green channel off: ${bg}`).toBeLessThanOrEqual(5);
-    expect(Math.abs(b - 104), `blue channel off: ${bg}`).toBeLessThanOrEqual(5);
+    const [ar, ag, ab] = accent.split(',').map(Number);
+    expect(Math.abs(r - ar), `red channel off: ${bg} vs ${accent}`).toBeLessThanOrEqual(5);
+    expect(Math.abs(g - ag), `green channel off: ${bg} vs ${accent}`).toBeLessThanOrEqual(5);
+    expect(Math.abs(b - ab), `blue channel off: ${bg} vs ${accent}`).toBeLessThanOrEqual(5);
   });
 });

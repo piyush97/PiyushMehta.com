@@ -194,35 +194,24 @@ function getRiskColor(level: string): string {
   }
 }
 
+// Distinct hues from theme tokens (the old light-500/light-600 pair was ~1.1:1 apart in dark mode).
+// Colour is never the only signal: every dot is paired with the status word.
 function getStatusColor(status: string): string {
   switch (status) {
     case 'avoided':
-      return 'bg-accent';
+      return 'bg-success';
     case 'mitigated':
-      return 'bg-light-600';
+      return 'bg-accent';
     case 'occurred':
       return 'bg-danger';
     case 'identified':
-      return 'bg-light-500';
+      return 'bg-transparent ring-2 ring-inset ring-text-secondary';
     default:
-      return 'bg-light-600';
+      return 'bg-text-secondary';
   }
 }
 
-function getStatusIcon(status: string): string {
-  switch (status) {
-    case 'avoided':
-      return '✓';
-    case 'mitigated':
-      return '🛡️';
-    case 'occurred':
-      return '⚠️';
-    case 'identified':
-      return '👁️';
-    default:
-      return '○';
-  }
-}
+const STATUSES = ['avoided', 'mitigated', 'occurred', 'identified'] as const;
 
 const RiskAssessmentMatrix: React.FC = () => {
   const [selectedRisk, setSelectedRisk] = useState<Risk | null>(null);
@@ -297,11 +286,13 @@ const RiskAssessmentMatrix: React.FC = () => {
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center">
-                  <div
-                    className={`w-6 h-6 rounded-full ${getStatusColor(risk.status)} flex items-center justify-center text-darker text-xs mr-2 shadow-sm`}
-                  >
-                    {getStatusIcon(risk.status)}
-                  </div>
+                  <span
+                    aria-hidden="true"
+                    className={`size-3 rounded-full ${getStatusColor(risk.status)} mr-2`}
+                  />
+                  <span className="text-xs font-semibold capitalize text-text-primary mr-2">
+                    {risk.status}
+                  </span>
                   <span className="font-mono text-sm text-text-secondary">{risk.id}</span>
                 </div>
                 <span className="text-xs px-2 py-1 bg-light-700 border border-card-border rounded capitalize text-text-secondary">
@@ -410,26 +401,19 @@ const RiskAssessmentMatrix: React.FC = () => {
       )}
 
       {/* Legend */}
-      <div className="mt-6 p-4 bg-light-800 rounded-lg border border-card-border">
+      <div className="mt-6 p-4 bg-bg rounded-lg border border-card-border">
         <h5 className="font-semibold text-text-primary mb-3">Risk Status Legend:</h5>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="flex items-center">
-            <div className="size-4 rounded-full bg-accent mr-2 shadow-sm"></div>
-            <span className="text-sm text-text-secondary">Avoided</span>
-          </div>
-          <div className="flex items-center">
-            <div className="size-4 rounded-full bg-light-600 mr-2 shadow-sm"></div>
-            <span className="text-sm text-text-secondary">Mitigated</span>
-          </div>
-          <div className="flex items-center">
-            <div className="size-4 rounded-full bg-danger mr-2 shadow-sm"></div>
-            <span className="text-sm text-text-secondary">Occurred</span>
-          </div>
-          <div className="flex items-center">
-            <div className="size-4 rounded-full bg-light-500 mr-2 shadow-sm"></div>
-            <span className="text-sm text-text-secondary">Identified</span>
-          </div>
-        </div>
+        <ul className="grid grid-cols-2 md:grid-cols-4 gap-3 m-0 p-0 list-none">
+          {STATUSES.map((status) => (
+            <li key={status} className="flex items-center">
+              <span
+                aria-hidden="true"
+                className={`size-4 rounded-full ${getStatusColor(status)} mr-2`}
+              />
+              <span className="text-sm capitalize text-text-secondary">{status}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

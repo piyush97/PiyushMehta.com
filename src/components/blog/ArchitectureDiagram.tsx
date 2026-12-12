@@ -239,9 +239,9 @@ function getConnectionStyle(type?: string) {
     case 'monitoring':
       return 'stroke-cyan-500 stroke-1 stroke-dasharray-1';
     case 'backup':
-      return 'stroke-gray-500 stroke-1 stroke-dasharray-3';
+      return 'stroke-text-secondary stroke-1 stroke-dasharray-3';
     default:
-      return 'stroke-gray-400 stroke-2';
+      return 'stroke-text-secondary stroke-2';
   }
 }
 
@@ -281,7 +281,7 @@ const ArchitectureDiagram: React.FC = () => {
       </div>
 
       {/* Architecture Diagram */}
-      <div className="relative bg-white rounded-lg border border-card-border p-6 mb-6 overflow-x-auto">
+      <div className="relative bg-surface-secondary rounded-lg border border-card-border p-6 mb-6 overflow-x-auto">
         <svg width="600" height="500" className="min-w-full">
           {/* Render Connections */}
           {currentPhase.connections.map((connection) => {
@@ -315,7 +315,11 @@ const ArchitectureDiagram: React.FC = () => {
               refY="3.5"
               orient="auto"
             >
-              <polygon points="0 0, 10 3.5, 0 7" fill="currentColor" className="text-gray-400" />
+              <polygon
+                points="0 0, 10 3.5, 0 7"
+                fill="currentColor"
+                className="text-text-secondary"
+              />
             </marker>
           </defs>
 
@@ -418,7 +422,7 @@ const ArchitectureDiagram: React.FC = () => {
           <h5 className="font-semibold text-text-primary mb-3">Connection Types:</h5>
           <div className="space-y-2 text-sm">
             <div className="flex items-center">
-              <div className="w-8 h-0.5 bg-gray-400 mr-2"></div>
+              <div className="w-8 h-0.5 bg-text-secondary mr-2"></div>
               <span>Standard Connection</span>
             </div>
             <div className="flex items-center">

@@ -9,7 +9,7 @@ test('theme toggle maintains Dark Reader color scheme detection after client-sid
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'dark');
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
 
-  await page.getByRole('button', { name: 'Toggle theme' }).click();
+  await page.getByRole('button', { name: /^Switch to (light|dark) theme$/ }).click();
   await expect(page.locator('html')).toHaveClass(/professional-light/);
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'light');
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
