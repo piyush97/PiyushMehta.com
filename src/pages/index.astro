@@ -711,10 +711,59 @@ const portraitSizes =
     border-top: 1px solid var(--home-rule);
   }
 
-  /* Padding sits on the island output so an empty island adds no gap. */
+  /* Same column as .notebook / .contact. Padding and rule sit on the island output so an
+     empty island (no Redis, no views) adds no gap. */
+  .most-read-slot {
+    width: min(1240px, calc(100% - 3rem));
+    margin-inline: auto;
+  }
+
   .most-read-slot :global(.most-read) {
-    padding-block: clamp(3rem, 6vw, 5rem);
+    padding-block: clamp(5rem, 9vw, 8rem);
     border-top: 1px solid var(--home-rule);
+  }
+
+  /* The island ships the shared SectionHeader; lay it out like .section-intro (folio | title). */
+  .most-read-slot :global(.section-heading) {
+    display: grid;
+    grid-template-columns: 0.65fr 1.5fr 1fr;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+    max-width: none;
+    margin-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  .most-read-slot :global(.section-heading .eyebrow) {
+    margin: 0;
+    color: var(--home-wine);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .most-read-slot :global(.section-heading > h2) {
+    max-width: none;
+    /* Match the sibling section titles, which take the base heading colour. */
+    color: var(--color-light-100);
+    font-family: var(--font-sans);
+    font-size: clamp(2.8rem, 5vw, 5rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  .most-read-slot :global(.most-read__list) {
+    border-top-color: var(--home-ink);
+    border-bottom-color: var(--home-ink);
+  }
+
+  /* The subscribe band already draws its own top rule; drop the form's boxed rules here so the
+     band is not a stack of hairlines with an empty strip before the next section. */
+  .subscribe-band :global(.subscribe) {
+    margin-top: 0;
+    padding-block: 0;
+    border-block: 0;
   }
 
   .section-intro {
@@ -897,6 +946,10 @@ const portraitSizes =
       grid-column: 2;
     }
 
+    .most-read-slot :global(.section-heading) {
+      grid-template-columns: 0.5fr 1.5fr;
+    }
+
     .notebook__grid {
       grid-template-columns: 1fr 1fr;
     }
@@ -987,8 +1040,18 @@ const portraitSizes =
 
   @media (max-width: 640px) {
     .notebook,
-    .contact {
+    .contact,
+    .most-read-slot {
       width: min(100% - 2rem, 1240px);
+    }
+
+    .most-read-slot :global(.section-heading) {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .most-read-slot :global(.section-heading > h2) {
+      font-size: clamp(2.6rem, 12vw, 4.4rem);
     }
 
     .ledger__edition { display: none; }

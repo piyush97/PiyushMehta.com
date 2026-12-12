@@ -166,3 +166,30 @@ test.describe('approved homepage revamp', () => {
     await expect(page.locator('html')).toHaveClass(/professional-dark|professional-light/);
   });
 });
+
+// Most read is a server island backed by Redis and may render nothing, so measure the slot that
+// owns its column: it exists either way, and the island fills it.
+for (const [path, slot, sibling] of [
+  ['/', '.most-read-slot', '.notebook'],
+  ['/blog', '.writing-most-read', '.writing-index'],
+] as const) {
+  for (const width of [1440, 390]) {
+    test(`most read on ${path} shares the page column at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path, { waitUntil: 'networkidle' });
+      const [a, b] = await Promise.all([
+        page.locator(slot).boundingBox(),
+        page.locator(sibling).first().boundingBox(),
+      ]);
+      expect(a, `${slot} not rendered`).not.toBeNull();
+      expect(Math.round(a!.x)).toBe(Math.round(b!.x));
+      expect(Math.round(a!.width)).toBe(Math.round(b!.width));
+      const island = page.locator(`${slot} .most-read`);
+      if (await island.count()) {
+        const c = await island.boundingBox();
+        expect(Math.round(c!.x)).toBe(Math.round(b!.x));
+        expect(Math.round(c!.width)).toBe(Math.round(b!.width));
+      }
+    });
+  }
+}

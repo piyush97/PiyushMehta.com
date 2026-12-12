@@ -2,6 +2,7 @@
 // Server island: reads the same anonymous post-view totals as /stats at request time,
 // so the prerendered pages that embed it stay static.
 import { getCollection } from 'astro:content';
+import SectionHeader from './SectionHeader.astro';
 import { toBlogPostSlug } from '../utils/blog-recommendations';
 import { WINDOW_DAYS, readPostViewTotals } from '../utils/conversions';
 import { toPublishedPostSlug } from '../utils/published-posts';
@@ -45,11 +46,14 @@ if (redis) {
 {
   posts.length > 0 && (
     <section class="most-read" aria-labelledby="most-read-heading">
-      <p class="most-read__label">Last {WINDOW_DAYS} days</p>
-      <h2 id="most-read-heading">Most read this month</h2>
+      {/* Same header as every other archive section; hosts place it on their own grid. */}
+      <SectionHeader eyebrow={`Last ${WINDOW_DAYS} days`} title="Most read this month" id="most-read-heading" />
       <ol class="most-read__list">
-        {posts.map((post) => (
+        {posts.map((post, index) => (
           <li>
+            <span class="most-read__rank" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
             <a href={`/blog/${post.slug}`}>{post.title}</a>
           </li>
         ))}
@@ -59,28 +63,15 @@ if (redis) {
 }
 
 <style>
-  .most-read__label {
-    margin: 0 0 0.6rem;
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .most-read h2 {
-    margin: 0 0 1.5rem;
-    color: var(--color-text-primary);
-    font-size: clamp(1.8rem, 3vw, 2.6rem);
-    line-height: 1.1;
+  /* One line at desktop; the shared header caps h2 at 15ch for longer theses. */
+  .most-read :global(.section-heading > h2) {
+    max-width: 22ch;
   }
 
   .most-read__list {
     margin: 0;
     padding: 0;
     border-block: 1px solid var(--color-card-border);
-    counter-reset: most-read;
     list-style: none;
   }
 
@@ -89,18 +80,19 @@ if (redis) {
     align-items: baseline;
     gap: 1rem;
     padding-block: 0.4rem;
-    counter-increment: most-read;
   }
 
   .most-read__list li + li {
     border-top: 1px solid var(--color-card-border);
   }
 
-  .most-read__list li::before {
+  .most-read__rank {
+    flex: none;
+    min-width: 1.5rem;
     color: var(--color-text-secondary);
-    content: counter(most-read, decimal-leading-zero);
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .most-read__list a {
@@ -110,7 +102,9 @@ if (redis) {
     color: var(--color-text-primary);
     font-size: 1.1rem;
     font-weight: 600;
+    line-height: 1.35;
     text-decoration: none;
+    text-wrap: pretty;
     transition: color var(--motion-fast);
   }
 
