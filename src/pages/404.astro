@@ -129,7 +129,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
   nav a:first-child {
     background: var(--color-accent);
     border-color: var(--color-accent);
-    color: #fff;
+    color: var(--color-accent-foreground);
   }
 
   nav a:hover {
@@ -139,7 +139,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
 
   nav a:first-child:hover {
     opacity: 0.88;
-    color: #fff;
+    color: var(--color-accent-foreground);
   }
 
   .suggestions h2 {

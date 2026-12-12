@@ -117,7 +117,7 @@ test('architecture component detail is a native modal with a named close button'
 });
 
 for (const theme of ['professional-dark', 'professional-light']) {
-  for (const path of ['/videos', '/contact', '/lab/bloom-filter']) {
+  for (const path of ['/videos', '/contact-me', '/lab/bloom-filter', '/404']) {
     test(`${path} (${theme}) has no serious or critical a11y violations`, async ({ page }) => {
       await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
       await page.goto(path);
