@@ -115,3 +115,36 @@ test('architecture component detail is a native modal with a named close button'
   await expect(page.locator('dialog:modal')).toHaveCount(0);
   await expect(svgButton).toBeFocused();
 });
+
+for (const theme of ['professional-dark', 'professional-light']) {
+  for (const path of ['/videos', '/contact', '/lab/bloom-filter']) {
+    test(`${path} (${theme}) has no serious or critical a11y violations`, async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+      expect(bad, bad.map((v) => `  [${v.id}] ${v.nodes.length}× ${v.description}`).join('\n')).toHaveLength(0);
+    });
+  }
+}
+
+test('theme toggle names the theme it switches to', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'professional-dark'));
+  await page.goto('/');
+  const toggle = page.locator('#theme-toggle-btn');
+  await expect(toggle).toHaveAccessibleName('Switch to light theme');
+  await expect(toggle).not.toHaveAttribute('aria-pressed', /.*/);
+  await toggle.click();
+  await expect(toggle).toHaveAccessibleName('Switch to dark theme');
+});
+
+test('lab demo outline goes h1 → h2 before any h3', async ({ page }) => {
+  await page.goto('/lab/bloom-filter');
+  const levels = await page.locator('main :is(h1, h2, h3, h4)').evaluateAll((hs) =>
+    hs.map((h) => Number(h.tagName[1]))
+  );
+  for (let i = 1; i < levels.length; i++) expect(levels[i] - levels[i - 1]).toBeLessThanOrEqual(1);
+});

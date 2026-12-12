@@ -51,7 +51,7 @@ export const prerender = true;
             <h2>{video.title}</h2>
             <p>{video.description}</p>
             <a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noopener">
-              Watch on YouTube
+              Watch on YouTube<span class="sr-only">: {video.title} (opens in a new tab)</span>
             </a>
           </div>
         </article>
@@ -203,7 +203,9 @@ export const prerender = true;
 
   .video-card a:last-child {
     display: inline-flex;
-    margin-top: 1rem;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
     color: var(--color-accent);
     font-weight: 800;
     text-decoration: none;

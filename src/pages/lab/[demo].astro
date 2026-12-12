@@ -55,7 +55,9 @@ const postHref = `/blog/${demo.postSlug}`;
       <p class="lab-demo__lede">{demo.description}</p>
     </header>
 
-    <section class="lab-demo__stage" aria-label={demo.title}>
+    <section class="lab-demo__stage" aria-labelledby="lab-stage-title">
+      {/* Demos are written for articles and start at h3; this keeps the outline h1 → h2 → h3. */}
+      <h2 id="lab-stage-title" class="sr-only">Try the demo</h2>
       <LabDemo name={demo.component} />
     </section>
 

@@ -143,7 +143,7 @@ test.describe('approved homepage revamp', () => {
     const backgroundBefore = await page
       .locator('[data-home-ledger]')
       .evaluate((element) => getComputedStyle(element).backgroundColor);
-    await page.getByRole('button', { name: 'Toggle theme' }).click();
+    await page.getByRole('button', { name: /^Switch to (light|dark) theme$/ }).click();
     const backgroundAfter = await page
       .locator('[data-home-ledger]')
       .evaluate((element) => getComputedStyle(element).backgroundColor);
@@ -161,8 +161,8 @@ test.describe('approved homepage revamp', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
     await page.getByRole('button', { name: 'Toggle menu' }).click();
-    await expect(page.getByRole('button', { name: 'Toggle theme' })).toBeVisible();
-    await page.getByRole('button', { name: 'Toggle theme' }).click();
+    await expect(page.getByRole('button', { name: /^Switch to (light|dark) theme$/ })).toBeVisible();
+    await page.getByRole('button', { name: /^Switch to (light|dark) theme$/ }).click();
     await expect(page.locator('html')).toHaveClass(/professional-dark|professional-light/);
   });
 });
