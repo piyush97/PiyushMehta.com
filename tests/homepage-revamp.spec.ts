@@ -166,3 +166,21 @@ test.describe('approved homepage revamp', () => {
     await expect(page.locator('html')).toHaveClass(/professional-dark|professional-light/);
   });
 });
+
+// Most read is a server island backed by Redis; it renders only when view data exists.
+for (const [path, sibling] of [
+  ['/', '.notebook'],
+  ['/blog', '.writing-index'],
+] as const) {
+  for (const width of [1440, 390]) {
+    test(`most read on ${path} shares the page column at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path, { waitUntil: 'networkidle' });
+      const section = page.locator('.most-read');
+      test.skip((await section.count()) === 0, 'no view data in this environment');
+      const [a, b] = await Promise.all([section.boundingBox(), page.locator(sibling).first().boundingBox()]);
+      expect(Math.round(a!.x)).toBe(Math.round(b!.x));
+      expect(Math.round(a!.width)).toBe(Math.round(b!.width));
+    });
+  }
+}
