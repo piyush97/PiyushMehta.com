@@ -87,6 +87,8 @@ test('risk detail is a native modal dialog: named, focus moves in, Escape closes
   await page.goto('/blog/zero-downtime-database-migration-at-scale');
   const card = page.getByRole('button', { name: /Replication Lag Spike/ });
   await card.scrollIntoViewIfNeeded();
+  // client:visible island: wait for hydration before clicking.
+  await expect(page.locator('astro-island', { has: card })).not.toHaveAttribute('ssr', /.*/);
   await card.click();
   const dialog = page.getByRole('dialog', { name: 'Replication Lag Spike' });
   await expect(dialog).toBeVisible();
@@ -98,4 +100,18 @@ test('risk detail is a native modal dialog: named, focus moves in, Escape closes
   await card.click();
   await page.getByRole('button', { name: 'Close risk details' }).click();
   await expect(dialog).toBeHidden();
+});
+
+test('architecture component detail is a native modal with a named close button', async ({ page }) => {
+  await page.goto('/blog/zero-downtime-database-migration-at-scale');
+  const svgButton = page.locator('foreignObject button').first();
+  await svgButton.scrollIntoViewIfNeeded();
+  await expect(page.locator('astro-island', { has: svgButton })).not.toHaveAttribute('ssr', /.*/);
+  await svgButton.click();
+  const dialog = page.locator('dialog:modal');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAccessibleName(/.+/);
+  await page.getByRole('button', { name: 'Close component details' }).click();
+  await expect(page.locator('dialog:modal')).toHaveCount(0);
+  await expect(svgButton).toBeFocused();
 });
