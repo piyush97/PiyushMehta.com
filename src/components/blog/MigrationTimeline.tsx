@@ -134,9 +134,10 @@ const MigrationTimeline: React.FC = () => {
             type="button"
             key={`timeline-${event.time}`}
             onClick={() => setSelectedHour(index)}
+            aria-pressed={selectedHour === index}
             className={`px-4 py-2 rounded-lg whitespace-nowrap transition-all ${
               selectedHour === index
-                ? 'bg-accent text-white'
+                ? 'bg-accent text-accent-foreground'
                 : 'bg-card-bg text-text-secondary hover:bg-accent/20'
             }`}
           >
@@ -149,7 +150,7 @@ const MigrationTimeline: React.FC = () => {
       <div className="bg-card-bg rounded-lg p-6 border border-card-border">
         <div className="flex items-center mb-4">
           <div
-            className={`w-8 h-8 rounded-full ${getStatusColor(timelineData[selectedHour].status)} flex items-center justify-center text-white font-bold mr-3`}
+            className={`w-8 h-8 rounded-full ${getStatusColor(timelineData[selectedHour].status)} flex items-center justify-center text-gray-950 font-bold mr-3`}
           >
             {getStatusIcon(timelineData[selectedHour].status)}
           </div>

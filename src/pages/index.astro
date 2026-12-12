@@ -70,7 +70,7 @@ const portraitSizes =
         <div class="ledger__intro" data-home-section="intro" data-reveal data-reveal-delay="40">
           <p class="ledger__kicker"><span>01</span><span>The Systems Ledger</span></p>
           <h1 id="home-title" data-hero-title>
-            Software that holds up<br />{' '}after the demo<span aria-hidden="true">.</span>
+            Software that holds up<br class="hero-break" />{' '}after the demo<span aria-hidden="true">.</span>
           </h1>
           <p class="ledger__lede">
             I build durable product systems at the seam between ambitious ideas and operational
@@ -211,8 +211,8 @@ const portraitSizes =
               </div>
               <h3 data-vt-title={`post-title-${toPostHref(post.id).replace("/blog/", "")}`}><a href={toPostHref(post.id)}>{post.data.title}</a></h3>
               {post.data.description && <p>{post.data.description}</p>}
-              <a class="note__link" href={toPostHref(post.id)} aria-label={`Read ${post.data.title}`}>
-                Read note <span aria-hidden="true">↗</span>
+              <a class="note__link" href={toPostHref(post.id)}>
+                Read note<span class="sr-only">: {post.data.title}</span> <span aria-hidden="true">↗</span>
               </a>
             </article>
           ))}
@@ -244,8 +244,8 @@ const portraitSizes =
               </div>
               <h3><a href={labPath(demo.slug)}>{demo.title}</a></h3>
               <p>{demo.description}</p>
-              <a class="note__link" href={labPath(demo.slug)} aria-label={`Open demo: ${demo.title}`}>
-                Open demo <span aria-hidden="true">↗</span>
+              <a class="note__link" href={labPath(demo.slug)}>
+                Open demo<span class="sr-only">: {demo.title}</span> <span aria-hidden="true">↗</span>
               </a>
             </article>
           ))}
@@ -400,6 +400,16 @@ const portraitSizes =
     font-weight: 800;
     letter-spacing: -0.055em;
     line-height: 0.87;
+  }
+
+  /* The forced break only reads well on wide screens; on phones it orphaned "up". */
+  @media (max-width: 639px) {
+    .ledger h1 {
+      text-wrap: balance;
+    }
+    .ledger h1 .hero-break {
+      display: none;
+    }
   }
 
   .ledger h1 span {

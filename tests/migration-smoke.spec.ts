@@ -19,7 +19,8 @@ test.describe('astro v6 migration smoke', () => {
     const href = await postLink.getAttribute('href');
     expect(href).toBeTruthy();
     await postLink.click();
-    await page.waitForLoadState('networkidle');
+    // ClientRouter swaps the page in place; networkidle can settle before the URL updates.
+    await page.waitForURL((url) => url.pathname === href);
 
     expect(page.url()).toContain('/blog/');
     await expect(page.locator('article').first()).toBeVisible();
@@ -191,7 +192,12 @@ test.describe('astro v6 migration smoke', () => {
     // checks in the deploy runbook. Here we only confirm the routes no longer exist as pages.
     for (const path of ['/twitter-image', '/opengraph-image']) {
       const response = await request.get(path, { maxRedirects: 0 });
-      expect(response.status(), `${path} should not resolve as a page`).toBe(404);
+      // Dev server: 404. Wrangler preview applies dist/client/_redirects: 301 to the default card.
+      if (response.status() === 301) {
+        expect(new URL(response.headers().location ?? '', 'http://x').pathname).toBe('/og/default.png');
+      } else {
+        expect(response.status(), `${path} should not resolve as a page`).toBe(404);
+      }
     }
   });
 

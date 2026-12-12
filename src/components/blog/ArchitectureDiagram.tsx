@@ -263,7 +263,7 @@ const ArchitectureDiagram: React.FC = () => {
             onClick={() => setSelectedPhase(index)}
             className={`px-4 py-2 rounded-lg text-sm transition-all ${
               selectedPhase === index
-                ? 'bg-accent text-white'
+                ? 'bg-accent text-accent-foreground'
                 : 'bg-card-bg text-text-secondary hover:bg-accent/20'
             }`}
           >

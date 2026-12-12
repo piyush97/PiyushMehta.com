@@ -17,9 +17,9 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname =
 ---
 
 <nav class="site-nav" aria-label="Primary navigation" data-reveal>
-  <a class="site-nav__brand" href="/" aria-label="Piyush Mehta (PM) home">
+  <a class="site-nav__brand" href="/">
     <span aria-hidden="true">PM</span>
-    <strong>Piyush Mehta</strong>
+    <strong>Piyush Mehta</strong><span class="sr-only"> (home)</span>
   </a>
 
   {pathname === '/' && (
@@ -264,7 +264,7 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname =
     text-decoration: none;
   }
 
-  .site-nav__brand span {
+  .site-nav__brand > span[aria-hidden] {
     display: grid;
     width: 2.35rem;
     height: 2.35rem;
@@ -484,7 +484,8 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname =
   /* Tablet: all eight links need ~700px, so drop the wordmark (PM mark stays)
      and tighten links to keep the theme button inside the viewport. */
   @media (min-width: 768px) and (max-width: 1039px) {
-    .site-nav__brand strong { display: none; }
+    /* Visually hidden, not display:none: the wordmark is the link's accessible name. */
+    .site-nav__brand strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .site-nav__links { gap: 0; }
     .site-nav__links a { padding-inline: 0.4rem; font-size: 0.8rem; }
   }
@@ -538,9 +539,9 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname =
       text-align: center;
       white-space: normal;
     }
-    .site-nav__brand strong,
+    .site-nav__brand strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .site-nav .theme-button { display: none; }
-    .site-nav__brand span {
+    .site-nav__brand > span[aria-hidden] {
       width: 2.75rem;
       height: 2.75rem;
       border-color: var(--color-accent);

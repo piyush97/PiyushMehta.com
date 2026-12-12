@@ -52,3 +52,50 @@ test('blog post has no critical a11y violations', async ({ page }) => {
       .join('\n')}`
   ).toHaveLength(0);
 });
+
+// Regression guards for the 2026-12-08 audit P1 batch (docs/design/ui-audit-2026-12-08.md).
+const AUDITED = [
+  '/blog/zero-downtime-database-migration-at-scale',
+  '/blog/bloom-filters',
+  '/privacy-policy',
+  '/terms-of-service',
+];
+for (const path of AUDITED) {
+  for (const theme of ['professional-dark', 'professional-light']) {
+    test(`${path} (${theme}) has no serious or critical a11y violations`, async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      // Hydrate lazy demo islands before scanning.
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += 600) {
+          window.scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 50));
+        }
+      });
+      await page.waitForLoadState('networkidle');
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+      expect(bad, bad.map((v) => `  [${v.id}] ${v.nodes.length}× ${v.description}`).join('\n')).toHaveLength(0);
+    });
+  }
+}
+
+test('risk detail is a native modal dialog: named, focus moves in, Escape closes and returns focus', async ({ page }) => {
+  await page.goto('/blog/zero-downtime-database-migration-at-scale');
+  const card = page.getByRole('button', { name: /Replication Lag Spike/ });
+  await card.scrollIntoViewIfNeeded();
+  await card.click();
+  const dialog = page.getByRole('dialog', { name: 'Replication Lag Spike' });
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate((d) => (d as HTMLDialogElement).matches(':modal'))).toBe(true);
+  await expect(page.locator('dialog :focus')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(card).toBeFocused();
+  await card.click();
+  await page.getByRole('button', { name: 'Close risk details' }).click();
+  await expect(dialog).toBeHidden();
+});

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 
 interface Risk {
   id: string;
@@ -225,6 +225,21 @@ function getStatusIcon(status: string): string {
 
 const RiskAssessmentMatrix: React.FC = () => {
   const [selectedRisk, setSelectedRisk] = useState<Risk | null>(null);
+  // Native modal <dialog>: inert page, focus containment, Escape and focus return come for free.
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (selectedRisk && dialog && !dialog.open) dialog.showModal();
+  }, [selectedRisk]);
+  // closedby="any" fallback (Safari): close only when both press and release land outside the box.
+  const pressedOutside = useRef(false);
+  const isOutside = (e: React.PointerEvent<HTMLDialogElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  const lightDismissFallback =
+    typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype);
   const [filterCategory, setFilterCategory] = useState<
     'all' | 'technical' | 'business' | 'operational'
   >('all');
@@ -270,6 +285,7 @@ const RiskAssessmentMatrix: React.FC = () => {
             type="button"
             key={category}
             onClick={() => setFilterCategory(category)}
+            aria-pressed={filterCategory === category}
             className={`px-4 py-2 rounded-lg capitalize transition-all ${
               filterCategory === category
                 ? 'bg-accent text-darker shadow-lg'
@@ -290,7 +306,6 @@ const RiskAssessmentMatrix: React.FC = () => {
               key={risk.id}
               type="button"
               onClick={() => setSelectedRisk(risk)}
-              aria-label={`View details for ${risk.title}`}
               className={`w-full text-left p-4 rounded-lg border-2 cursor-pointer transition-all hover:shadow-lg ${getRiskColor(riskLevel)}`}
             >
               <div className="flex items-start justify-between mb-2">
@@ -330,21 +345,38 @@ const RiskAssessmentMatrix: React.FC = () => {
 
       {/* Risk Detail Modal */}
       {selectedRisk && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-surface-100 rounded-lg max-w-2xl max-h-[80vh] overflow-y-auto">
+        <dialog
+          ref={dialogRef}
+          aria-labelledby={titleId}
+          className="risk-dialog bg-surface-100 rounded-lg max-w-2xl w-[calc(100%-2rem)] max-h-[80vh] overflow-y-auto p-0 m-auto"
+          {...({ closedby: 'any' } as Record<string, string>)}
+          onClose={() => setSelectedRisk(null)}
+          onPointerDown={(e) => {
+            pressedOutside.current = lightDismissFallback && isOutside(e);
+          }}
+          onPointerUp={(e) => {
+            if (pressedOutside.current && isOutside(e)) e.currentTarget.close();
+            pressedOutside.current = false;
+          }}
+        >
+          <div>
             <div className="p-6">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h4 className="text-xl font-bold text-text-primary">{selectedRisk.title}</h4>
+                  <h4 id={titleId} className="text-xl font-bold text-text-primary">
+                    {selectedRisk.title}
+                  </h4>
                   <p className="text-text-secondary mt-1">{selectedRisk.description}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedRisk(null)}
-                  className="text-text-secondary hover:text-text-primary text-2xl"
-                >
-                  ×
-                </button>
+                <form method="dialog">
+                  <button
+                    type="submit"
+                    aria-label="Close risk details"
+                    className="inline-flex items-center justify-center min-w-11 min-h-11 text-text-secondary hover:text-text-primary text-2xl"
+                  >
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </form>
               </div>
 
               <div className="grid grid-cols-2 gap-4 mb-6">
@@ -404,7 +436,7 @@ const RiskAssessmentMatrix: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
 
       {/* Legend */}

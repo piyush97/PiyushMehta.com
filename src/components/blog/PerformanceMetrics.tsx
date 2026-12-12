@@ -184,7 +184,7 @@ const PerformanceMetrics: React.FC<PerformanceMetricsProps> = ({ data }) => {
                   : 'border-border hover:border-primary/50'
               }`}
               onClick={() => setSelectedMetric(metric.key)}
-              aria-label={`Select ${metric.label} metric`}
+              aria-pressed={selectedMetric === metric.key}
             >
               <div className="text-center">
                 <div className="text-sm text-text-secondary mb-1">{metric.label}</div>

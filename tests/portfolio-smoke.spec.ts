@@ -99,7 +99,7 @@ test.describe('portfolio smoke', () => {
     const firstTitle = await articles.first().getByRole('heading', { level: 3 }).textContent();
     const firstHref = hrefs[0];
     expect(firstHref).toBeTruthy();
-    const trailingResponse = await request.get(`http://localhost:4321${firstHref!}/`);
+    const trailingResponse = await request.get(`${firstHref!}/`);
     expect(trailingResponse.status()).toBe(200);
     await page.goto(firstHref!, { waitUntil: 'networkidle' });
     await expect(page.locator('main h1')).toHaveText(firstTitle?.trim() ?? '');
