@@ -11,7 +11,7 @@ import { runChat } from '@/utils/chat/pipeline';
 import { isMetaQuestion, loadIndex, type Bm25 } from '@/utils/chat/retrieve';
 import { MAX_BODY_BYTES, parseChatRequest } from '@/utils/chat/schema';
 import { sanitizeUserText, MAX_MESSAGE_CHARS } from '@/utils/chat/sanitize';
-import { verifySession } from '@/utils/chat/session';
+import { signTurn, verifiedHistory, verifySession } from '@/utils/chat/session';
 
 export const prerender = false;
 
@@ -66,18 +66,24 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     }
 
     const models = chatModels({ ai: (cfEnv as { AI?: Ai }).AI, groqKey: ENV.GROQ_API_KEY });
-    // Client-sent history is untrusted (assistant turns can be forged), so each question
-    // is answered on its own.
+    // Client-sent history is untrusted (assistant turns can be forged). Only question/answer pairs
+    // this server signed for this client network are replayed as follow-up context.
+    const history = await verifiedHistory(secret, ip, parsed.context);
+    if (history.length / 2 < parsed.context.length)
+      console.info('[chat]', 'context_dropped', parsed.context.length - history.length / 2);
     return await runChat(
       question,
-      [],
+      history,
       {
         models,
         index,
         onEvent: (e, detail) => console.info('[chat]', e, JSON.stringify(detail ?? {})),
       },
       request.signal,
-      { genui: parsed.genui === true },
+      {
+        genui: parsed.genui === true,
+        signAnswer: (answer) => signTurn(secret, ip, question, answer),
+      },
     );
   } catch (err) {
     captureException(new Error('Chat request failed.'));

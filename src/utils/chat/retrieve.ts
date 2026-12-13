@@ -103,15 +103,22 @@ export type Gate =
   /** Everything else needs the fail-closed scope classifier; keywords are never proof of scope. */
   | { kind: 'classify'; chunks: Chunk[] };
 
-export function topicGate(question: string, idx: Bm25 | undefined = cached): Gate {
+export function topicGate(
+  question: string,
+  idx: Bm25 | undefined = cached,
+  previousQuestion?: string,
+): Gate {
   const q = question.trim();
   if (META.test(q)) return { kind: 'allow', chunks: [], reason: 'meta' };
   if (!idx) throw new Error('Chat index not loaded.');
   // Short profile questions can contain only stop words; always ground the site's subject.
   const profile = idx.docs.filter((d) => d.id.startsWith('facts:'));
+  // A follow-up ("what stack did it use?") rarely names its subject; keep the top pages for the
+  // previous question so the answer stays grounded in what the reader was asking about.
+  const earlier = previousQuestion ? idx.search(previousQuestion, 2).map((h) => h.chunk) : [];
   const hits = idx.search(q, 5).map((h) => h.chunk);
-  return {
-    kind: 'classify',
-    chunks: [...profile, ...hits.filter((d) => !d.id.startsWith('facts:'))].slice(0, 5),
-  };
+  const unique = new Map(
+    [...earlier, ...hits].filter((d) => !d.id.startsWith('facts:')).map((d) => [d.id, d]),
+  );
+  return { kind: 'classify', chunks: [...profile, ...unique.values()].slice(0, 5) };
 }

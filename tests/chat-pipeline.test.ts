@@ -233,6 +233,61 @@ describe('runChat', () => {
 });
 
 
+describe('follow-up context', () => {
+  const turnSig = (raw: string) =>
+    raw
+      .split('\n')
+      .filter((l) => l.startsWith('data: {'))
+      .map((l) => JSON.parse(l.slice(6)))
+      .find((e) => e.type === 'data-turn')?.data?.sig;
+  const sign = async (answer: string) => `sig:${answer}`;
+
+  it('signs the exact text of a completed answer', async () => {
+    const res = await runChat('Tell me about FocusTube', [], {
+      models: [{ name: 'm', model: model({ deltas: ['Piyush built ', 'FocusTube.'] }) }],
+    }, undefined, { signAnswer: sign });
+    const r = await read(res);
+    assert.equal(r.trace?.verdict, 'answered');
+    assert.equal(turnSig(r.raw), `sig:${r.text}`);
+  });
+
+  it('never signs a refusal or a cut-off answer', async () => {
+    const refused = await runChat('Tell me about FocusTube', [], {
+      models: [{ name: 'm', model: model({ verdict: 'NO' }) }],
+    }, undefined, { signAnswer: sign });
+    assert.equal(turnSig((await read(refused)).raw), undefined);
+    const cut = await runChat('Tell me about FocusTube', [], {
+      models: [{ name: 'm', model: model({ deltas: ['Piyush built '], finish: 'length' }) }],
+    }, undefined, { signAnswer: sign });
+    assert.equal(turnSig((await read(cut)).raw), undefined);
+  });
+
+  it('gives the classifier and the answer model the earlier exchange', async () => {
+    const m = model({ deltas: ['It uses TypeScript.'] });
+    const prompts: string[] = [];
+    const stream = m.doStream.bind(m);
+    m.doStream = async (o) => {
+      prompts.push(JSON.stringify(o.prompt));
+      return stream(o);
+    };
+    const generate = m.doGenerate.bind(m);
+    m.doGenerate = async (o) => {
+      prompts.push(JSON.stringify(o.prompt));
+      return generate(o);
+    };
+    const history = [
+      { role: 'user' as const, text: 'Tell me about FocusTube' },
+      { role: 'assistant' as const, text: 'FocusTube is a browser extension Piyush built.' },
+    ];
+    const res = await runChat('What stack did it use?', history, { models: [{ name: 'm', model: m }] });
+    assert.equal((await read(res)).trace?.verdict, 'answered');
+    const [classifier, answer] = prompts;
+    assert.match(classifier, /Previous question in this conversation \(already answered\): Tell me about FocusTube/);
+    assert.match(answer, /FocusTube is a browser extension Piyush built\./);
+    assert.match(answer, /focustube/i);
+  });
+});
+
 describe('Clef scope boundary', () => {
   const result = (portfolio: unknown, choice = 'portfolio', off_topic: unknown = typeof portfolio === 'number' ? 1 - portfolio : 0) =>
     ({ answers: { scope: { type: 'choice', choice, probabilities: { portfolio, off_topic }, confidence: 0.5 } } });

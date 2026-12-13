@@ -190,7 +190,7 @@ test.describe('Integration Tests', () => {
     await expect(page.locator('.suggestions')).toBeHidden();
   });
 
-  test('should work with JavaScript disabled', async ({ browser }) => {
+  test('should work with JavaScript disabled', async ({ browser, isMobile }) => {
     // Create a new context with JavaScript disabled
     const context = await browser.newContext({
       javaScriptEnabled: false,
@@ -207,7 +207,9 @@ test.describe('Integration Tests', () => {
 
     // Navigation should still work
     // Without JavaScript the nav must be plain links to real pages.
-    const workLink = page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Work' }).first();
+    // Phones hide the header links behind a JS menu; the footer carries the same plain links.
+    const navName = isMobile ? 'Footer navigation' : 'Primary navigation';
+    const workLink = page.getByRole('navigation', { name: navName }).getByRole('link', { name: 'Work' }).first();
     const href = await workLink.getAttribute('href');
     expect(href).toBe('/projects');
     const response = await page.goto(href!);

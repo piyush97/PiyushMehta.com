@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from 'astro';
 import securityText from '../../public/.well-known/security.txt?raw';
-import { SECURITY_HEADERS } from '../utils/request-security';
+import { securityHeadersFor } from '../utils/request-security';
 
 export { SECURITY_HEADERS } from '../utils/request-security';
 
@@ -21,7 +21,7 @@ export const onRequest: MiddlewareHandler = async ({ request, url }, next) => {
   }
 
   const newHeaders = new Headers(response.headers);
-  for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+  for (const [key, value] of Object.entries(securityHeadersFor(url))) {
     if (!newHeaders.has(key)) newHeaders.set(key, value);
   }
   // Only a real embed page may be framed; the 404 shell under this prefix keeps DENY.

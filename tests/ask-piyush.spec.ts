@@ -2,13 +2,14 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const sse = (events: object[]) => events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join('') + 'data: [DONE]\n\n';
-const answer = (text: string, sources: { url: string; title: string }[] = []) =>
+const answer = (text: string, sources: { url: string; title: string }[] = [], extra: object[] = []) =>
   sse([
     { type: 'text-start', id: 't' },
     ...text.split(' ').map((w, i) => ({ type: 'text-delta', id: 't', delta: (i ? ' ' : '') + w })),
     { type: 'text-end', id: 't' },
     { type: 'data-trace', id: 'trace', data: { scope: 'classifier', verdict: 'answered', sources: sources.length, provider: 'workers-ai', guard: 'passed' } },
     ...sources.map((s, i) => ({ type: 'source-url', sourceId: `s${i}`, ...s })),
+    ...extra,
   ]);
 
 async function stubTurnstile(page: Page) {
@@ -70,6 +71,44 @@ test.describe('Ask Piyush', () => {
     expect(answerScripts()).toHaveLength(1);
   });
 
+  test('a follow-up carries the signed earlier answer, not the whole transcript', async ({ page }) => {
+    const bodies: { messages: unknown[]; context?: unknown }[] = [];
+    const headers = { 'content-type': 'text/event-stream', 'x-vercel-ai-ui-message-stream': 'v1' };
+    await page.route('**/api/chat', async (route) => {
+      bodies.push(route.request().postDataJSON());
+      const first = bodies.length === 1;
+      const reply = first ? 'Piyush built FocusTube, a browser extension.' : 'It uses TypeScript.';
+      // The server signs only complete answers; the client must echo the pair back verbatim.
+      const signed = first ? [{ type: 'data-turn', id: 'turn', data: { sig: '111.sig' } }] : [];
+      await route.fulfill({ headers, body: answer(reply, [], signed) });
+    });
+
+    await openAsk(page);
+    await page.getByRole('button', { name: 'Tell me about FocusTube' }).click();
+    await expect(page.getByRole('article', { name: 'Answer' }).first()).toContainText('built FocusTube');
+    const input = page.getByLabel('Your question about Piyush');
+    await input.fill('What stack did it use?');
+    await input.press('Enter');
+
+    await expect.poll(() => bodies.length).toBe(2);
+    expect(bodies[0].context).toEqual([]);
+    expect(bodies[1].messages).toHaveLength(1);
+    expect(bodies[1].context).toEqual([
+      { question: 'Tell me about FocusTube', answer: 'Piyush built FocusTube, a browser extension.', sig: '111.sig' },
+    ]);
+
+    // The signature survives a reload, so a restored conversation can still be followed up.
+    await expect(page.getByRole('article', { name: 'Answer' })).toHaveCount(2);
+    await page.reload();
+    await expect(page.locator('astro-island[component-url*="AskPiyush"]:not([ssr])')).toBeAttached();
+    await expect(page.getByText('Saved chat history could not be restored')).toHaveCount(0);
+    await expect(page.getByRole('article', { name: 'Answer' }).first()).toContainText('built FocusTube');
+    await input.fill('Where is it published?');
+    await input.press('Enter');
+    await expect.poll(() => bodies.length).toBe(3);
+    expect(bodies[2].context).toEqual(bodies[1].context);
+  });
+
   test('streams an answer with source links and sends the session header', async ({ page }) => {
     let header = '';
     let body: { messages: { role: string; parts: { text: string }[] }[] } | undefined;
@@ -88,7 +127,8 @@ test.describe('Ask Piyush', () => {
     await page.getByRole('button', { name: 'Tell me about FocusTube' }).click();
 
     await expect(page.getByRole('article', { name: 'Answer' })).toContainText('built FocusTube');
-    await expect(page.locator('.ask__sources').getByRole('link')).toHaveAttribute(
+    // Wide screens show sources in the evidence rail; narrow screens list them under the answer.
+    await expect(page.locator('.ask__sources, .ask__inline-sources').getByRole('link')).toHaveAttribute(
       'href',
       'https://piyushmehta.com/blog/building-focustube-typesafe-jev',
     );
