@@ -387,12 +387,16 @@ const RiskAssessmentMatrix: React.FC = () => {
 
                 <div>
                   <h5 className="font-semibold text-text-primary mb-2">Contingency Plan:</h5>
-                  <p className="text-text-secondary">{selectedRisk.contingency}</p>
+                  <p style={{ textAlign: 'left' }} className="text-text-secondary">
+                    {selectedRisk.contingency}
+                  </p>
                 </div>
 
                 <div>
                   <h5 className="font-semibold text-text-primary mb-2">Owner:</h5>
-                  <p className="text-text-secondary">{selectedRisk.owner}</p>
+                  <p style={{ textAlign: 'left' }} className="text-text-secondary">
+                    {selectedRisk.owner}
+                  </p>
                 </div>
               </div>
             </div>

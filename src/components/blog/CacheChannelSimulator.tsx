@@ -148,7 +148,7 @@ export default function CacheChannelSimulator() {
         <button
           type="button"
           onClick={() => setSeed((s) => s + 1)}
-          className="inline-flex min-h-11 items-center rounded-md border border-accent px-3 py-2 text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-white"
+          className="inline-flex min-h-11 items-center rounded-md border border-accent px-3 py-2 text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground"
         >
           New payload
         </button>

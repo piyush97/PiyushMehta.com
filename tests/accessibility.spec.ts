@@ -7,6 +7,10 @@ const PAGES = [
   { path: '/projects', name: 'projects' },
   { path: '/resume', name: 'resume' },
   { path: '/404', name: '404' },
+  { path: '/privacy-policy', name: 'privacy policy' },
+  { path: '/terms-of-service', name: 'terms of service' },
+  // Task-list checkboxes and legacy demo islands
+  { path: '/blog/zero-downtime-database-migration-at-scale', name: 'migration post' },
 ];
 
 for (const { path, name } of PAGES) {

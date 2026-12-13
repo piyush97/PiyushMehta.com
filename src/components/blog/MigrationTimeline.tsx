@@ -96,7 +96,7 @@ const MigrationTimeline: React.FC = () => {
       case 'completed':
         return 'bg-green-500';
       case 'in-progress':
-        return 'bg-blue-500';
+        return 'bg-blue-400';
       case 'pending':
         return 'bg-gray-400';
       case 'critical':
