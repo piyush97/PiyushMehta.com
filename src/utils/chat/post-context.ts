@@ -1,7 +1,7 @@
-/** Post scope: resolves a published slug to the note's own structured sections and fallback chunks. Pure. */
-import postSections from '../../data/post-sections.json';
+/** Post scope: resolves a published slug to the note's own structured sections and fallback chunks. */
 import { isPublishedPostSlug, toPublishedPostSlug } from '../published-posts';
-import { getIndex, type Bm25, type Chunk } from './retrieve';
+import type { AssetFetcher } from './assets';
+import { getCachedIndex, type Bm25, type Chunk } from './retrieve';
 
 export interface PostSection {
   /** 2 or 3 for a heading, 0 for lead prose or a heading-less note. */
@@ -24,15 +24,49 @@ export interface PostNote {
 export const MAX_NOTE_CHARS = 40_000;
 export const MAX_FALLBACK_CHUNKS = 2;
 
-const posts = (postSections as unknown as { posts: Record<string, Omit<PostNote, 'slug'>> }).posts;
-
-/** Slug selects from the server's own artifact; drafts and unknown slugs resolve to nothing. */
-export function getPostNote(rawSlug: string): PostNote | null {
+/** Slug selects from a loaded post-sections map; drafts and unknown slugs resolve to nothing. */
+export function resolvePostNote(
+  rawSlug: string,
+  posts: Record<string, Omit<PostNote, 'slug'>>,
+): PostNote | null {
   if (!isPublishedPostSlug(rawSlug)) return null;
   const slug = toPublishedPostSlug(rawSlug);
   const note = Object.hasOwn(posts, slug) ? posts[slug] : undefined;
   if (!note || note.sections.length === 0) return null;
   return { slug, ...note };
+}
+
+/** Loads a single published note's structured sections from static assets. */
+export async function fetchPostNote(
+  rawSlug: string,
+  fetcher: AssetFetcher,
+  baseUrl: string,
+): Promise<PostNote | null> {
+  if (!isPublishedPostSlug(rawSlug)) return null;
+  const slug = toPublishedPostSlug(rawSlug);
+  if (!/^[a-z0-9-]+$/.test(slug)) return null;
+  try {
+    const res = await fetcher(new URL(`/_chat/posts/${slug}.json`, baseUrl));
+    if (!res.ok) return null;
+    const note = (await res.json()) as Partial<Omit<PostNote, 'slug'>>;
+    if (
+      typeof note.title !== 'string' ||
+      typeof note.digest !== 'string' ||
+      !Array.isArray(note.sections) ||
+      note.sections.length === 0
+    ) {
+      return null;
+    }
+    return {
+      slug,
+      title: note.title,
+      description: typeof note.description === 'string' ? note.description : '',
+      digest: note.digest,
+      sections: note.sections,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export const postUrl = (note: Pick<PostNote, 'slug'>) => `/blog/${note.slug}`;
@@ -77,8 +111,9 @@ export function noteText(note: PostNote): string {
 export function fallbackChunks(
   note: PostNote,
   question: string,
-  idx: Bm25 = getIndex(),
+  idx: Bm25 | undefined = getCachedIndex(),
 ): { related: Chunk[]; facts: Chunk[] } {
+  if (!idx) throw new Error('Chat index not loaded.');
   const own = postUrl(note);
   const facts = idx.docs.filter((d) => d.id.startsWith('facts:'));
   const related = idx

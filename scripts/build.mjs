@@ -50,6 +50,9 @@ if (process.env.RUST_CONTENT_INDEX_BIN) {
   step('Post sections', 'node scripts/build-post-sections.mjs --check');
 }
 
+// 2d. Emit static chat index and per-slug post sections into public/_chat/.
+step('Chat static assets', 'node scripts/build-chat-assets.mjs');
+
 // 3. Verify blog images are migrated (read-only; a build never rewrites MDX sources).
 step('Image migration', 'node scripts/migrate-images-to-public.mjs --verify');
 

@@ -9,8 +9,11 @@ import {
   sanitizeDescription,
   validateImageForSocialSharing,
 } from '../utils/og-generator';
-import { createSocialCardMetadata, resolveSocialCardForPathname } from '../utils/social-card';
-import { getSocialCardManifest } from '../utils/social-card-manifest';
+import {
+  createSocialCardMetadata,
+  getStaticSocialCardManifest,
+  resolveSocialCardForPathname,
+} from '../utils/social-card';
 
 export interface Props {
   title: string;
@@ -74,7 +77,7 @@ const canonicalUrl = canonical || generateCanonicalUrl(Astro.url.pathname, canon
 // The manifest is the single source of truth for which /og/**.png files actually got
 // prerendered. Resolving through it (rather than optimistically building a path) means a page
 // with no dedicated card degrades to the branded /og/default.png instead of a 404.
-const socialCardManifest = await getSocialCardManifest();
+const socialCardManifest = getStaticSocialCardManifest();
 const canonicalPathname = new URL(canonicalUrl).pathname;
 
 const generatedImageMetadata = createSocialCardMetadata({
@@ -85,7 +88,7 @@ const generatedImageMetadata = createSocialCardMetadata({
   manifest: socialCardManifest,
 });
 
-if (import.meta.env.DEV) {
+if (import.meta.env.DEV && !image) {
   const resolved = resolveSocialCardForPathname(canonicalPathname, socialCardManifest);
   if (resolved.isFallback) {
     console.warn(

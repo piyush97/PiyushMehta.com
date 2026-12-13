@@ -20,6 +20,7 @@ function makeFixture(): string {
   mkdirSync(join(client, '.well-known'), { recursive: true });
   mkdirSync(join(client, 'pagefind'), { recursive: true });
   mkdirSync(join(client, 'og'), { recursive: true });
+  mkdirSync(join(client, '_chat'), { recursive: true });
   mkdirSync(server, { recursive: true });
 
   for (const file of [
@@ -31,6 +32,7 @@ function makeFixture(): string {
     'llms.txt',
     '.well-known/security.txt',
     '_redirects',
+    '_chat/index.json',
     'og/default.png',
     'pagefind/pagefind-entry.json',
     'pagefind/pagefind-ui.js',

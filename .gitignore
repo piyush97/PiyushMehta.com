@@ -1,6 +1,7 @@
 node_modules/
 dist/
 public/resume.pdf
+public/_chat/
 *.tsbuildinfo
 .DS_Store
 .netlify

@@ -5,8 +5,10 @@ import { captureException } from '@sentry/astro';
 import { isAllowedFormOrigin, json, readLimitedText } from '@/utils/request-security';
 import { recordConversion, runInBackground } from '@/utils/conversions';
 import { createRatelimit, getClientIp, limitOrUnavailable, reactionRedis } from '@/utils/redis';
+import { getAssetFetcher } from '@/utils/chat/assets';
 import { chatModels } from '@/utils/chat/models';
 import { runChat } from '@/utils/chat/pipeline';
+import { isMetaQuestion, loadIndex, type Bm25 } from '@/utils/chat/retrieve';
 import { MAX_BODY_BYTES, parseChatRequest } from '@/utils/chat/schema';
 import { sanitizeUserText, MAX_MESSAGE_CHARS } from '@/utils/chat/sanitize';
 import { verifySession } from '@/utils/chat/session';
@@ -57,13 +59,23 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     if (capError) return json({ error: 'Chat unavailable.' }, 503, { 'Retry-After': '30' });
     runInBackground(locals, recordConversion(reactionRedis, 'chat_question'));
 
+    let index: Bm25 | undefined;
+    if (!isMetaQuestion(question)) {
+      index = (await loadIndex(getAssetFetcher(cfEnv), request.url)) ?? undefined;
+      if (!index) return json({ error: 'Chat unavailable.' }, 503);
+    }
+
     const models = chatModels({ ai: (cfEnv as { AI?: Ai }).AI, groqKey: ENV.GROQ_API_KEY });
     // Client-sent history is untrusted (assistant turns can be forged), so each question
     // is answered on its own.
     return await runChat(
       question,
       [],
-      { models, onEvent: (e, detail) => console.info('[chat]', e, JSON.stringify(detail ?? {})) },
+      {
+        models,
+        index,
+        onEvent: (e, detail) => console.info('[chat]', e, JSON.stringify(detail ?? {})),
+      },
       request.signal,
       { genui: parsed.genui === true },
     );

@@ -20,6 +20,7 @@ const REQUIRED_CLIENT_FILES = [
   'resume.pdf',
   '_headers',
   '_redirects',
+  '_chat/index.json',
   'og/default.png',
 ];
 

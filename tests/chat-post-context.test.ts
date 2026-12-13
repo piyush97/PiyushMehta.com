@@ -1,13 +1,17 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
+import chatIndex from '../src/data/chat-index.json';
 import postSections from '../src/data/post-sections.json';
 import slugs from '../src/data/published-post-slugs.json';
-import { getPostNote, noteHeadings, noteText, fallbackChunks, postUrl } from '../src/utils/chat/post-context';
+import { Bm25, type Chunk } from '../src/utils/chat/retrieve';
+import { fetchPostNote, resolvePostNote, noteHeadings, noteText, fallbackChunks, postUrl, type PostNote } from '../src/utils/chat/post-context';
 import { postContextBlock } from '../src/utils/chat/prompt';
 import { readSummary, summaryKey, writeSummary, SUMMARY_TTL_SECONDS } from '../src/utils/chat/summary-cache';
 import { parsePostChatRequest } from '../src/utils/chat/schema';
 
-const posts = (postSections as { posts: Record<string, { digest: string; sections: { heading: string | null; code: string[] }[] }> }).posts;
+const posts = (postSections as { posts: Record<string, Omit<PostNote, 'slug'>> }).posts;
+const bm25 = new Bm25(chatIndex.docs as Chunk[]);
+const getPostNote = (rawSlug: string) => resolvePostNote(rawSlug, posts);
 
 describe('post-sections artifact', () => {
   it('covers exactly the published posts, each with at least one section', () => {
@@ -79,10 +83,32 @@ describe('getPostNote', () => {
   });
 });
 
+describe('fetchPostNote', () => {
+  it('fetches only published normalized slugs from static assets and rejects unknown slugs', async () => {
+    const calls: string[] = [];
+    const fetcher = (async (input: RequestInfo | URL) => {
+      const url = new URL(input instanceof Request ? input.url : input);
+      calls.push(url.pathname);
+      if (url.pathname === '/_chat/posts/kubernetes-docker.json') {
+        return Response.json(posts['kubernetes-docker']);
+      }
+      return new Response('Not found', { status: 404 });
+    }) as typeof fetch;
+
+    assert.equal(await fetchPostNote('not-a-published-post', fetcher, 'https://piyushmehta.com/api/chat/post'), null);
+    assert.deepEqual(calls, []);
+
+    const note = await fetchPostNote('Kubernetes-Docker', fetcher, 'https://piyushmehta.com/api/chat/post');
+    assert.equal(note?.slug, 'kubernetes-docker');
+    assert.equal(note?.title, posts['kubernetes-docker'].title);
+    assert.deepEqual(calls, ['/_chat/posts/kubernetes-docker.json']);
+  });
+});
+
 describe('fallbackChunks', () => {
   it('never returns chunks from the note itself, is bounded, and includes the facts chunk', () => {
     const note = getPostNote('kubernetes-docker')!;
-    const { related, facts } = fallbackChunks(note, 'kubernetes docker containers deployment');
+    const { related, facts } = fallbackChunks(note, 'kubernetes docker containers deployment', bm25);
     assert.ok(related.length <= 2);
     assert.ok(related.every((c) => c.url !== postUrl(note) && !c.id.startsWith('facts:')));
     assert.ok(facts.length > 0 && facts.every((c) => c.id.startsWith('facts:')));

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { slug as githubSlug } from 'github-slugger';
 import manifest from '../src/data/published-post-slugs.json';
+import titles from '../src/data/published-post-titles.json';
 import { isPublishedPostSlug, toPublishedPostSlug } from '../src/utils/published-posts';
 
 describe('published post slugs', () => {
@@ -37,5 +38,10 @@ describe('published post slugs', () => {
       .sort();
 
     assert.deepEqual(manifest, expected);
+    assert.deepEqual(Object.keys(titles).sort(), expected);
+    for (const slug of expected) {
+      assert.equal(typeof (titles as Record<string, unknown>)[slug], 'string');
+      assert.ok((titles as Record<string, string>)[slug].length > 0, slug);
+    }
   });
 });
