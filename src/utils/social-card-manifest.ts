@@ -1,17 +1,14 @@
 import { getCollection } from 'astro:content';
 import {
+  getStaticSocialCardManifest,
   hashSocialCardVersion,
   normalizeTemplate,
   normalizeTheme,
-  STATIC_SOCIAL_PAGES,
   type SocialCardData,
+  type SocialCardManifestEntry,
 } from './social-card';
 
-export interface SocialCardManifestEntry {
-  key: string;
-  card: SocialCardData;
-  version: string;
-}
+export type { SocialCardManifestEntry } from './social-card';
 
 export type SocialCardManifest = ReadonlyMap<string, SocialCardManifestEntry>;
 
@@ -26,11 +23,7 @@ const calculateReadingTime = (body = ''): string => {
 let cached: Promise<SocialCardManifest> | undefined;
 
 async function buildManifest(): Promise<SocialCardManifest> {
-  const entries = new Map<string, SocialCardManifestEntry>();
-
-  for (const [key, card] of Object.entries(STATIC_SOCIAL_PAGES)) {
-    entries.set(key, { key, card, version: hashSocialCardVersion(key, JSON.stringify(card)) });
-  }
+  const entries = new Map<string, SocialCardManifestEntry>(getStaticSocialCardManifest());
 
   const posts = await getCollection('blog', ({ data }) => !data.draft);
 

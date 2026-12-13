@@ -1,5 +1,5 @@
-/** BM25 retrieval over the build-time chat index, plus the topic gate. */
-import index from '../../data/chat-index.json';
+/** BM25 retrieval over the static chat index, plus the topic gate. */
+import type { AssetFetcher } from './assets';
 
 export interface Chunk {
   id: string;
@@ -61,20 +61,52 @@ export class Bm25 {
 }
 
 let cached: Bm25 | undefined;
-export const getIndex = (): Bm25 => (cached ??= new Bm25((index as { docs: Chunk[] }).docs));
+let loading: Promise<Bm25 | null> | undefined;
+
+export function setIndex(index: Bm25): void {
+  cached = index;
+}
+
+export function getCachedIndex(): Bm25 | undefined {
+  return cached;
+}
+
+export async function loadIndex(fetcher: AssetFetcher, baseUrl: string): Promise<Bm25 | null> {
+  if (cached) return cached;
+  if (!loading) {
+    loading = (async () => {
+      try {
+        const res = await fetcher(new URL('/_chat/index.json', baseUrl));
+        if (!res.ok) return null;
+        const data = (await res.json()) as { docs?: Chunk[] };
+        if (!Array.isArray(data?.docs)) return null;
+        cached = new Bm25(data.docs);
+        return cached;
+      } catch {
+        return null;
+      } finally {
+        loading = undefined;
+      }
+    })();
+  }
+  return loading;
+}
 
 /** Meta intents that are on-topic without needing retrieval support. */
 const META =
   /^(hi|hello|hey|yo|thanks|thank you|help|who are you|what can you do|what are you|what is this)\b[\s!.?]*$/i;
+
+export const isMetaQuestion = (question: string): boolean => META.test(question.trim());
 
 export type Gate =
   | { kind: 'allow'; chunks: Chunk[]; reason: 'meta' }
   /** Everything else needs the fail-closed scope classifier; keywords are never proof of scope. */
   | { kind: 'classify'; chunks: Chunk[] };
 
-export function topicGate(question: string, idx: Bm25 = getIndex()): Gate {
+export function topicGate(question: string, idx: Bm25 | undefined = cached): Gate {
   const q = question.trim();
   if (META.test(q)) return { kind: 'allow', chunks: [], reason: 'meta' };
+  if (!idx) throw new Error('Chat index not loaded.');
   // Short profile questions can contain only stop words; always ground the site's subject.
   const profile = idx.docs.filter((d) => d.id.startsWith('facts:'));
   const hits = idx.search(q, 5).map((h) => h.chunk);

@@ -1,6 +1,6 @@
 /**
  * Anonymous daily conversion totals. One Redis counter per event per UTC day; no visitor data.
- * Contract: src/pages/SPEC.md (Conversion counts) and ADR-0001 item 6.
+ * Contract: src/pages/_SPEC.md (Conversion counts) and ADR-0001 item 6.
  */
 export const CONVERSION_EVENTS = [
   'contact_sent',

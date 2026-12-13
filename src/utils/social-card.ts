@@ -256,6 +256,27 @@ export function resolveSocialCardForPathname(
   };
 }
 
+export interface SocialCardManifestEntry {
+  key: string;
+  card: SocialCardData;
+  version: string;
+}
+
+export type StaticSocialCardManifest = ReadonlyMap<string, SocialCardManifestEntry>;
+
+let staticManifestCache: StaticSocialCardManifest | undefined;
+
+/** Manifest for non-blog pages (pure of `astro:content`, safe in SSR Worker routes). */
+export function getStaticSocialCardManifest(): StaticSocialCardManifest {
+  if (staticManifestCache) return staticManifestCache;
+  const entries = new Map<string, SocialCardManifestEntry>();
+  for (const [key, card] of Object.entries(STATIC_SOCIAL_PAGES)) {
+    entries.set(key, { key, card, version: hashSocialCardVersion(key, JSON.stringify(card)) });
+  }
+  staticManifestCache = entries;
+  return entries;
+}
+
 export function createSocialCardMetadata(params: {
   pathname: string;
   baseUrl: string;

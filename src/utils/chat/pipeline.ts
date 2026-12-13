@@ -32,11 +32,12 @@ import {
   postUrl,
   type PostNote,
 } from './post-context';
-import { topicGate, type Chunk } from './retrieve';
+import { topicGate, type Bm25, type Chunk } from './retrieve';
 import type { ChatMessage } from './schema';
 
 export interface PipelineDeps {
   models: ReturnType<typeof chatModels>;
+  index?: Bm25;
   providerTimeoutMs?: number;
   onEvent?: (event: string, detail?: Record<string, unknown>) => void;
 }
@@ -245,7 +246,7 @@ export async function runChat(
     });
 
   // 1. Greetings pass; every other question needs an explicit YES from the classifier.
-  const gate = topicGate(question);
+  const gate = topicGate(question, deps.index);
   if (gate.kind === 'classify') {
     const verdict = await classifyScope(
       models,
@@ -351,7 +352,7 @@ export async function runPostChat(
           sources: 0,
         });
   }
-  const { related, facts } = fallbackChunks(note, question);
+  const { related, facts } = fallbackChunks(note, question, deps.index);
   return streamAnswer(
     {
       scope: 'post',

@@ -1,6 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { topicGate } from '../src/utils/chat/retrieve';
+import chatIndex from '../src/data/chat-index.json';
+import { Bm25, loadIndex, setIndex, topicGate, type Chunk } from '../src/utils/chat/retrieve';
+
+setIndex(new Bm25(chatIndex.docs as Chunk[]));
 
 const allowed = (q: string) => topicGate(q).kind === 'allow';
 const evidence = (q: string) => topicGate(q).chunks.length;
@@ -62,4 +65,29 @@ describe('topicGate: no proof of scope (must not be auto-allowed)', () => {
 it('returns source chunks for retrieval hits', () => {
   const g = topicGate('Tell me about FocusTube');
   assert.ok(g.kind === 'classify' && g.chunks.length > 0 && g.chunks[0].url.startsWith('/'));
+});
+
+it('loadIndex caches a loaded index and recovers after a transient fetch failure', async () => {
+  setIndex(undefined as unknown as Bm25);
+  try {
+    let calls = 0;
+    const failFetch = (async () => {
+      calls++;
+      return new Response('unavailable', { status: 503 });
+    }) as typeof fetch;
+    assert.equal(await loadIndex(failFetch, 'https://piyushmehta.com/api/chat'), null);
+    assert.equal(calls, 1);
+
+    const okFetch = (async () => {
+      calls++;
+      return Response.json(chatIndex);
+    }) as typeof fetch;
+    const first = await loadIndex(okFetch, 'https://piyushmehta.com/api/chat');
+    const second = await loadIndex(okFetch, 'https://piyushmehta.com/api/chat');
+    assert.ok(first);
+    assert.equal(first, second);
+    assert.equal(calls, 2);
+  } finally {
+    setIndex(new Bm25(chatIndex.docs as Chunk[]));
+  }
 });

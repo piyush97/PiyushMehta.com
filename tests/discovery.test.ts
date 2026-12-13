@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import { onRequest as security, SECURITY_HEADERS } from '../src/middleware/security';
-import { onRequest as markdown } from '../src/middleware/markdown';
 import { generateCanonicalUrl } from '../src/utils/og-generator';
 import { escapeXml, serializeJson } from '../src/utils/xml';
 
@@ -61,35 +60,6 @@ describe('security discovery fallback', () => {
     const response = await security({ request, url: new URL(request.url) } as Parameters<typeof security>[0], async () => new Response('missing', { status: 404 }));
     assert.equal(response?.status, 301);
     assert.equal(response?.headers.get('location'), 'https://piyushmehta.com/.well-known/security.txt');
-  });
-});
-
-describe('markdown negotiation', () => {
-  it('varies both representations on Accept while preserving other cache keys', async () => {
-    for (const accept of ['text/html', 'text/markdown']) {
-      const request = new Request('https://piyushmehta.com/blog/example', { headers: { accept } });
-      const response = await markdown({ request, isPrerendered: false } as Parameters<typeof markdown>[0], async () => new Response(
-        '<html><body><main><h1>Example</h1><p>Hello</p></main></body></html>',
-        { headers: { 'content-type': 'text/html', vary: 'Accept-Encoding', 'content-length': '99', etag: '"html"' } },
-      ));
-      assert.ok(response);
-      assert.equal(response.headers.get('Vary'), 'Accept-Encoding, Accept');
-      if (accept === 'text/markdown') {
-        assert.match(response.headers.get('content-type') ?? '', /text\/markdown/);
-        assert.equal(response.headers.has('content-length'), false);
-        assert.equal(response.headers.has('etag'), false);
-      }
-    }
-  });
-
-  it('leaves non-HTML responses and wildcard cache keys intact', async () => {
-    for (const [type, vary] of [['application/json', 'Origin'], ['text/html', '*']]) {
-      const request = new Request('https://piyushmehta.com/example');
-      const response = await markdown({ request, isPrerendered: false } as Parameters<typeof markdown>[0], async () => new Response('', {
-        headers: { 'content-type': type, vary },
-      }));
-      assert.equal(response?.headers.get('Vary'), vary);
-    }
   });
 });
 

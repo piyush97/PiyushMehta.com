@@ -1,10 +1,16 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
+import chatIndex from '../src/data/chat-index.json';
+import postSections from '../src/data/post-sections.json';
 import { MockLanguageModelV4 } from 'ai/test';
 import { chatModels, classifyScope, MODELS } from '../src/utils/chat/models';
 import { replaySummary, runChat, runPostChat } from '../src/utils/chat/pipeline';
-import { getPostNote } from '../src/utils/chat/post-context';
+import { resolvePostNote, type PostNote } from '../src/utils/chat/post-context';
+import { Bm25, setIndex, type Chunk } from '../src/utils/chat/retrieve';
 import { POST_UNAVAILABLE, REFUSAL, UNAVAILABLE, postRefusal } from '../src/utils/chat/prompt';
+
+setIndex(new Bm25(chatIndex.docs as Chunk[]));
+const posts = (postSections as { posts: Record<string, Omit<PostNote, 'slug'>> }).posts;
 
 const usage = { inputTokens: { total: 1 }, outputTokens: { total: 1 } };
 const finish = { unified: 'stop', raw: 'stop' } as const;
@@ -283,7 +289,7 @@ describe('Clef scope boundary', () => {
 
 
 describe('post scope', () => {
-  const note = getPostNote('kubernetes-docker')!;
+  const note = resolvePostNote('kubernetes-docker', posts)!;
 
   /** Captures what the answer model was actually sent. */
   function spy(opts: Parameters<typeof model>[0]) {

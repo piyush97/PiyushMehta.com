@@ -9,18 +9,36 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { slug as githubSlug } from 'github-slugger';
 
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT_DIR = join(PROJECT_ROOT, 'src', 'content', 'blog');
-const OUTPUT_PATH = join(PROJECT_ROOT, 'src', 'data', 'published-post-slugs.json');
+const SLUGS_PATH = join(PROJECT_ROOT, 'src', 'data', 'published-post-slugs.json');
+const TITLES_PATH = join(PROJECT_ROOT, 'src', 'data', 'published-post-titles.json');
 
-function isDraft(mdxPath) {
+function parseFrontmatter(mdxPath) {
   const source = readFileSync(mdxPath, 'utf8');
-  const frontmatter = source.match(/^---\s*\n([\s\S]*?)\n---/);
-  return /^draft\s*:\s*true\s*$/m.test(frontmatter?.[1] ?? '');
+  const frontmatter = source.match(/^---\s*\n([\s\S]*?)\n---/)?.[1] ?? '';
+  const draft = /^draft\s*:\s*true\s*$/m.test(frontmatter);
+  const titleMatch = frontmatter.match(/^title\s*:\s*(.+?)\s*$/m);
+  let title = '';
+  if (titleMatch) {
+    const raw = titleMatch[1].trim();
+    if (raw.startsWith("'") && raw.endsWith("'") && raw.length >= 2) {
+      title = raw.slice(1, -1).replaceAll("''", "'");
+    } else if (raw.startsWith('"') && raw.endsWith('"') && raw.length >= 2) {
+      try {
+        title = JSON.parse(raw);
+      } catch {
+        title = raw.slice(1, -1);
+      }
+    } else {
+      title = raw;
+    }
+  }
+  return { draft, title };
 }
 
 function buildManifest() {
@@ -31,17 +49,19 @@ function buildManifest() {
       const postPath = ['index.mdx', 'index.md']
         .map((fileName) => join(CONTENT_DIR, entry.name, fileName))
         .find((filePath) => existsSync(filePath));
-      if (!postPath || isDraft(postPath)) return [];
+      if (!postPath) return [];
+      const { draft, title } = parseFrontmatter(postPath);
+      if (draft) return [];
       // Astro's glob loader derives collection slugs with github-slugger, so the
       // allowlist must use the same canonical (case-folded) slug space.
-      return [githubSlug(entry.name)];
+      return [{ slug: githubSlug(entry.name), title: title || entry.name }];
     })
-    .sort((left, right) => left.localeCompare(right));
+    .sort((left, right) => left.slug.localeCompare(right.slug));
 }
 
-function readCurrentManifest() {
+function readCurrent(path) {
   try {
-    return readFileSync(OUTPUT_PATH, 'utf8');
+    return readFileSync(path, 'utf8');
   } catch (error) {
     if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
       return null;
@@ -50,33 +70,45 @@ function readCurrentManifest() {
   }
 }
 
-function writeManifestAtomically(manifest) {
-  const tempDir = mkdtempSync(join(dirname(OUTPUT_PATH), '.published-post-manifest-'));
-  const tempPath = join(tempDir, 'published-post-slugs.json');
+function writeAtomically(outputPath, content) {
+  const tempDir = mkdtempSync(join(dirname(outputPath), '.published-post-manifest-'));
+  const tempPath = join(tempDir, basename(outputPath));
 
   try {
-    writeFileSync(tempPath, manifest, { flag: 'wx' });
-    renameSync(tempPath, OUTPUT_PATH);
+    writeFileSync(tempPath, content, { flag: 'wx' });
+    renameSync(tempPath, outputPath);
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
   }
 }
 
-const slugs = buildManifest();
-const manifest = `${JSON.stringify(slugs, null, 2)}\n`;
+const entries = buildManifest();
+const slugsManifest = `${JSON.stringify(
+  entries.map((entry) => entry.slug),
+  null,
+  2,
+)}\n`;
+const titlesManifest = `${JSON.stringify(
+  Object.fromEntries(entries.map((entry) => [entry.slug, entry.title])),
+  null,
+  2,
+)}\n`;
+
 const checkOnly = process.argv.includes('--check');
-const current = readCurrentManifest();
+const slugsStale = readCurrent(SLUGS_PATH) !== slugsManifest;
+const titlesStale = readCurrent(TITLES_PATH) !== titlesManifest;
 
 if (checkOnly) {
-  if (current !== manifest) {
+  if (slugsStale || titlesStale) {
     console.error('Published post manifest is stale. Run `bun run generate:posts`.');
     process.exitCode = 1;
   } else {
-    console.log(`✅ Published post manifest is current (${slugs.length} posts)`);
+    console.log(`✅ Published post manifest is current (${entries.length} posts)`);
   }
-} else if (current !== manifest) {
-  writeManifestAtomically(manifest);
-  console.log(`✅ Wrote published post manifest (${slugs.length} posts)`);
+} else if (slugsStale || titlesStale) {
+  if (slugsStale) writeAtomically(SLUGS_PATH, slugsManifest);
+  if (titlesStale) writeAtomically(TITLES_PATH, titlesManifest);
+  console.log(`✅ Wrote published post manifest (${entries.length} posts)`);
 } else {
-  console.log(`✅ Published post manifest is current (${slugs.length} posts)`);
+  console.log(`✅ Published post manifest is current (${entries.length} posts)`);
 }

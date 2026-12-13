@@ -11,9 +11,12 @@ import {
   reactionRedis,
   redis,
 } from '@/utils/redis';
+import { isPublishedPostSlug } from '@/utils/published-posts';
+import { getAssetFetcher } from '@/utils/chat/assets';
 import { chatModels } from '@/utils/chat/models';
 import { replaySummary, runPostChat } from '@/utils/chat/pipeline';
-import { getPostNote } from '@/utils/chat/post-context';
+import { fetchPostNote } from '@/utils/chat/post-context';
+import { loadIndex } from '@/utils/chat/retrieve';
 import { MAX_BODY_BYTES, parsePostChatRequest } from '@/utils/chat/schema';
 import { MAX_MESSAGE_CHARS, sanitizeUserText } from '@/utils/chat/sanitize';
 import { verifySession } from '@/utils/chat/session';
@@ -81,8 +84,10 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
       (await limitOrUnavailable(perMinute, ip)) ?? (await limitOrUnavailable(perDay, ip));
     if (limitError) return limitError;
 
-    const note = getPostNote(post);
-    if (!note) return json({ error: 'Unknown post.' }, 422);
+    if (!isPublishedPostSlug(post)) return json({ error: 'Unknown post.' }, 422);
+    const assetFetch = getAssetFetcher(cfEnv);
+    const note = await fetchPostNote(post, assetFetch, request.url);
+    if (!note) return json({ error: 'Chat unavailable.' }, 503);
 
     const models = () => chatModels({ ai: (cfEnv as { AI?: Ai }).AI, groqKey: ENV.GROQ_API_KEY });
     const onEvent = (e: string, detail?: Record<string, unknown>) =>
@@ -115,13 +120,15 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     const question = sanitizeUserText(parsed.value.question ?? '');
     if (question.length === 0 || question.length > MAX_MESSAGE_CHARS)
       return json({ error: `Questions must be 1-${MAX_MESSAGE_CHARS} characters.` }, 422);
+    const index = await loadIndex(assetFetch, request.url);
+    if (!index) return json({ error: 'Chat unavailable.' }, 503);
     const capError = await limitOrUnavailable(askGlobal, 'all');
     if (capError) return capError;
     runInBackground(locals, recordConversion(reactionRedis, 'chat_question'));
 
     return await runPostChat(
       { mode, note, question },
-      { models: models(), onEvent },
+      { models: models(), index, onEvent },
       request.signal,
     );
   } catch (err) {

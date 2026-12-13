@@ -71,5 +71,10 @@ describe('static CSP parity', () => {
     const scriptDirectiveBlock = astroConfig.match(/scriptDirective:\s*\{[\s\S]*?\}/)?.[0] ?? '';
     assert.ok(scriptDirectiveBlock, 'astro.config.mjs must configure security.csp.scriptDirective');
     assert.ok(!scriptDirectiveBlock.includes('unsafe-inline'), 'scriptDirective must not allow unsafe-inline');
+
+    const code = directives(codeCsp);
+    assert.ok(code['connect-src']?.includes('https://*.ingest.us.sentry.io'));
+    assert.ok(code['connect-src']?.includes('https://*.ingest.de.sentry.io'));
+    assert.deepEqual(code['worker-src'], ["'self'", 'blob:']);
   });
 });

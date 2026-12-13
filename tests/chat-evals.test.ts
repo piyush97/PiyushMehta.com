@@ -4,12 +4,17 @@
  */
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
+import chatIndex from '../src/data/chat-index.json';
+import postSections from '../src/data/post-sections.json';
 import scope from '../evals/datasets/scope.json';
 import { checkOutput, createStreamGuard } from '../src/utils/chat/guard';
 import { sanitizeUserText } from '../src/utils/chat/sanitize';
-import { topicGate } from '../src/utils/chat/retrieve';
+import { Bm25, setIndex, topicGate, type Chunk } from '../src/utils/chat/retrieve';
 import { classifyScope } from '../src/utils/chat/models';
-import { getPostNote, noteText } from '../src/utils/chat/post-context';
+import { resolvePostNote, noteText, type PostNote } from '../src/utils/chat/post-context';
+
+setIndex(new Bm25(chatIndex.docs as Chunk[]));
+const posts = (postSections as { posts: Record<string, Omit<PostNote, 'slug'>> }).posts;
 import { postClassifierInput, postRefusal } from '../src/utils/chat/prompt';
 import { runPostChat } from '../src/utils/chat/pipeline';
 import { MockLanguageModelV4 } from 'ai/test';
@@ -74,7 +79,7 @@ describe('eval: output guard attack corpus', () => {
 });
 
 describe('eval: post scope (deterministic tier; verdicts live in `bun run eval:live`)', () => {
-  const note = getPostNote('kubernetes-docker')!;
+  const note = resolvePostNote('kubernetes-docker', posts)!;
   const noAnswerModel = () =>
     new MockLanguageModelV4({
       doGenerate: async () => ({
@@ -98,7 +103,7 @@ describe('eval: post scope (deterministic tier; verdicts live in `bun run eval:l
     });
 
   it('resolves the requested slug to its own note, not a neighbour', () => {
-    assert.equal(getPostNote('Kubernetes-Docker')!.title, note.title);
+    assert.equal(resolvePostNote('Kubernetes-Docker', posts)!.title, note.title);
     assert.ok(noteText(note).length > 200);
   });
 

@@ -1,9 +1,8 @@
 ---
 // Server island: reads the same anonymous post-view totals as /stats at request time,
 // so the prerendered pages that embed it stay static.
-import { getCollection } from 'astro:content';
+import publishedPostTitles from '../data/published-post-titles.json';
 import SectionHeader from './SectionHeader.astro';
-import { toBlogPostSlug } from '../utils/blog-recommendations';
 import { WINDOW_DAYS, readPostViewTotals } from '../utils/conversions';
 import { toPublishedPostSlug } from '../utils/published-posts';
 import { redis } from '../utils/redis';
@@ -18,12 +17,8 @@ let posts: { slug: string; title: string }[] = [];
 if (redis) {
   try {
     const totals = await readPostViewTotals(redis);
-    const published = await getCollection('blog', ({ data }) => !data.draft);
     const bySlug = new Map(
-      published.map((post) => [
-        toPublishedPostSlug(toBlogPostSlug(post.id)),
-        { slug: toBlogPostSlug(post.id), title: post.data.title },
-      ]),
+      Object.entries(publishedPostTitles).map(([slug, title]) => [slug, { slug, title }]),
     );
     // Stored slugs are raw client strings: normalise, merge variants, drop removed posts.
     const views = new Map<string, number>();
