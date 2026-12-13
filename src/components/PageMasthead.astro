@@ -1,0 +1,73 @@
+---
+/**
+ * Compact route masthead: eyebrow, one h1 at the `headline` ramp step, one line of context.
+ * Unlike EditorialHeader it carries no actions or aside; the page slots in whatever its own
+ * evidence is (archive stats, a case index link row) and lays the masthead out itself.
+ */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  titleId?: string;
+  description?: string;
+  class?: string;
+}
+
+const { eyebrow, title, titleId, description, class: className = '' } = Astro.props;
+---
+
+<header class={`page-masthead ${className}`.trim()}>
+  {eyebrow && <p class="page-masthead__eyebrow">{eyebrow}</p>}
+  <h1 id={titleId} data-hero-title>{title}</h1>
+  {description && <p class="page-masthead__description">{description}</p>}
+  <slot />
+</header>
+
+<style>
+  .page-masthead {
+    position: relative;
+    min-width: 0;
+    padding-top: 1.25rem;
+  }
+
+  /* Same short accent rule that opens EditorialHeader, so the routes read as one site. */
+  .page-masthead::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: min(9rem, 24vw);
+    height: 1px;
+    background: var(--color-accent);
+    content: '';
+  }
+
+  .page-masthead__eyebrow {
+    margin: 0 0 0.65rem;
+    color: var(--color-accent);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .page-masthead h1 {
+    max-width: var(--masthead-title-max, 24ch);
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .page-masthead__description {
+    max-width: var(--masthead-description-max, 40rem);
+    margin: 0.85rem 0 0;
+    color: var(--color-text-secondary);
+    font-size: 1rem;
+    line-height: 1.625;
+    text-wrap: pretty;
+  }
+</style>

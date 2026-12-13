@@ -1,4 +1,4 @@
-import React, { useReducer } from 'react';
+import React, { useId, useReducer } from 'react';
 
 interface Question {
   id: number;
@@ -122,10 +122,30 @@ function quizReducer(state: QuizState, action: QuizAction): QuizState {
   }
 }
 
+const StatusIcon: React.FC<{ kind: 'correct' | 'incorrect'; className?: string }> = ({
+  kind,
+  className,
+}) => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <circle cx="12" cy="12" r="9" />
+    {kind === 'correct' ? <path d="m8.5 12.5 2.5 2.5 4.5-5" /> : <path d="m9 9 6 6m0-6-6 6" />}
+  </svg>
+);
+
 export const InteractiveQuiz: React.FC<{ readonly questions?: readonly Question[] }> = ({
   questions = defaultQuestions,
 }) => {
   const [state, dispatch] = useReducer(quizReducer, initialState);
+  const questionId = useId();
   const { currentQuestion, selectedAnswer, showExplanation, score, quizCompleted } = state;
 
   const handleAnswerSelect = (answerIndex: number) => {
@@ -147,23 +167,23 @@ export const InteractiveQuiz: React.FC<{ readonly questions?: readonly Question[
 
   const getScoreMessage = () => {
     const percentage = (score / questions.length) * 100;
-    if (percentage === 100) return '🎉 Perfect! Every answer is correct!';
-    if (percentage >= 80) return '🚀 Excellent! You understand the topic well!';
-    if (percentage >= 60) return "👍 Good job! You've got the basics down!";
-    if (percentage >= 40) return '📚 Not bad! Review the article for better understanding.';
-    return '🤔 Give the article another read, then try again!';
+    if (percentage === 100) return 'Perfect! Every answer is correct!';
+    if (percentage >= 80) return 'Excellent! You understand the topic well!';
+    if (percentage >= 60) return "Good job! You've got the basics down!";
+    if (percentage >= 40) return 'Not bad! Review the article for better understanding.';
+    return 'Give the article another read, then try again!';
   };
 
   if (quizCompleted) {
     return (
       <div className="bg-gradient-card border border-card-border p-6 rounded-lg my-8 shadow-card text-center">
-        <h3 className="text-2xl font-bold mb-4 text-text-primary">🎯 Quiz Complete!</h3>
+        <h3 className="text-2xl font-bold mb-4 text-text-primary">Quiz Complete!</h3>
         <div className="text-4xl mb-4">
           {score}/{questions.length}
         </div>
         <p className="text-lg mb-4 text-text-secondary">{getScoreMessage()}</p>
-        <div className="bg-light-800 border border-card-border p-4 rounded-lg mb-4">
-          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4">
+        <div className="bg-surface-raised border border-card-border p-4 rounded-lg mb-4">
+          <div className="w-full bg-surface-2 border border-card-border rounded-full h-4">
             <div
               className="bg-accent h-4 rounded-full transition-all duration-500"
               style={{ width: `${(score / questions.length) * 100}%` }}
@@ -185,13 +205,13 @@ export const InteractiveQuiz: React.FC<{ readonly questions?: readonly Question[
   return (
     <div className="bg-gradient-card border border-card-border p-6 rounded-lg my-8 shadow-card">
       <div className="flex justify-between items-center mb-4">
-        <h3 className="text-xl font-bold text-text-primary">🧠 Test Your Understanding</h3>
+        <h3 className="text-xl font-bold text-text-primary">Test Your Understanding</h3>
         <div className="text-sm text-text-secondary">
           Question {currentQuestion + 1} of {questions.length}
         </div>
       </div>
 
-      <div className="w-full bg-light-700 rounded-full h-2 mb-6">
+      <div className="w-full bg-surface-2 rounded-full h-2 mb-6">
         <div
           className="bg-accent h-2 rounded-full transition-all duration-300"
           style={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}
@@ -199,26 +219,24 @@ export const InteractiveQuiz: React.FC<{ readonly questions?: readonly Question[
       </div>
 
       <div className="mb-6">
-        <h4 className="text-lg font-semibold text-text-primary mb-4">{question.question}</h4>
+        <h4 id={questionId} className="text-lg font-semibold text-text-primary mb-4">
+          {question.question}
+        </h4>
 
-        <div className="space-y-3">
+        <div className="space-y-3" role="group" aria-labelledby={questionId}>
           {question.options.map((option, index) => {
-            let buttonClass = 'w-full p-4 text-left rounded-lg border transition-all ';
+            const isCorrectOption = index === question.correct;
+            const isSelected = selectedAnswer === index;
+            let buttonClass =
+              'w-full p-4 text-left rounded-lg border text-text-primary transition-colors ';
 
-            if (!showExplanation) {
-              buttonClass += 'hover:bg-light-700 cursor-pointer ';
-            }
-
-            if (selectedAnswer === index) {
-              if (index === question.correct) {
-                buttonClass += 'bg-accent/20 border-accent text-accent ';
-              } else {
-                buttonClass += 'bg-red-500/20 border-red-500 text-red-600 ';
-              }
-            } else if (showExplanation && index === question.correct) {
-              buttonClass += 'bg-accent/20 border-accent text-accent ';
+            if (showExplanation && isCorrectOption) {
+              buttonClass += 'bg-success-tint border-success/45 ';
+            } else if (isSelected) {
+              buttonClass += 'bg-danger-tint border-danger/45 ';
             } else {
-              buttonClass += 'bg-light-800 border-card-border text-text-primary ';
+              buttonClass += 'bg-surface-2 border-card-border ';
+              if (!showExplanation) buttonClass += 'hover:border-accent cursor-pointer ';
             }
 
             return (
@@ -227,16 +245,23 @@ export const InteractiveQuiz: React.FC<{ readonly questions?: readonly Question[
                 type="button"
                 onClick={() => handleAnswerSelect(index)}
                 disabled={showExplanation}
+                aria-pressed={isSelected}
                 className={buttonClass}
               >
                 <div className="flex items-center">
                   <span className="mr-3 font-semibold">{String.fromCharCode(65 + index)}.</span>
                   <span>{option}</span>
-                  {showExplanation && index === question.correct && (
-                    <span className="ml-auto text-accent">✓</span>
+                  {showExplanation && isCorrectOption && (
+                    <span className="ml-auto flex shrink-0 items-center gap-1 pl-3 text-sm font-semibold">
+                      <StatusIcon kind="correct" className="h-5 w-5 text-success" />
+                      {isSelected ? 'Correct' : 'Correct answer'}
+                    </span>
                   )}
-                  {showExplanation && selectedAnswer === index && index !== question.correct && (
-                    <span className="ml-auto text-red-600">✗</span>
+                  {showExplanation && isSelected && !isCorrectOption && (
+                    <span className="ml-auto flex shrink-0 items-center gap-1 pl-3 text-sm font-semibold">
+                      <StatusIcon kind="incorrect" className="h-5 w-5 text-danger" />
+                      Your answer: incorrect
+                    </span>
                   )}
                 </div>
               </button>
@@ -246,8 +271,12 @@ export const InteractiveQuiz: React.FC<{ readonly questions?: readonly Question[
       </div>
 
       {showExplanation && (
-        <div role="status" className="mb-6 p-4 bg-light-700 border border-card-border rounded-lg">
-          <h5 className="font-semibold text-accent mb-2">💡 Explanation:</h5>
+        <div role="status" className="mb-6 p-4 bg-surface-2 border border-card-border rounded-lg">
+          <h5 className="font-semibold text-text-primary mb-2">
+            {selectedAnswer === question.correct
+              ? 'Correct. Explanation:'
+              : `Not quite. The correct answer is ${String.fromCharCode(65 + question.correct)}. Explanation:`}
+          </h5>
           <p className="text-text-secondary">{question.explanation}</p>
         </div>
       )}

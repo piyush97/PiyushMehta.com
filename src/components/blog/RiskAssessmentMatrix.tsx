@@ -182,36 +182,89 @@ function getRiskLevel(probability: string, impact: string): string {
 function getRiskColor(level: string): string {
   switch (level) {
     case 'critical':
-      return 'bg-light-800 border-card-border text-text-primary shadow-lg ring-1 ring-inset ring-danger';
+      return 'bg-surface-2 border-danger/45 text-text-primary ring-1 ring-inset ring-danger';
     case 'high':
-      return 'bg-light-800 border-card-border text-text-primary shadow-md ring-1 ring-inset ring-accent';
+      return 'bg-surface-2 border-card-border text-text-primary ring-1 ring-inset ring-accent';
     case 'medium':
-      return 'bg-light-700 border-card-border text-text-primary ring-1 ring-inset ring-text-secondary';
+      return 'bg-surface-2 border-card-border text-text-primary ring-1 ring-inset ring-input-border';
     case 'low':
-      return 'bg-light-700 border-card-border text-text-secondary ring-1 ring-inset ring-accent';
+      return 'bg-surface-2 border-card-border text-text-secondary';
     default:
-      return 'bg-light-800 border-card-border text-text-secondary';
+      return 'bg-surface-2 border-card-border text-text-secondary';
   }
 }
 
-// Distinct hues from theme tokens (the old light-500/light-600 pair was ~1.1:1 apart in dark mode).
-// Colour is never the only signal: every dot is paired with the status word.
-function getStatusColor(status: string): string {
-  switch (status) {
-    case 'avoided':
-      return 'bg-success';
-    case 'mitigated':
-      return 'bg-accent';
-    case 'occurred':
-      return 'bg-danger';
-    case 'identified':
-      return 'bg-transparent ring-2 ring-inset ring-text-secondary';
-    default:
-      return 'bg-text-secondary';
-  }
+// Each status gets its own token colour, an icon shape and a text label, so no status
+// relies on colour alone. The label stays in ink for contrast on the tinted surface.
+const STATUS_META: Record<Risk['status'], { label: string; badge: string; icon: string }> = {
+  avoided: {
+    label: 'Avoided',
+    badge: 'border-success/45 bg-success-tint',
+    icon: 'text-success',
+  },
+  mitigated: {
+    label: 'Mitigated',
+    badge: 'border-info/45 bg-info-tint',
+    icon: 'text-info',
+  },
+  occurred: {
+    label: 'Occurred',
+    badge: 'border-danger/45 bg-danger-tint',
+    icon: 'text-danger',
+  },
+  identified: {
+    label: 'Identified',
+    badge: 'border-input-border bg-surface-2',
+    icon: 'text-text-secondary',
+  },
+};
+
+function StatusIcon({ status }: { status: Risk['status'] }) {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="shrink-0"
+    >
+      {status === 'avoided' && <path d="M20 6L9 17l-5-5" />}
+      {status === 'mitigated' && <path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z" />}
+      {status === 'occurred' && (
+        <>
+          <path d="M12 3l10 18H2L12 3z" />
+          <path d="M12 10v5M12 18h.01" />
+        </>
+      )}
+      {status === 'identified' && (
+        <>
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      )}
+    </svg>
+  );
 }
 
-const STATUSES = ['avoided', 'mitigated', 'occurred', 'identified'] as const;
+function StatusBadge({ status }: { status: Risk['status'] }) {
+  const meta = STATUS_META[status];
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold text-text-primary ${meta.badge}`}
+    >
+      <span className={`inline-flex ${meta.icon}`}>
+        <StatusIcon status={status} />
+      </span>
+      {meta.label}
+    </span>
+  );
+}
 
 const RiskAssessmentMatrix: React.FC = () => {
   const [selectedRisk, setSelectedRisk] = useState<Risk | null>(null);
@@ -231,41 +284,41 @@ const RiskAssessmentMatrix: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto p-6 bg-surface-100 rounded-lg border border-card-border">
+    <div className="w-full max-w-6xl mx-auto p-6 bg-surface-raised rounded-lg border border-card-border">
       <h3 className="text-xl font-bold text-text-primary mb-6">Migration Risk Assessment Matrix</h3>
 
       {/* Risk Statistics */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-light-800 p-4 rounded-lg border border-card-border text-center">
+        <div className="bg-surface-2 p-4 rounded-lg border border-card-border text-center">
           <div className="text-2xl font-bold text-text-primary">{riskStats.total}</div>
           <div className="text-sm text-text-secondary">Total Risks</div>
         </div>
-        <div className="bg-light-800 p-4 rounded-lg border border-card-border text-center">
+        <div className="bg-surface-2 p-4 rounded-lg border border-card-border text-center">
           <div className="text-2xl font-bold text-text-primary">{riskStats.critical}</div>
           <div className="text-sm text-text-secondary">Critical Risks</div>
         </div>
-        <div className="bg-light-800 p-4 rounded-lg border border-card-border text-center">
-          <div className="text-2xl font-bold text-accent">{riskStats.avoided}</div>
+        <div className="bg-surface-2 p-4 rounded-lg border border-card-border text-center">
+          <div className="text-2xl font-bold text-success">{riskStats.avoided}</div>
           <div className="text-sm text-text-secondary">Risks Avoided</div>
         </div>
-        <div className="bg-light-800 p-4 rounded-lg border border-card-border text-center">
+        <div className="bg-surface-2 p-4 rounded-lg border border-card-border text-center">
           <div className="text-2xl font-bold text-text-primary">{riskStats.mitigated}</div>
           <div className="text-sm text-text-secondary">Risks Mitigated</div>
         </div>
       </div>
 
       {/* Category Filter */}
-      <div className="flex flex-wrap gap-2 mb-6">
+      <div role="group" aria-label="Filter risks by category" className="flex flex-wrap gap-2 mb-6">
         {(['all', 'technical', 'business', 'operational'] as const).map((category) => (
           <button
             type="button"
             key={category}
             onClick={() => setFilterCategory(category)}
             aria-pressed={filterCategory === category}
-            className={`px-4 py-2 rounded-lg capitalize transition-all ${
+            className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm capitalize transition-colors ${
               filterCategory === category
-                ? 'bg-accent text-darker shadow-lg'
-                : 'bg-light-800 text-text-secondary hover:bg-light-700 border border-card-border'
+                ? 'border-accent bg-accent/10 text-accent'
+                : 'border-card-border bg-surface-2 text-text-secondary hover:border-accent hover:text-text-primary'
             }`}
           >
             {category}
@@ -282,32 +335,29 @@ const RiskAssessmentMatrix: React.FC = () => {
               key={risk.id}
               type="button"
               onClick={() => setSelectedRisk(risk)}
-              className={`w-full text-left p-4 rounded-lg border-2 cursor-pointer transition-all hover:shadow-lg ${getRiskColor(riskLevel)}`}
+              className={`w-full text-left p-4 rounded-lg border-2 cursor-pointer transition-shadow hover:shadow-lg ${getRiskColor(riskLevel)}`}
             >
-              <div className="flex items-start justify-between mb-2">
-                <div className="flex items-center">
-                  <span
-                    aria-hidden="true"
-                    className={`size-3 rounded-full ${getStatusColor(risk.status)} mr-2`}
-                  />
-                  <span className="text-xs font-semibold capitalize text-text-primary mr-2">
-                    {risk.status}
-                  </span>
+              <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-sm text-text-secondary">{risk.id}</span>
+                  <StatusBadge status={risk.status} />
                 </div>
-                <span className="text-xs px-2 py-1 bg-light-700 border border-card-border rounded capitalize text-text-secondary">
+                <span className="text-xs px-2 py-1 bg-surface-raised border border-card-border rounded capitalize text-text-secondary">
                   {risk.category}
                 </span>
               </div>
 
               <h4 className="font-semibold text-text-primary mb-2">{risk.title}</h4>
 
-              <div className="flex justify-between text-sm mb-2">
+              <div className="flex flex-wrap justify-between gap-x-4 text-sm mb-2">
                 <span>
                   Probability: <strong className="capitalize">{risk.probability}</strong>
                 </span>
                 <span>
                   Impact: <strong className="capitalize">{risk.impact}</strong>
+                </span>
+                <span>
+                  Level: <strong className="capitalize">{riskLevel}</strong>
                 </span>
               </div>
 
@@ -341,33 +391,28 @@ const RiskAssessmentMatrix: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-4 mb-6">
-                <div className="bg-light-800 border border-card-border p-3 rounded-lg">
+                <div className="bg-surface-2 border border-card-border p-3 rounded-lg">
                   <div className="text-sm text-text-secondary">Probability</div>
                   <div className="font-semibold capitalize text-text-primary">
                     {selectedRisk.probability}
                   </div>
                 </div>
-                <div className="bg-light-800 border border-card-border p-3 rounded-lg">
+                <div className="bg-surface-2 border border-card-border p-3 rounded-lg">
                   <div className="text-sm text-text-secondary">Impact</div>
                   <div className="font-semibold capitalize text-text-primary">
                     {selectedRisk.impact}
                   </div>
                 </div>
-                <div className="bg-light-800 border border-card-border p-3 rounded-lg">
+                <div className="bg-surface-2 border border-card-border p-3 rounded-lg">
                   <div className="text-sm text-text-secondary">Category</div>
                   <div className="font-semibold capitalize text-text-primary">
                     {selectedRisk.category}
                   </div>
                 </div>
-                <div className="bg-light-800 border border-card-border p-3 rounded-lg">
+                <div className="bg-surface-2 border border-card-border p-3 rounded-lg">
                   <div className="text-sm text-text-secondary">Status</div>
-                  <div className="flex items-center">
-                    <div
-                      className={`size-4 rounded-full ${getStatusColor(selectedRisk.status)} mr-2 shadow-sm`}
-                    ></div>
-                    <span className="font-semibold capitalize text-text-primary">
-                      {selectedRisk.status}
-                    </span>
+                  <div className="mt-1">
+                    <StatusBadge status={selectedRisk.status} />
                   </div>
                 </div>
               </div>
@@ -387,12 +432,16 @@ const RiskAssessmentMatrix: React.FC = () => {
 
                 <div>
                   <h5 className="font-semibold text-text-primary mb-2">Contingency Plan:</h5>
-                  <p className="text-text-secondary">{selectedRisk.contingency}</p>
+                  <p style={{ textAlign: 'left' }} className="text-text-secondary">
+                    {selectedRisk.contingency}
+                  </p>
                 </div>
 
                 <div>
                   <h5 className="font-semibold text-text-primary mb-2">Owner:</h5>
-                  <p className="text-text-secondary">{selectedRisk.owner}</p>
+                  <p style={{ textAlign: 'left' }} className="text-text-secondary">
+                    {selectedRisk.owner}
+                  </p>
                 </div>
               </div>
             </div>
@@ -401,19 +450,13 @@ const RiskAssessmentMatrix: React.FC = () => {
       )}
 
       {/* Legend */}
-      <div className="mt-6 p-4 bg-bg rounded-lg border border-card-border">
+      <div className="mt-6 p-4 bg-surface-2 rounded-lg border border-card-border">
         <h5 className="font-semibold text-text-primary mb-3">Risk Status Legend:</h5>
-        <ul className="grid grid-cols-2 md:grid-cols-4 gap-3 m-0 p-0 list-none">
-          {STATUSES.map((status) => (
-            <li key={status} className="flex items-center">
-              <span
-                aria-hidden="true"
-                className={`size-4 rounded-full ${getStatusColor(status)} mr-2`}
-              />
-              <span className="text-sm capitalize text-text-secondary">{status}</span>
-            </li>
+        <div className="flex flex-wrap gap-3">
+          {(['avoided', 'mitigated', 'occurred', 'identified'] as const).map((status) => (
+            <StatusBadge key={status} status={status} />
           ))}
-        </ul>
+        </div>
       </div>
     </div>
   );

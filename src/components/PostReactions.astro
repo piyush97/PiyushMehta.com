@@ -24,7 +24,7 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
 
 <!-- Post Reactions Component -->
 <section 
-  class={`post-reactions ${compact ? 'post-reactions--compact' : ''} mt-8 p-6 bg-surface-100 rounded-lg border border-card-border ${orientation === 'vertical' ? 'text-center' : ''}`}
+  class={`post-reactions ${compact ? 'post-reactions--compact' : ''} mt-8 p-6 rounded-lg border border-card-border ${orientation === 'vertical' ? 'text-center' : ''}`}
   data-post-id={postId}
   data-component-id={componentId}
   data-share-title={title}
@@ -57,15 +57,15 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
       class={`reaction-btn reaction-like ${
         size === 'sm' ? 'text-sm px-3 py-2' :
         size === 'lg' ? 'text-lg px-5 py-3' : 'text-base px-4 py-2'
-      } flex items-center space-x-2 bg-white hover:bg-red-50 border border-gray-200 hover:border-red-200 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500/30 group`}
+      } flex items-center space-x-2 border rounded-lg transition-all duration-200 focus:outline-none`}
       data-reaction="like"
       aria-pressed="false"
       title="Like this post"
     >
-      <span class="reaction-icon text-gray-400 group-hover:text-red-500 transition-colors duration-200"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.6c0 5.4-8.8 11-8.8 11s-8.8-5.6-8.8-11A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.8 2.4Z"/></svg></span>
-      <span class="reaction-label font-medium text-gray-700 group-hover:text-red-600">Like</span>
+      <span class="reaction-icon transition-colors duration-200"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.6c0 5.4-8.8 11-8.8 11s-8.8-5.6-8.8-11A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.8 2.4Z"/></svg></span>
+      <span class="reaction-label font-medium">Like</span>
       {showCount && (
-        <span class="reaction-count bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full min-w-[1.5rem] text-center">0</span>
+        <span class="reaction-count text-xs px-2 py-1 rounded-full min-w-[1.5rem] text-center">0</span>
       )}
     </button>
 
@@ -75,15 +75,15 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
       class={`reaction-btn reaction-helpful ${
         size === 'sm' ? 'text-sm px-3 py-2' :
         size === 'lg' ? 'text-lg px-5 py-3' : 'text-base px-4 py-2'
-      } flex items-center space-x-2 bg-white hover:bg-green-50 border border-gray-200 hover:border-green-200 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500/30 group`}
+      } flex items-center space-x-2 border rounded-lg transition-all duration-200 focus:outline-none`}
       data-reaction="helpful"
       aria-pressed="false"
       title="This post was helpful"
     >
-      <span class="reaction-icon text-gray-400 group-hover:text-green-500 transition-colors duration-200"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4v-9h3Zm0 9h9.6a2 2 0 0 0 1.9-1.4l1.7-5.1A2 2 0 0 0 18.3 11H14l.7-3.2A2.3 2.3 0 0 0 12.5 5L7 11v9Z"/></svg></span>
-      <span class="reaction-label font-medium text-gray-700 group-hover:text-green-600">Helpful</span>
+      <span class="reaction-icon transition-colors duration-200"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4v-9h3Zm0 9h9.6a2 2 0 0 0 1.9-1.4l1.7-5.1A2 2 0 0 0 18.3 11H14l.7-3.2A2.3 2.3 0 0 0 12.5 5L7 11v9Z"/></svg></span>
+      <span class="reaction-label font-medium">Helpful</span>
       {showCount && (
-        <span class="reaction-count bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full min-w-[1.5rem] text-center">0</span>
+        <span class="reaction-count text-xs px-2 py-1 rounded-full min-w-[1.5rem] text-center">0</span>
       )}
     </button>
 
@@ -93,15 +93,15 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
       class={`reaction-btn reaction-insightful ${
         size === 'sm' ? 'text-sm px-3 py-2' :
         size === 'lg' ? 'text-lg px-5 py-3' : 'text-base px-4 py-2'
-      } flex items-center space-x-2 bg-white hover:bg-blue-50 border border-gray-200 hover:border-blue-200 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30 group`}
+      } flex items-center space-x-2 border rounded-lg transition-all duration-200 focus:outline-none`}
       data-reaction="insightful"
       aria-pressed="false"
       title="This post was insightful"
     >
-      <span class="reaction-icon text-gray-400 group-hover:text-blue-500 transition-colors duration-200"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 17.5h5M10 20h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8h5c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3Z"/><path d="M12 1v1M4.2 4.2l.7.7M19.8 4.2l-.7.7"/></svg></span>
-      <span class="reaction-label font-medium text-gray-700 group-hover:text-blue-600">Insightful</span>
+      <span class="reaction-icon transition-colors duration-200"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 17.5h5M10 20h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8h5c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3Z"/><path d="M12 1v1M4.2 4.2l.7.7M19.8 4.2l-.7.7"/></svg></span>
+      <span class="reaction-label font-medium">Insightful</span>
       {showCount && (
-        <span class="reaction-count bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full min-w-[1.5rem] text-center">0</span>
+        <span class="reaction-count text-xs px-2 py-1 rounded-full min-w-[1.5rem] text-center">0</span>
       )}
     </button>
 
@@ -111,15 +111,15 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
       class={`reaction-btn reaction-bookmark ${
         size === 'sm' ? 'text-sm px-3 py-2' :
         size === 'lg' ? 'text-lg px-5 py-3' : 'text-base px-4 py-2'
-      } flex items-center space-x-2 bg-white hover:bg-yellow-50 border border-gray-200 hover:border-yellow-200 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-yellow-500/30 group`}
+      } flex items-center space-x-2 border rounded-lg transition-all duration-200 focus:outline-none`}
       data-reaction="bookmark"
       aria-pressed="false"
       title="Bookmark for later"
     >
-      <span class="reaction-icon text-gray-400 group-hover:text-yellow-500 transition-colors duration-200"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3-6 3V4.5Z"/></svg></span>
-      <span class="reaction-label font-medium text-gray-700 group-hover:text-yellow-600">Bookmark</span>
+      <span class="reaction-icon transition-colors duration-200"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3-6 3V4.5Z"/></svg></span>
+      <span class="reaction-label font-medium">Bookmark</span>
       {showCount && (
-        <span class="reaction-count bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full min-w-[1.5rem] text-center">0</span>
+        <span class="reaction-count text-xs px-2 py-1 rounded-full min-w-[1.5rem] text-center">0</span>
       )}
     </button>
 
@@ -129,13 +129,13 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
       class={`reaction-btn reaction-share ${
         size === 'sm' ? 'text-sm px-3 py-2' :
         size === 'lg' ? 'text-lg px-5 py-3' : 'text-base px-4 py-2'
-      } flex items-center space-x-2 bg-white hover:bg-purple-50 border border-gray-200 hover:border-purple-200 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-purple-500/30 group`}
+      } flex items-center space-x-2 border rounded-lg transition-all duration-200 focus:outline-none`}
       data-reaction="share"
       aria-label="Share this post"
       title="Share this post"
     >
-      <span class="reaction-icon text-gray-400 group-hover:text-purple-500 transition-colors duration-200"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 13.2 7.6 4.6M15.8 6.2 8.2 10.8"/></svg></span>
-      <span class="reaction-label font-medium text-gray-700 group-hover:text-purple-600">Share</span>
+      <span class="reaction-icon transition-colors duration-200"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 13.2 7.6 4.6M15.8 6.2 8.2 10.8"/></svg></span>
+      <span class="reaction-label font-medium">Share</span>
     </button>
   </div>
 
@@ -146,8 +146,8 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
     role="status"
     aria-live="polite"
   >
-    <div class="inline-flex items-center space-x-2 text-green-600">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div class="inline-flex items-center space-x-2 text-success">
+      <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M5 13l4 4L19 7" />
       </svg>
       <span>Thanks for your feedback!</span>
@@ -155,7 +155,7 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
   </div>
 
   <!-- Analytics Summary (for development) -->
-  <!-- <div id={`${componentId}-analytics`} class="analytics-summary mt-4 p-3 bg-gray-50 rounded text-xs text-gray-500 hidden">
+  <!-- <div id={`${componentId}-analytics`} class="analytics-summary mt-4 p-3 bg-surface-2 rounded text-xs text-text-secondary hidden">
     <div class="font-semibold mb-1">Reaction Analytics:</div>
     <div class="analytics-data space-y-1"></div>
   </div> -->
@@ -510,10 +510,6 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
 
 <style>
   /* Post Reactions Styles */
-  .post-reactions {
-    /* background: linear-gradient(135deg, var(--color-surface-100) 0%, rgba(255, 255, 255, 0.8) 100%); */
-  }
-
   .reaction-btn {
     background: rgba(var(--color-accent-rgb), 0.05);
     border: 1px solid rgba(var(--color-accent-rgb), 0.1);

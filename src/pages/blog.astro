@@ -1,8 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import BlogFilter from '../components/BlogFilter.astro';
-import EditorialHeader from '../components/EditorialHeader.astro';
 import MostRead from '../components/MostRead.astro';
+import PageMasthead from '../components/PageMasthead.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import SubscribeForm from '../components/SubscribeForm.astro';
 import { writingHighlights } from '../data/portfolio';
@@ -148,7 +148,18 @@ const avgReadingTime = postsForFilter.length
       postsForFilter.reduce((total, post) => total + post.readingTime, 0) / postsForFilter.length
     )
   : 0;
-const uniqueThemes = new Set(postsForFilter.flatMap((post) => post.categories)).size;
+
+// Archive span is derived from the published posts (already sorted newest first).
+const formatArchiveMonth = (date: Date) =>
+  date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const newestMonth = publishedPosts.length ? formatArchiveMonth(publishedPosts[0].data.date) : '';
+const oldestMonth = publishedPosts.length
+  ? formatArchiveMonth(publishedPosts[publishedPosts.length - 1].data.date)
+  : '';
+const archiveSpan =
+  newestMonth && oldestMonth && newestMonth !== oldestMonth
+    ? `${oldestMonth} – ${newestMonth}`
+    : newestMonth;
 ---
 
 <Layout
@@ -158,40 +169,33 @@ const uniqueThemes = new Set(postsForFilter.flatMap((post) => post.categories)).
   ogTemplate="blog"
   ogTheme="dark"
 >
-  <EditorialHeader
-    class="writing-hero"
-    eyebrow="Technical Writing"
-    title="How I think through systems in public."
-    description="Essays, implementation notes, and field reports about architecture, product engineering, platform reliability, AI workflows, and the human work of making software hold together."
-    actions={[
-      { href: '#archive', label: 'Browse the archive' },
-      { href: '/ask', label: 'Ask about a note', variant: 'secondary' },
-    ]}
-    asideLabel="Writing themes"
-  >
-    <div slot="aside">
-      <span>{publishedPosts.length} published pieces</span>
-      <span>{avgReadingTime} min avg read</span>
-      <span>{uniqueThemes} themes tracked</span>
-      <strong>Current focus</strong>
-      <ul>
-        <li>Architecture decisions under real constraints</li>
-        <li>Migration plans that reduce product risk</li>
-        <li>Frontend systems that stay fast and maintainable</li>
-        <li>AI workflows that respect trust boundaries</li>
-      </ul>
-    </div>
-  </EditorialHeader>
+  <div class="archive-lead">
+    <PageMasthead
+      class="archive-masthead"
+      eyebrow="Technical writing"
+      title="Engineering field notes."
+      titleId="blog-title"
+      description="Essays, implementation notes, and field reports on architecture, platform reliability, and AI workflows."
+    >
+      <div class="archive-meta">
+        <ul class="archive-stats" aria-label="Archive at a glance">
+          <li><strong>{publishedPosts.length}</strong>{' '}published pieces</li>
+          {archiveSpan && <li>Published <strong>{archiveSpan}</strong></li>}
+          <li><strong>{avgReadingTime}</strong>{' '}min average read</li>
+        </ul>
+        <a class="archive-ask" href="/ask">
+          Ask about a note
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+    </PageMasthead>
+  </div>
 
-  <section class="writing-index" id="archive" aria-label="All writing">
-    <SectionHeader
-      eyebrow="Archive"
-      title="Browse the full library."
-      description="Every published note, newest first. Search it, filter by theme, or sort by read time."
-    />
-    <div data-reveal data-reveal-delay="90">
-      <BlogFilter posts={postsForFilter} />
-    </div>
+  <section class="writing-index" id="archive" aria-labelledby="archive-heading">
+    <h2 id="archive-heading" class="sr-only">All writing</h2>
+    <BlogFilter posts={postsForFilter} />
     <p class="archive-route-links">
       <a href="/services">Consulting services</a>
       <a href="/projects">Case studies</a>
@@ -304,6 +308,89 @@ const uniqueThemes = new Set(postsForFilter.flatMap((post) => post.categories)).
 </Layout>
 
 <style>
+  .archive-lead {
+    width: min(1120px, calc(100% - 2rem));
+    margin-inline: auto;
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .archive-lead :global(.archive-masthead) {
+    --masthead-title-max: 30ch;
+    --masthead-description-max: 44rem;
+  }
+
+  .archive-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 2rem;
+    margin-top: 1.25rem;
+    border-block: 1px solid var(--color-card-border);
+  }
+
+  .archive-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1.75rem;
+    margin: 0;
+    padding: 0.6rem 0;
+    list-style: none;
+  }
+
+  .archive-stats li {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .archive-stats strong {
+    color: var(--color-text-primary);
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+
+  .archive-ask {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--color-accent);
+    font-size: 0.875rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .archive-ask:hover,
+  .archive-ask:focus-visible {
+    color: var(--color-text-primary);
+  }
+
+  .archive-ask svg {
+    width: 1rem;
+    height: 1rem;
+    transition: transform var(--motion-fast, 150ms) ease;
+  }
+
+  .archive-ask:hover svg,
+  .archive-ask:focus-visible svg {
+    transform: translateX(0.2rem);
+  }
+
+  /* BlogFilter is shared markup, so its controls are tuned from here via :global.
+     Controls that lead the page meet the 44px target (global rule is 2.65rem). */
+  .writing-index :global(.blog-filter .filter-panel input),
+  .writing-index :global(.blog-filter .filter-panel select) {
+    min-height: 2.75rem;
+  }
+
+  /* The search cell pads both its wrapper and the label inside it; drop the inner pad. */
+  .writing-index :global(.blog-filter .filter-panel__search label) {
+    padding: 0;
+    background: transparent;
+  }
+
   .archive-route-links {
     display: flex;
     flex-wrap: wrap;
@@ -369,9 +456,14 @@ const uniqueThemes = new Set(postsForFilter.flatMap((post) => post.categories)).
 
   .writing-featured,
   .reading-paths,
-  .writing-index,
   .newsletter {
     padding-block: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  /* The archive is the first screen: the masthead above it is compact, so the list
+     starts right under the filter instead of under a section heading. */
+  .writing-index {
+    padding-block: 1.25rem clamp(2.5rem, 6vw, 5rem);
   }
 
   .section-heading {
@@ -712,12 +804,33 @@ const uniqueThemes = new Set(postsForFilter.flatMap((post) => post.categories)).
   }
 
   @media (max-width: 640px) {
+    .archive-lead,
     .writing-featured,
     .reading-paths,
     .writing-index,
     .writing-most-read,
     .newsletter {
       width: min(100% - 1rem, 1120px);
+    }
+
+    .archive-lead {
+      padding-top: 1rem;
+    }
+
+    .archive-meta {
+      margin-top: 1rem;
+    }
+
+    /* Keep the first phone screen for the list: Direction and Reset share a row and the
+       filter cells lose some padding. */
+    .writing-index :global(.blog-filter .filter-panel > label),
+    .writing-index :global(.blog-filter .filter-panel__search) {
+      padding: 0.65rem 0.75rem;
+    }
+
+    .writing-index :global(.blog-filter .filter-panel button) {
+      grid-column: auto;
+      border-top: 0;
     }
 
     .featured-ledger {
@@ -738,6 +851,7 @@ const uniqueThemes = new Set(postsForFilter.flatMap((post) => post.categories)).
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .archive-ask svg,
     .reading-paths__index a,
     .reading-paths__index svg,
     .reading-path-step__label,
@@ -745,6 +859,8 @@ const uniqueThemes = new Set(postsForFilter.flatMap((post) => post.categories)).
       transition: none;
     }
 
+    .archive-ask:hover svg,
+    .archive-ask:focus-visible svg,
     .reading-paths__index a:hover svg,
     .reading-paths__index a:focus-visible svg {
       transform: none;

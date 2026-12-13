@@ -1,18 +1,70 @@
-import React, { useId, useState } from 'react';
-import NativeModal, { NativeModalClose } from './NativeModal';
+import React, { useEffect, useId, useRef, useState } from 'react';
 
-const phases = [
+type ComponentType =
+  | 'application'
+  | 'application-updated'
+  | 'load-balancer'
+  | 'database-old'
+  | 'database-new'
+  | 'database-replica'
+  | 'database-replica-new'
+  | 'replication'
+  | 'feature-flags'
+  | 'monitoring'
+  | 'backup';
+
+type ConnectionType = 'replication' | 'conditional' | 'monitoring' | 'backup';
+
+interface DiagramComponent {
+  id: string;
+  label: string;
+  type: ComponentType;
+  x: number;
+  y: number;
+}
+
+interface DiagramConnection {
+  from: string;
+  to: string;
+  type?: ConnectionType;
+}
+
+interface Phase {
+  title: string;
+  description: string;
+  components: DiagramComponent[];
+  connections: DiagramConnection[];
+}
+
+// Schematic grid. Nodes are laid out on a 4-column by 4-row grid so every phase keeps
+// the same landmarks (apps on top, load balancer or flags in the middle, databases below).
+// The SVG renders at 1:1 (no viewBox scaling), so the 12px node labels stay 12px.
+const NODE_W = 120;
+const NODE_H = 76;
+const COL_PITCH = 148;
+const ROW_PITCH = 116;
+const CANVAS_PAD = 8;
+const CANVAS_W = CANVAS_PAD * 2 + COL_PITCH * 3 + NODE_W;
+const CANVAS_H = CANVAS_PAD * 2 + ROW_PITCH * 3 + NODE_H;
+const ARROW_GAP = 4;
+
+const at = (col: number, row: number) => ({
+  x: CANVAS_PAD + col * COL_PITCH,
+  y: CANVAS_PAD + row * ROW_PITCH,
+});
+
+const phases: Phase[] = [
   {
     title: 'Phase 1: Current Architecture',
     description: 'Existing PostgreSQL 12 setup with performance limitations',
     components: [
-      { id: 'app1', label: 'App Server 1', type: 'application', x: 50, y: 100 },
-      { id: 'app2', label: 'App Server 2', type: 'application', x: 150, y: 100 },
-      { id: 'app3', label: 'App Server 3', type: 'application', x: 250, y: 100 },
-      { id: 'lb1', label: 'Load Balancer', type: 'load-balancer', x: 150, y: 200 },
-      { id: 'db1', label: 'PostgreSQL 12\nPrimary', type: 'database-old', x: 100, y: 300 },
-      { id: 'db2', label: 'Read Replica 1', type: 'database-replica', x: 200, y: 300 },
-      { id: 'db3', label: 'Read Replica 2', type: 'database-replica', x: 300, y: 300 },
+      { id: 'app1', label: 'App Server 1', type: 'application', ...at(0, 0) },
+      { id: 'app2', label: 'App Server 2', type: 'application', ...at(1, 0) },
+      { id: 'app3', label: 'App Server 3', type: 'application', ...at(2, 0) },
+      { id: 'lb1', label: 'Load Balancer', type: 'load-balancer', ...at(1, 1) },
+      { id: 'db1', label: 'PostgreSQL 12\nPrimary', type: 'database-old', ...at(1, 2) },
+      { id: 'db2', label: 'Read Replica 1', type: 'database-replica', ...at(0, 3) },
+      { id: 'db3', label: 'Read Replica 2', type: 'database-replica', ...at(2, 3) },
     ],
     connections: [
       { from: 'app1', to: 'lb1' },
@@ -27,26 +79,24 @@ const phases = [
     title: 'Phase 2: Replication Setup',
     description: 'Logical replication established between old and new systems',
     components: [
-      { id: 'app1', label: 'App Server 1', type: 'application', x: 50, y: 100 },
-      { id: 'app2', label: 'App Server 2', type: 'application', x: 150, y: 100 },
-      { id: 'app3', label: 'App Server 3', type: 'application', x: 250, y: 100 },
-      { id: 'lb1', label: 'Load Balancer', type: 'load-balancer', x: 150, y: 200 },
-      { id: 'db1', label: 'PostgreSQL 12\nPrimary', type: 'database-old', x: 80, y: 300 },
-      { id: 'db2', label: 'Read Replica 1', type: 'database-replica', x: 180, y: 300 },
-      { id: 'repl', label: 'Logical\nReplication', type: 'replication', x: 300, y: 250 },
+      { id: 'app1', label: 'App Server 1', type: 'application', ...at(0, 0) },
+      { id: 'app2', label: 'App Server 2', type: 'application', ...at(1, 0) },
+      { id: 'app3', label: 'App Server 3', type: 'application', ...at(2, 0) },
+      { id: 'lb1', label: 'Load Balancer', type: 'load-balancer', ...at(1, 1) },
+      { id: 'db1', label: 'PostgreSQL 12\nPrimary', type: 'database-old', ...at(1, 2) },
+      { id: 'db2', label: 'Read Replica 1', type: 'database-replica', ...at(0, 3) },
+      { id: 'repl', label: 'Logical\nReplication', type: 'replication', ...at(2, 2) },
       {
         id: 'aurora1',
         label: 'Aurora PostgreSQL 14\nPrimary',
         type: 'database-new',
-        x: 400,
-        y: 300,
+        ...at(3, 2),
       },
       {
         id: 'aurora2',
         label: 'Aurora\nRead Replica',
         type: 'database-replica-new',
-        x: 500,
-        y: 300,
+        ...at(3, 3),
       },
     ],
     connections: [
@@ -64,26 +114,39 @@ const phases = [
     title: 'Phase 3: Dual Database Mode',
     description: 'Applications updated to support both databases with feature flags',
     components: [
-      { id: 'app1', label: 'App Server 1\n(Updated)', type: 'application-updated', x: 50, y: 100 },
-      { id: 'app2', label: 'App Server 2\n(Updated)', type: 'application-updated', x: 150, y: 100 },
-      { id: 'app3', label: 'App Server 3\n(Updated)', type: 'application-updated', x: 250, y: 100 },
-      { id: 'ff', label: 'Feature Flags\n(Redis)', type: 'feature-flags', x: 150, y: 180 },
-      { id: 'db1', label: 'PostgreSQL 12\nPrimary', type: 'database-old', x: 80, y: 300 },
+      {
+        id: 'app1',
+        label: 'App Server 1\n(Updated)',
+        type: 'application-updated',
+        ...at(0, 0),
+      },
+      {
+        id: 'app2',
+        label: 'App Server 2\n(Updated)',
+        type: 'application-updated',
+        ...at(1, 0),
+      },
+      {
+        id: 'app3',
+        label: 'App Server 3\n(Updated)',
+        type: 'application-updated',
+        ...at(2, 0),
+      },
+      { id: 'ff', label: 'Feature Flags\n(Redis)', type: 'feature-flags', ...at(1, 1) },
+      { id: 'db1', label: 'PostgreSQL 12\nPrimary', type: 'database-old', ...at(0, 2) },
       {
         id: 'aurora1',
         label: 'Aurora PostgreSQL 14\nPrimary',
         type: 'database-new',
-        x: 220,
-        y: 300,
+        ...at(2, 2),
       },
       {
         id: 'aurora2',
         label: 'Aurora\nRead Replica',
         type: 'database-replica-new',
-        x: 320,
-        y: 300,
+        ...at(2, 3),
       },
-      { id: 'monitor', label: 'Monitoring\n(Grafana)', type: 'monitoring', x: 400, y: 180 },
+      { id: 'monitor', label: 'Monitoring\n(Grafana)', type: 'monitoring', ...at(3, 1) },
     ],
     connections: [
       { from: 'app1', to: 'ff' },
@@ -100,33 +163,30 @@ const phases = [
     title: 'Phase 4: Full Migration',
     description: 'Complete cutover to Aurora PostgreSQL 14 with enhanced monitoring',
     components: [
-      { id: 'app1', label: 'App Server 1', type: 'application', x: 50, y: 100 },
-      { id: 'app2', label: 'App Server 2', type: 'application', x: 150, y: 100 },
-      { id: 'app3', label: 'App Server 3', type: 'application', x: 250, y: 100 },
-      { id: 'lb1', label: 'Load Balancer\n(Updated)', type: 'load-balancer', x: 150, y: 200 },
+      { id: 'app1', label: 'App Server 1', type: 'application', ...at(0, 0) },
+      { id: 'app2', label: 'App Server 2', type: 'application', ...at(1, 0) },
+      { id: 'app3', label: 'App Server 3', type: 'application', ...at(2, 0) },
+      { id: 'lb1', label: 'Load Balancer\n(Updated)', type: 'load-balancer', ...at(1, 1) },
       {
         id: 'aurora1',
         label: 'Aurora PostgreSQL 14\nPrimary',
         type: 'database-new',
-        x: 100,
-        y: 300,
+        ...at(1, 2),
       },
       {
         id: 'aurora2',
         label: 'Aurora\nRead Replica 1',
         type: 'database-replica-new',
-        x: 200,
-        y: 300,
+        ...at(0, 3),
       },
       {
         id: 'aurora3',
         label: 'Aurora\nRead Replica 2',
         type: 'database-replica-new',
-        x: 300,
-        y: 300,
+        ...at(2, 3),
       },
-      { id: 'monitor', label: 'Enhanced\nMonitoring', type: 'monitoring', x: 400, y: 250 },
-      { id: 'backup', label: 'Aurora\nBackups', type: 'backup', x: 50, y: 400 },
+      { id: 'monitor', label: 'Enhanced\nMonitoring', type: 'monitoring', ...at(3, 1) },
+      { id: 'backup', label: 'Aurora\nBackups', type: 'backup', ...at(3, 2) },
     ],
     connections: [
       { from: 'app1', to: 'lb1' },
@@ -199,250 +259,561 @@ const componentDetails: Record<string, { title: string; description: string; spe
   },
 };
 
+// Node kinds are told apart by three things at once: an icon, the label text, and the
+// border (solid for primaries, dashed for read replicas). Colour only reinforces them.
 function getComponentStyle(type: string) {
   const baseStyle =
-    'rounded-lg border-2 p-2 text-xs font-medium cursor-pointer transition-all hover:shadow-lg';
+    'flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-1 text-center text-xs font-semibold leading-tight text-text-primary cursor-pointer transition-colors hover:border-accent';
+  switch (type) {
+    case 'application-updated':
+      return `${baseStyle} bg-info-tint border-info/45`;
+    case 'database-old':
+      return `${baseStyle} bg-danger-tint border-danger/45`;
+    case 'database-replica':
+      return `${baseStyle} bg-danger-tint border-danger/45 border-dashed`;
+    case 'database-new':
+      return `${baseStyle} bg-success-tint border-success/45`;
+    case 'database-replica-new':
+      return `${baseStyle} bg-success-tint border-success/45 border-dashed`;
+    case 'replication':
+      return `${baseStyle} bg-info-tint border-info/45`;
+    case 'feature-flags':
+      return `${baseStyle} bg-surface-2 border-accent/60`;
+    case 'backup':
+      return `${baseStyle} bg-surface-sunken border-input-border`;
+    default:
+      return `${baseStyle} bg-surface-2 border-input-border`;
+  }
+}
+
+function getIconColor(type: string) {
+  switch (type) {
+    case 'application-updated':
+    case 'replication':
+      return 'text-info';
+    case 'database-old':
+    case 'database-replica':
+      return 'text-danger';
+    case 'database-new':
+    case 'database-replica-new':
+      return 'text-success';
+    case 'feature-flags':
+      return 'text-accent';
+    default:
+      return 'text-text-secondary';
+  }
+}
+
+type LineStyleKey = 'default' | ConnectionType;
+
+// Lines differ by dash pattern as well as colour, so the legend still works without colour.
+const connectionStyles: Record<
+  LineStyleKey,
+  { stroke: string; width: number; dash?: string; round?: boolean; label: string }
+> = {
+  default: { stroke: 'var(--color-input-border)', width: 2, label: 'Standard Connection' },
+  replication: {
+    stroke: 'var(--color-info)',
+    width: 2,
+    dash: '6 4',
+    label: 'Replication Stream',
+  },
+  conditional: {
+    stroke: 'var(--color-accent)',
+    width: 2,
+    dash: '14 4 3 4',
+    label: 'Conditional Routing',
+  },
+  monitoring: {
+    stroke: 'var(--color-text-secondary)',
+    width: 2,
+    dash: '0.5 5',
+    round: true,
+    label: 'Monitoring',
+  },
+  backup: {
+    stroke: 'var(--color-text-secondary)',
+    width: 2,
+    dash: '16 6',
+    label: 'Backup Stream',
+  },
+};
+
+const lineStyleKeys = Object.keys(connectionStyles) as LineStyleKey[];
+
+const iconPaths: Record<string, React.ReactNode> = {
+  server: (
+    <>
+      <rect x="3" y="4" width="18" height="6" rx="1" />
+      <rect x="3" y="14" width="18" height="6" rx="1" />
+      <path d="M7 7h.01M7 17h.01" />
+    </>
+  ),
+  balancer: (
+    <>
+      <path d="M12 3v6" />
+      <path d="M12 9L5 15v6" />
+      <path d="M12 9l7 6v6" />
+    </>
+  ),
+  database: (
+    <>
+      <ellipse cx="12" cy="5" rx="8" ry="3" />
+      <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+      <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+    </>
+  ),
+  replication: (
+    <>
+      <path d="M4 8h14l-3-3" />
+      <path d="M20 16H6l3 3" />
+    </>
+  ),
+  flag: (
+    <>
+      <path d="M5 21V4" />
+      <path d="M5 4h12l-2 4 2 4H5" />
+    </>
+  ),
+  activity: <path d="M3 12h4l3-8 4 16 3-8h4" />,
+  archive: (
+    <>
+      <rect x="3" y="4" width="18" height="4" rx="1" />
+      <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8" />
+      <path d="M10 12h4" />
+    </>
+  ),
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+};
+
+function iconNameFor(type: string) {
   switch (type) {
     case 'application':
-      return `${baseStyle} bg-blue-100 border-blue-300 text-blue-800`;
     case 'application-updated':
-      return `${baseStyle} bg-blue-200 border-blue-400 text-blue-900 shadow-lg`;
+      return 'server';
     case 'load-balancer':
-      return `${baseStyle} bg-purple-100 border-purple-300 text-purple-800`;
+      return 'balancer';
     case 'database-old':
-      return `${baseStyle} bg-red-100 border-red-300 text-red-800`;
     case 'database-new':
-      return `${baseStyle} bg-green-100 border-green-300 text-green-800 shadow-lg`;
     case 'database-replica':
-      return `${baseStyle} bg-orange-100 border-orange-300 text-orange-800`;
     case 'database-replica-new':
-      return `${baseStyle} bg-emerald-100 border-emerald-300 text-emerald-800`;
+      return 'database';
     case 'replication':
-      return `${baseStyle} bg-yellow-100 border-yellow-300 text-yellow-800`;
+      return 'replication';
     case 'feature-flags':
-      return `${baseStyle} bg-indigo-100 border-indigo-300 text-indigo-800`;
+      return 'flag';
     case 'monitoring':
-      return `${baseStyle} bg-cyan-100 border-cyan-300 text-cyan-800`;
+      return 'activity';
     case 'backup':
-      return `${baseStyle} bg-gray-100 border-gray-300 text-gray-800`;
+      return 'archive';
     default:
-      return `${baseStyle} bg-gray-100 border-gray-300 text-gray-800`;
+      return 'server';
   }
 }
 
-function getConnectionStyle(type?: string) {
-  switch (type) {
-    case 'replication':
-      return 'stroke-yellow-500 stroke-2 stroke-dasharray-4';
-    case 'conditional':
-      return 'stroke-indigo-500 stroke-2 stroke-dasharray-2';
-    case 'monitoring':
-      return 'stroke-cyan-500 stroke-1 stroke-dasharray-1';
-    case 'backup':
-      return 'stroke-text-secondary stroke-1 stroke-dasharray-3';
-    default:
-      return 'stroke-text-secondary stroke-2';
-  }
+function Icon({ name, className }: { name: string; className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`shrink-0 ${className ?? ''}`}
+    >
+      {iconPaths[name]}
+    </svg>
+  );
 }
 
-const ArchitectureDiagram: React.FC = () => {
+// Clip a centre-to-centre line to the node outlines so arrowheads sit on the edge of a
+// node instead of hiding underneath it.
+function getEdgeEndpoints(from: DiagramComponent, to: DiagramComponent) {
+  const fx = from.x + NODE_W / 2;
+  const fy = from.y + NODE_H / 2;
+  const tx = to.x + NODE_W / 2;
+  const ty = to.y + NODE_H / 2;
+  const dx = tx - fx;
+  const dy = ty - fy;
+  const halfW = NODE_W / 2 + ARROW_GAP;
+  const halfH = NODE_H / 2 + ARROW_GAP;
+  const scale = Math.min(
+    dx === 0 ? Number.POSITIVE_INFINITY : halfW / Math.abs(dx),
+    dy === 0 ? Number.POSITIVE_INFINITY : halfH / Math.abs(dy),
+  );
+  return {
+    x1: fx + dx * scale,
+    y1: fy + dy * scale,
+    x2: tx - dx * scale,
+    y2: ty - dy * scale,
+  };
+}
+
+function plainLabel(label: string) {
+  return label.replace(/\n/g, ' ');
+}
+
+function LegendLine({ styleKey }: { styleKey: LineStyleKey }) {
+  const style = connectionStyles[styleKey];
+  return (
+    <svg aria-hidden="true" focusable="false" width="40" height="8" className="shrink-0">
+      <line
+        x1="2"
+        y1="4"
+        x2="38"
+        y2="4"
+        stroke={style.stroke}
+        strokeWidth={style.width}
+        strokeDasharray={style.dash}
+        strokeLinecap={style.round ? 'round' : 'butt'}
+      />
+    </svg>
+  );
+}
+
+const legendSwatches: { id: string; className: string; label: string; detail?: string }[] = [
+  {
+    id: 'neutral',
+    className: 'bg-surface-2 border-input-border',
+    label: 'Application Servers',
+    detail: 'also load balancer and monitoring',
+  },
+  {
+    id: 'updated',
+    className: 'bg-info-tint border-info/45',
+    label: 'Replication',
+    detail: 'and updated application servers',
+  },
+  {
+    id: 'legacy',
+    className: 'bg-danger-tint border-danger/45',
+    label: 'Legacy Database',
+    detail: 'PostgreSQL 12',
+  },
+  {
+    id: 'aurora',
+    className: 'bg-success-tint border-success/45',
+    label: 'New Aurora Database',
+    detail: 'PostgreSQL 14',
+  },
+  {
+    id: 'flags',
+    className: 'bg-surface-2 border-accent/60',
+    label: 'Feature Flags',
+    detail: 'routing between databases',
+  },
+  {
+    id: 'replica',
+    className: 'bg-surface-2 border-input-border border-dashed',
+    label: 'Dashed outline',
+    detail: 'read replica',
+  },
+];
+
+type HeadingLevel = 2 | 3 | 4;
+
+interface ArchitectureDiagramProps {
+  /** Heading level for the island title (default 3). Inner headings sit one level below. */
+  headingLevel?: HeadingLevel;
+}
+
+const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ headingLevel = 3 }) => {
   const [selectedPhase, setSelectedPhase] = useState<number>(0);
   const [showDetails, setShowDetails] = useState<string | null>(null);
-  const detailsTitleId = useId();
+
+  const baseId = useId();
+  const safeId = baseId.replace(/:/g, '');
+  const panelId = `${safeId}-panel`;
+  const dialogTitleId = `${safeId}-dialog-title`;
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const Heading = `h${headingLevel}` as 'h3';
+  const SubHeading = `h${headingLevel + 1}` as 'h4';
 
   const currentPhase = phases[selectedPhase];
 
+  // Native <dialog> gives focus trapping, Escape-to-close, an inert background and
+  // focus return to the node that opened it.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (showDetails && !dialog.open) {
+      dialog.showModal();
+    } else if (!showDetails && dialog.open) {
+      dialog.close();
+    }
+  }, [showDetails]);
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let next: number;
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowDown':
+        next = (index + 1) % phases.length;
+        break;
+      case 'ArrowLeft':
+      case 'ArrowUp':
+        next = (index - 1 + phases.length) % phases.length;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = phases.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    setSelectedPhase(next);
+    tabRefs.current[next]?.focus();
+  };
+
+  const selectedComponent = showDetails
+    ? currentPhase.components.find((c) => c.id === showDetails)
+    : undefined;
+  const selectedDetails = selectedComponent
+    ? (componentDetails[selectedComponent.type] ?? {
+        title: 'Component',
+        description: 'System component',
+        specs: [],
+      })
+    : null;
+
   return (
-    <div className="w-full max-w-6xl mx-auto p-6 bg-surface-100 rounded-lg border border-card-border">
-      <h3 className="text-xl font-bold text-text-primary mb-6">Migration Architecture Evolution</h3>
+    <div className="not-prose w-full max-w-6xl mx-auto p-4 sm:p-6 bg-surface-raised rounded-lg border border-card-border">
+      <Heading className="text-xl font-bold text-text-primary mb-6">
+        Migration Architecture Evolution
+      </Heading>
 
       {/* Phase Navigation */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        {phases.map((phase, index) => (
-          <button
-            type="button"
-            key={`phase-${phase.title.replace(/\s+/g, '-')}`}
-            onClick={() => setSelectedPhase(index)}
-            className={`px-4 py-2 rounded-lg text-sm transition-all ${
-              selectedPhase === index
-                ? 'bg-accent text-accent-foreground'
-                : 'bg-card-bg text-text-secondary hover:bg-accent/20'
-            }`}
+      <div role="tablist" aria-label="Migration phases" className="flex flex-wrap gap-2 mb-6">
+        {phases.map((phase, index) => {
+          const selected = selectedPhase === index;
+          return (
+            <button
+              type="button"
+              role="tab"
+              id={`${safeId}-tab-${index}`}
+              key={`phase-${phase.title.replace(/\s+/g, '-')}`}
+              ref={(node) => {
+                tabRefs.current[index] = node;
+              }}
+              aria-selected={selected}
+              aria-controls={panelId}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => setSelectedPhase(index)}
+              onKeyDown={(event) => handleTabKeyDown(event, index)}
+              className={`min-h-11 px-4 py-2 rounded-lg border text-sm transition-colors ${
+                selected
+                  ? 'border-accent bg-accent text-accent-foreground font-semibold'
+                  : 'border-input-border bg-surface-2 text-text-secondary hover:border-accent hover:text-text-primary'
+              }`}
+            >
+              {phase.title}
+            </button>
+          );
+        })}
+      </div>
+
+      <div role="tabpanel" id={panelId} aria-labelledby={`${safeId}-tab-${selectedPhase}`}>
+        {/* Phase Description */}
+        <div className="mb-6 p-4 bg-surface-2 rounded-lg border border-card-border">
+          <SubHeading className="font-semibold text-text-primary mb-2">
+            {currentPhase.title}
+          </SubHeading>
+          <p className="text-text-secondary">{currentPhase.description}</p>
+        </div>
+
+        {/* Architecture Diagram: fixed 1:1 scale so labels never drop below 12px; scrolls on narrow screens */}
+        <div
+          role="region"
+          aria-label={`Diagram for ${currentPhase.title}. Scrolls horizontally on narrow screens.`}
+          tabIndex={0}
+          className="relative bg-surface-raised rounded-lg border border-card-border p-2 mb-2 overflow-x-auto"
+        >
+          <svg
+            role="group"
+            aria-label={`${currentPhase.title} architecture`}
+            width={CANVAS_W}
+            height={CANVAS_H}
+            viewBox={`0 0 ${CANVAS_W} ${CANVAS_H}`}
+            className="mx-auto block"
+            style={{ maxWidth: 'none', width: CANVAS_W, height: CANVAS_H }}
           >
-            {phase.title}
-          </button>
-        ))}
-      </div>
+            <defs>
+              {lineStyleKeys.map((key) => (
+                <marker
+                  key={key}
+                  id={`${safeId}-arrow-${key}`}
+                  markerUnits="userSpaceOnUse"
+                  markerWidth="10"
+                  markerHeight="8"
+                  refX="9"
+                  refY="4"
+                  orient="auto"
+                >
+                  <polygon points="0 0, 10 4, 0 8" fill={connectionStyles[key].stroke} />
+                </marker>
+              ))}
+            </defs>
 
-      {/* Phase Description */}
-      <div className="mb-6 p-4 bg-card-bg rounded-lg border border-card-border">
-        <h4 className="font-semibold text-text-primary mb-2">{currentPhase.title}</h4>
-        <p className="text-text-secondary">{currentPhase.description}</p>
-      </div>
+            {/* Render Connections */}
+            {currentPhase.connections.map((connection) => {
+              const fromComponent = currentPhase.components.find((c) => c.id === connection.from);
+              const toComponent = currentPhase.components.find((c) => c.id === connection.to);
+              if (!fromComponent || !toComponent) return null;
+              const { x1, y1, x2, y2 } = getEdgeEndpoints(fromComponent, toComponent);
+              const styleKey: LineStyleKey = connection.type ?? 'default';
+              const style = connectionStyles[styleKey];
+              return (
+                <line
+                  key={`connection-${connection.from}-${connection.to}`}
+                  aria-hidden="true"
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  stroke={style.stroke}
+                  strokeWidth={style.width}
+                  strokeDasharray={style.dash}
+                  strokeLinecap={style.round ? 'round' : 'butt'}
+                  markerEnd={`url(#${safeId}-arrow-${styleKey})`}
+                />
+              );
+            })}
 
-      {/* Architecture Diagram */}
-      <div className="relative bg-surface-secondary rounded-lg border border-card-border p-6 mb-6 overflow-x-auto">
-        <svg width="600" height="500" className="min-w-full">
-          {/* Render Connections */}
+            {/* Render Components */}
+            {currentPhase.components.map((component) => (
+              <foreignObject
+                key={component.id}
+                x={component.x}
+                y={component.y}
+                width={NODE_W}
+                height={NODE_H}
+                style={{ overflow: 'visible' }}
+              >
+                <button
+                  type="button"
+                  className={getComponentStyle(component.type)}
+                  aria-haspopup="dialog"
+                  onClick={() => setShowDetails(component.id)}
+                  style={{ width: NODE_W, height: NODE_H }}
+                >
+                  <Icon
+                    name={iconNameFor(component.type)}
+                    className={getIconColor(component.type)}
+                  />
+                  <span className="whitespace-pre-line">{component.label}</span>
+                </button>
+              </foreignObject>
+            ))}
+          </svg>
+        </div>
+
+        {/* Text equivalent of the connections, for screen readers */}
+        <ul className="sr-only" aria-label="Connections in this phase">
           {currentPhase.connections.map((connection) => {
             const fromComponent = currentPhase.components.find((c) => c.id === connection.from);
             const toComponent = currentPhase.components.find((c) => c.id === connection.to);
             if (!fromComponent || !toComponent) return null;
-            const x1 = fromComponent.x + 40;
-            const y1 = fromComponent.y + 20;
-            const x2 = toComponent.x + 40;
-            const y2 = toComponent.y + 20;
+            const kind = connectionStyles[connection.type ?? 'default'].label;
             return (
-              <line
-                key={`connection-${connection.from}-${connection.to}`}
-                x1={x1}
-                y1={y1}
-                x2={x2}
-                y2={y2}
-                className={getConnectionStyle(connection.type)}
-                markerEnd="url(#arrowhead)"
-              />
+              <li key={`connection-text-${connection.from}-${connection.to}`}>
+                {plainLabel(fromComponent.label)} to {plainLabel(toComponent.label)}: {kind}
+              </li>
             );
           })}
+        </ul>
 
-          {/* Arrow marker definition */}
-          <defs>
-            <marker
-              id="arrowhead"
-              markerWidth="10"
-              markerHeight="7"
-              refX="9"
-              refY="3.5"
-              orient="auto"
-            >
-              <polygon
-                points="0 0, 10 3.5, 0 7"
-                fill="currentColor"
-                className="text-text-secondary"
-              />
-            </marker>
-          </defs>
-
-          {/* Render Components */}
-          {currentPhase.components.map((component) => (
-            <foreignObject
-              key={component.id}
-              x={component.x}
-              y={component.y}
-              width="80"
-              height="40"
-            >
-              <button
-                type="button"
-                className={getComponentStyle(component.type)}
-                onClick={() => setShowDetails(component.id)}
-                style={{ width: '80px', height: '40px', display: 'block' }}
-              >
-                <div className="text-center leading-tight">{component.label}</div>
-              </button>
-            </foreignObject>
-          ))}
-        </svg>
+        <p className="mb-6 text-center text-sm text-text-secondary">
+          Schematic diagram: layout is illustrative, not to scale. Click a component to view its
+          specifications.
+        </p>
       </div>
 
-      {/* Component Details Modal */}
-      {showDetails && (
-        <NativeModal
-          labelledBy={detailsTitleId}
-          onClose={() => setShowDetails(null)}
-          className="max-w-md"
-        >
-          <div>
-            <div className="p-6">
-              {(() => {
-                const component = currentPhase.components.find((c) => c.id === showDetails);
-                const details = component
-                  ? (componentDetails[component.type] ?? {
-                      title: 'Component',
-                      description: 'System component',
-                      specs: [],
-                    })
-                  : null;
-                if (!component || !details) return null;
-                return (
-                  <>
-                    <div className="flex items-start justify-between mb-4">
-                      <div>
-                        <h4 id={detailsTitleId} className="text-lg font-bold text-text-primary">
-                          {details.title}
-                        </h4>
-                        <p className="text-text-secondary mt-1">{details.description}</p>
-                      </div>
-                      <NativeModalClose label="Close component details" />
-                    </div>
-                    <div className="space-y-2">
-                      <h5 className="font-semibold text-text-primary">Specifications:</h5>
-                      <ul className="space-y-1">
-                        {details.specs.map((spec) => (
-                          <li key={`spec-${spec}`} className="flex items-start">
-                            <div className="size-2 bg-accent rounded-full mt-2 mr-3 flex-shrink-0"></div>
-                            <span className="text-text-secondary text-sm">{spec}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </>
-                );
-              })()}
+      {/* Component Details Dialog */}
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={dialogTitleId}
+        onClose={() => setShowDetails(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setShowDetails(null);
+        }}
+        className="m-auto w-[min(32rem,calc(100vw-2rem))] max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg border border-card-border bg-surface-raised p-0 text-text-primary backdrop:bg-[rgb(0_0_0/0.5)]"
+      >
+        {selectedComponent && selectedDetails && (
+          <div className="p-6">
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <div>
+                <SubHeading id={dialogTitleId} className="text-lg font-bold text-text-primary">
+                  {selectedDetails.title}
+                </SubHeading>
+                <p className="text-text-secondary mt-1">{selectedDetails.description}</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close component details"
+                onClick={() => setShowDetails(null)}
+                className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-input-border bg-surface-2 text-text-secondary transition-colors hover:border-accent hover:text-text-primary"
+              >
+                <Icon name="close" />
+              </button>
+            </div>
+            <div className="space-y-2">
+              <p className="font-semibold text-text-primary">Specifications:</p>
+              <ul className="space-y-1">
+                {selectedDetails.specs.map((spec) => (
+                  <li key={`spec-${spec}`} className="flex items-start">
+                    <div className="size-2 bg-accent rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                    <span className="text-text-secondary text-sm">{spec}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-        </NativeModal>
-      )}
+        )}
+      </dialog>
 
       {/* Legend */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-4 bg-card-bg rounded-lg border border-card-border">
-          <h5 className="font-semibold text-text-primary mb-3">Component Types:</h5>
-          <div className="space-y-2 text-sm">
-            <div className="flex items-center">
-              <div className="size-4 bg-blue-100 border border-blue-300 rounded mr-2"></div>
-              <span>Application Servers</span>
-            </div>
-            <div className="flex items-center">
-              <div className="size-4 bg-red-100 border border-red-300 rounded mr-2"></div>
-              <span>Legacy Database</span>
-            </div>
-            <div className="flex items-center">
-              <div className="size-4 bg-green-100 border border-green-300 rounded mr-2"></div>
-              <span>New Aurora Database</span>
-            </div>
-            <div className="flex items-center">
-              <div className="size-4 bg-yellow-100 border border-yellow-300 rounded mr-2"></div>
-              <span>Replication</span>
-            </div>
-          </div>
+        <div className="p-4 bg-surface-2 rounded-lg border border-card-border">
+          <SubHeading className="font-semibold text-text-primary mb-3">Component Types:</SubHeading>
+          <ul className="space-y-2 text-sm text-text-secondary">
+            {legendSwatches.map((swatch) => (
+              <li key={swatch.id} className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`size-4 shrink-0 rounded border ${swatch.className}`}
+                ></span>
+                <span>
+                  {swatch.label}
+                  {swatch.detail ? ` (${swatch.detail})` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="p-4 bg-card-bg rounded-lg border border-card-border">
-          <h5 className="font-semibold text-text-primary mb-3">Connection Types:</h5>
-          <div className="space-y-2 text-sm">
-            <div className="flex items-center">
-              <div className="w-8 h-0.5 bg-text-secondary mr-2"></div>
-              <span>Standard Connection</span>
-            </div>
-            <div className="flex items-center">
-              <div className="w-8 h-0.5 bg-yellow-500 mr-2 border-dashed"></div>
-              <span>Replication Stream</span>
-            </div>
-            <div className="flex items-center">
-              <div className="w-8 h-0.5 bg-indigo-500 mr-2 border-dashed"></div>
-              <span>Conditional Routing</span>
-            </div>
-            <div className="flex items-center">
-              <div className="w-8 h-0.5 bg-cyan-500 mr-2 border-dotted"></div>
-              <span>Monitoring</span>
-            </div>
-          </div>
+        <div className="p-4 bg-surface-2 rounded-lg border border-card-border">
+          <SubHeading className="font-semibold text-text-primary mb-3">
+            Connection Types:
+          </SubHeading>
+          <ul className="space-y-2 text-sm text-text-secondary">
+            {lineStyleKeys.map((key) => (
+              <li key={key} className="flex items-center gap-2">
+                <LegendLine styleKey={key} />
+                <span>{connectionStyles[key].label}</span>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
-
-      <div className="mt-4 text-center text-sm text-text-secondary">
-        Click on components to view detailed specifications
       </div>
     </div>
   );

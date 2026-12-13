@@ -5,6 +5,14 @@
 @import './prose.css';
 @import './transitions.css';
 
+/* Status surfaces are derived from the status colours, never new primitives.
+   Pair with border-<status>/45 and text in ink or the status colour. */
+:root {
+  --color-success-tint: color-mix(in srgb, var(--color-success) 14%, var(--color-surface-raised));
+  --color-danger-tint: color-mix(in srgb, var(--color-danger) 14%, var(--color-surface-raised));
+  --color-info-tint: color-mix(in srgb, var(--color-info) 14%, var(--color-surface-raised));
+}
+
 body {
   min-width: 320px;
   background:

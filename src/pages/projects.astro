@@ -1,6 +1,6 @@
 ---
 import CaseStudyRecord from '../components/CaseStudyRecord.astro';
-import EditorialHeader from '../components/EditorialHeader.astro';
+import PageMasthead from '../components/PageMasthead.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import { caseStudies, socialLinks } from '../data/portfolio';
 import UnderstoryFeature from '../components/UnderstoryFeature.astro';
@@ -16,33 +16,25 @@ export const prerender = true;
   ogTemplate="tech"
   ogTheme="dark"
 >
-  <EditorialHeader
-    class="work-hero"
-    eyebrow="Selected Work"
-    title="Case studies for engineering leaders who care about tradeoffs."
-    description="Selected work is organized around the parts that matter in review: problem, constraints, approach, outcomes, and the technical choices behind them."
-    actions={[
-      { href: '/contact-me', label: 'Discuss a system' },
-      { href: '/resume', label: 'View resume', variant: 'secondary' },
-    ]}
-    asideLabel="Work index"
-  >
-    <div slot="aside">
-      <span>{caseStudies.length} case records</span>
-      <span>Problem → approach → outcomes</span>
-      <strong>Read the work as a sequence of decisions.</strong>
-    </div>
-  </EditorialHeader>
-
-  <UnderstoryFeature eyebrow="Currently building" />
+  <div class="work-lead">
+    <PageMasthead
+      class="work-masthead"
+      eyebrow="Selected work"
+      title="Case studies for engineering leaders who care about tradeoffs."
+      titleId="work-title"
+      description="Each record covers the problem, constraints, approach, outcomes, and the technical choices behind them."
+    />
+    <p class="work-lead__links">
+      <a href="/contact-me">Discuss a system</a>
+      <a href="/resume">View resume</a>
+    </p>
+  </div>
 
   <section class="case-index" aria-labelledby="case-index-heading" data-work-section="index">
-    <SectionHeader
-      eyebrow="Case index"
-      title="Start with the decision."
-      id="case-index-heading"
-      description="Use the index to jump to a record, or read the sequence when you want the full thread."
-    />
+    <header class="case-index__head">
+      <h2 id="case-index-heading">Case index</h2>
+      <p class="case-index__count">{caseStudies.length} case records</p>
+    </header>
 
     <nav class="case-index__nav" aria-label="Jump to a case study">
       <ol>
@@ -51,6 +43,7 @@ export const prerender = true;
             <a href={`#case-${index + 1}`}>
               <span class="case-index__number">{String(index + 1).padStart(2, '0')}</span>
               <span class="case-index__title">{study.title}</span>
+              <span class="case-index__outcome">{study.outcomes[0]}</span>
               <span class="case-index__timeframe">{study.timeframe}</span>
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
@@ -66,6 +59,8 @@ export const prerender = true;
     {caseStudies.map((study, index) => <CaseStudyRecord study={study} index={index} />)}
   </section>
 
+  <UnderstoryFeature eyebrow="Currently building" />
+
   <section class="work-footer-cta" data-work-section="next">
     <SectionHeader
       eyebrow="Next step"
@@ -79,6 +74,7 @@ export const prerender = true;
 </Layout>
 
 <style>
+  .work-lead,
   .case-index,
   .case-study-list,
   .work-footer-cta {
@@ -86,37 +82,101 @@ export const prerender = true;
     margin-inline: auto;
   }
 
+  /* The masthead stays short so the case index below is the first screen. */
+  .work-lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem 2.5rem;
+    align-items: end;
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .work-lead :global(.work-masthead) {
+    --masthead-title-max: 34ch;
+    --masthead-description-max: 42rem;
+  }
+
+  .work-lead__links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 0;
+  }
+
+  .work-lead__links a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    border-bottom: 1px solid var(--color-accent);
+    color: var(--color-accent);
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .work-lead__links a:hover,
+  .work-lead__links a:focus-visible {
+    color: var(--color-text-primary);
+  }
+
   .case-index {
-    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3.5rem, 7vw, 6rem);
+    padding-block: 1.75rem clamp(3rem, 6vw, 5rem);
+  }
+
+  .case-index__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .case-index__head h2 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  .case-index__count {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-transform: uppercase;
   }
 
   .case-index__nav {
-    margin-top: 2.25rem;
     border-block: 1px solid var(--color-card-border);
   }
 
   .case-index__nav ol {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1px;
     margin: 0;
     padding: 0;
-    background: var(--color-card-border);
     list-style: none;
   }
 
   .case-index__nav li {
     min-width: 0;
-    background: var(--color-bg);
+    margin: 0;
+    border-top: 1px solid var(--color-card-border);
+  }
+
+  .case-index__nav li:first-child {
+    border-top: 0;
   }
 
   .case-index__nav a {
     display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr) auto 1rem;
-    gap: 0.75rem;
-    min-height: 4.2rem;
+    grid-template-columns: 2.5rem minmax(11rem, 0.9fr) minmax(0, 1.8fr) 6.5rem 1rem;
+    gap: 1rem;
+    min-height: 3.5rem;
     align-items: center;
-    padding: 0.8rem 1rem;
+    padding: 0.7rem 0.5rem;
     color: var(--color-text-primary);
     text-decoration: none;
     transition: background 180ms ease, color 180ms ease;
@@ -125,6 +185,10 @@ export const prerender = true;
   .case-index__nav a:hover,
   .case-index__nav a:focus-visible {
     background: color-mix(in srgb, var(--color-accent) 6%, var(--color-bg));
+  }
+
+  .case-index__nav a:hover .case-index__title,
+  .case-index__nav a:focus-visible .case-index__title {
     color: var(--color-accent);
   }
 
@@ -132,22 +196,35 @@ export const prerender = true;
   .case-index__timeframe {
     color: var(--color-text-secondary);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     letter-spacing: 0.06em;
+    line-height: 1.3;
+  }
+
+  .case-index__timeframe {
+    text-align: right;
     text-transform: uppercase;
   }
 
-  .case-index__number {
-    color: var(--color-accent);
-    font-weight: 800;
-  }
-
   .case-index__title {
-    overflow: hidden;
+    min-width: 0;
     font-size: 1rem;
     font-weight: 800;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  /* One line of outcome, taken from the case's first recorded outcome; two lines at most. */
+  .case-index__outcome {
+    display: -webkit-box;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 
   .case-index__nav svg {
@@ -198,21 +275,55 @@ export const prerender = true;
     color: var(--color-text-primary);
   }
 
-  @media (max-width: 720px) {
-    .case-index__nav ol {
+  @media (max-width: 767.98px) {
+    .work-lead {
       grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+
+    .work-lead__links {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 0 1.5rem;
     }
 
     .case-index__nav a {
-      grid-template-columns: 2.25rem minmax(0, 1fr) 1rem;
+      grid-template-columns: 2rem minmax(0, 1fr) auto 1rem;
+      grid-template-areas:
+        'number title timeframe arrow'
+        'number outcome outcome arrow';
+      gap: 0.2rem 0.75rem;
+      padding-block: 0.75rem;
+    }
+
+    .case-index__number {
+      grid-area: number;
+      align-self: start;
+      padding-top: 0.2rem;
+    }
+
+    .case-index__title {
+      grid-area: title;
     }
 
     .case-index__timeframe {
-      display: none;
+      grid-area: timeframe;
+      align-self: start;
+      padding-top: 0.2rem;
+    }
+
+    .case-index__outcome {
+      grid-area: outcome;
+    }
+
+    .case-index__nav svg {
+      grid-area: arrow;
+      align-self: center;
     }
   }
 
   @media (max-width: 640px) {
+    .work-lead,
     .case-index,
     .case-study-list,
     .work-footer-cta {

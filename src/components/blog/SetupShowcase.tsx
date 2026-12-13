@@ -275,7 +275,7 @@ pacman -S bluez bluez-utils`,
         </div>
 
         <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-4">
-          <h5 className="font-medium text-green-600 mb-2">🔧 Best Practices</h5>
+          <h5 className="font-medium text-success mb-2">🔧 Best Practices</h5>
           <ul className="text-sm text-text-secondary space-y-1">
             <li>• Use meaningful keybinding mnemonics</li>
             <li>• Backup configs before major changes</li>

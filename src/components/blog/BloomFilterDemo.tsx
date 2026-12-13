@@ -8,6 +8,57 @@ interface BloomFilterState {
   items: string[];
 }
 
+type CheckResult = {
+  kind: 'absent' | 'present' | 'false-positive';
+  item: string;
+};
+
+// Status surface per outcome. The sentence is always the primary signal; the colour and icon
+// only reinforce it.
+const resultStyles: Record<CheckResult['kind'], { box: string; icon: string }> = {
+  absent: { box: 'border-info/45 bg-info-tint', icon: 'text-info' },
+  present: { box: 'border-success/45 bg-success-tint', icon: 'text-success' },
+  'false-positive': { box: 'border-danger/45 bg-danger-tint', icon: 'text-danger' },
+};
+
+function resultMessage({ kind, item }: CheckResult): string {
+  if (kind === 'absent') return `"${item}" is DEFINITELY NOT in the filter (100% accurate)`;
+  if (kind === 'present') return `"${item}" MIGHT be in the filter (and it actually is!)`;
+  return `"${item}" MIGHT be in the filter (FALSE POSITIVE - it's not actually there!)`;
+}
+
+const ResultIcon: React.FC<{ kind: CheckResult['kind'] }> = ({ kind }) => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={`mt-0.5 h-5 w-5 shrink-0 ${resultStyles[kind].icon}`}
+  >
+    {kind === 'present' && (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+      </>
+    )}
+    {kind === 'absent' && (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="m9 9 6 6m0-6-6 6" />
+      </>
+    )}
+    {kind === 'false-positive' && (
+      <>
+        <path d="M12 4 2.8 20h18.4L12 4Z" />
+        <path d="M12 10v4.5M12 17.5v.01" />
+      </>
+    )}
+  </svg>
+);
+
 function simpleHash(str: string, seed: number, size: number): number {
   let hash = seed;
   for (let i = 0; i < str.length; i++) {
@@ -25,7 +76,7 @@ export const BloomFilterDemo: React.FC<BloomFilterDemoProps> = () => {
 
   const [inputValue, setInputValue] = useState('');
   const [checkValue, setCheckValue] = useState('');
-  const [checkResult, setCheckResult] = useState<string | null>(null);
+  const [checkResult, setCheckResult] = useState<CheckResult | null>(null);
 
   const addItem = (item: string) => {
     if (!item.trim()) return;
@@ -58,13 +109,11 @@ export const BloomFilterDemo: React.FC<BloomFilterDemoProps> = () => {
     const actuallyExists = filter.items.includes(item);
 
     if (!exists) {
-      setCheckResult(`❌ "${item}" is DEFINITELY NOT in the filter (100% accurate)`);
+      setCheckResult({ kind: 'absent', item });
     } else if (actuallyExists) {
-      setCheckResult(`✅ "${item}" MIGHT be in the filter (and it actually is!)`);
+      setCheckResult({ kind: 'present', item });
     } else {
-      setCheckResult(
-        `⚠️ "${item}" MIGHT be in the filter (FALSE POSITIVE - it's not actually there!)`,
-      );
+      setCheckResult({ kind: 'false-positive', item });
     }
   };
 
@@ -89,7 +138,7 @@ export const BloomFilterDemo: React.FC<BloomFilterDemoProps> = () => {
 
   return (
     <div className="bg-gradient-card border border-card-border p-6 rounded-lg my-8 shadow-card max-w-full min-w-0">
-      <h3 className="text-xl font-bold mb-4 text-text-primary">🧪 Interactive Bloom Filter Demo</h3>
+      <h3 className="text-xl font-bold mb-4 text-text-primary">Interactive Bloom Filter Demo</h3>
 
       {/* Bit Array Visualization */}
       <div
@@ -103,8 +152,12 @@ export const BloomFilterDemo: React.FC<BloomFilterDemoProps> = () => {
           {[...filter.bits.entries()].map(([pos, bit]) => (
             <div
               key={`bit-${pos}`}
-              className={`bloom-filter-bit w-12 h-12 shrink-0 rounded-full flex items-center justify-center text-gray-950 font-bold ${
-                bit ? 'bg-green-500' : 'bg-gray-400'
+              role="img"
+              aria-label={`bit ${pos}: ${bit ? 1 : 0}`}
+              className={`bloom-filter-bit w-12 h-12 shrink-0 rounded-full flex items-center justify-center font-bold ${
+                bit
+                  ? 'bg-accent border border-accent text-accent-foreground'
+                  : 'bg-surface-2 border border-input-border text-text-secondary'
               }`}
             >
               {bit ? '1' : '0'}
@@ -131,7 +184,7 @@ export const BloomFilterDemo: React.FC<BloomFilterDemoProps> = () => {
             onKeyDown={(e) => e.key === 'Enter' && addItem(inputValue)}
             placeholder="Enter a word (e.g., 'username123')"
             aria-label="Add item to filter"
-            className="flex-1 min-w-0 p-2 border border-input-border rounded bg-bg text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
+            className="flex-1 min-w-0 p-2 border border-input-border rounded bg-bg text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
           />
           <button type="button" onClick={() => addItem(inputValue)} className="btn-primary">
             Add
@@ -162,17 +215,22 @@ export const BloomFilterDemo: React.FC<BloomFilterDemoProps> = () => {
             onKeyDown={(e) => e.key === 'Enter' && checkItem(checkValue)}
             placeholder="Check if item exists"
             aria-label="Check if item exists in filter"
-            className="flex-1 min-w-0 p-2 border border-input-border rounded bg-bg text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
+            className="flex-1 min-w-0 p-2 border border-input-border rounded bg-bg text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
           />
           <button type="button" onClick={() => checkItem(checkValue)} className="btn-primary">
             Check
           </button>
         </div>
-        {checkResult && (
-          <div className="p-3 bg-surface-secondary border border-card-border rounded">
-            <p className="text-text-primary">{checkResult}</p>
-          </div>
-        )}
+        <div role="status" aria-live="polite">
+          {checkResult && (
+            <div
+              className={`flex items-start gap-3 rounded border p-3 ${resultStyles[checkResult.kind].box}`}
+            >
+              <ResultIcon kind={checkResult.kind} />
+              <p className="text-text-primary">{resultMessage(checkResult)}</p>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Current Items */}
@@ -182,7 +240,10 @@ export const BloomFilterDemo: React.FC<BloomFilterDemoProps> = () => {
         </h4>
         <div className="flex flex-wrap gap-2">
           {filter.items.map((item) => (
-            <span key={item} className="bg-accent/20 text-accent px-2 py-1 rounded text-sm">
+            <span
+              key={item}
+              className="bg-surface-2 border border-card-border text-text-primary px-2 py-1 rounded text-sm"
+            >
               {item}
             </span>
           ))}
@@ -196,14 +257,14 @@ export const BloomFilterDemo: React.FC<BloomFilterDemoProps> = () => {
       <button
         type="button"
         onClick={reset}
-        className="border border-danger text-danger hover:bg-danger hover:text-bg px-4 py-2 rounded font-medium transition-colors duration-200"
+        className="min-h-11 rounded border border-danger/45 bg-surface-raised px-4 py-2 font-medium text-danger transition-colors duration-200 hover:border-danger hover:bg-danger-tint"
       >
         Reset Filter
       </button>
 
       {/* Explanation */}
-      <div className="mt-4 p-4 bg-surface-secondary border border-card-border rounded">
-        <h5 className="font-semibold text-accent mb-2">How it works:</h5>
+      <div className="mt-4 p-4 bg-surface-2 border border-card-border rounded">
+        <h5 className="font-semibold text-text-primary mb-2">How it works:</h5>
         <ul className="text-sm text-text-secondary space-y-1 list-disc pl-5">
           <li>Each item gets hashed to 3 different positions</li>
           <li>Those positions are set to 1 in the bit array</li>

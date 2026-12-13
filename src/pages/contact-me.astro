@@ -1,12 +1,15 @@
 ---
 import AskLink from '../components/AskLink.astro';
 import ContactForm from '../components/ContactForm';
-import EditorialHeader from '../components/EditorialHeader.astro';
+import PageMasthead from '../components/PageMasthead.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import { contactChannels, contactPrompts, contactTopics } from '../data/portfolio';
 import Layout from '../layouts/Layout.astro';
 
 export const prerender = true;
+
+// The in-page "Contact form" channel points at the form that now opens the page.
+const otherChannels = contactChannels.filter((channel) => !channel.href.startsWith('#'));
 ---
 
 <Layout
@@ -16,68 +19,38 @@ export const prerender = true;
   ogTemplate="modern"
   ogTheme="dark"
 >
-  <EditorialHeader
-    class="contact-hero"
-    eyebrow="Contact"
-    title="Bring hard engineering problems, not vague buzzwords."
-    description="Reach out for architecture reviews, AI workflow work, platform delivery, technical writing, or speaking. Best conversations start with context, constraints, and what “good” needs to look like."
-    actions={[
-      { href: '#contact-form', label: 'Send a message' },
-      { href: '/projects', label: 'See work first', variant: 'secondary' },
-    ]}
-    asideLabel="Useful first message"
-  >
-    <div slot="aside">
-      <span>Useful first message</span>
-      <strong>Context makes the first reply useful.</strong>
-      <ul>
-        {contactPrompts.map((prompt) => <li>{prompt}</li>)}
-      </ul>
-    </div>
-  </EditorialHeader>
-
   <section
     id="contact-form"
-    class="contact-section contact-form-section"
-    aria-labelledby="contact-form-heading"
+    class="contact-lead"
+    aria-labelledby="contact-title"
     tabindex="-1"
     data-contact-section="form"
   >
-    <SectionHeader
-      eyebrow="Project brief"
-      title="Send a message directly."
-      id="contact-form-heading"
-      description="Use the form to reach my inbox. It is rate-limited and spam-filtered; the useful details are the problem, constraints, and what a good outcome would make possible."
-    />
-    <p class="contact-ask"><AskLink label="Ask before you write" q="What kind of work does Piyush take on?" /></p>
-    <div class="form-shell">
-      <ContactForm client:visible />
-      <noscript>JavaScript is required for spam verification. Use an email link below instead.</noscript>
+    <div class="contact-lead__grid">
+      <PageMasthead
+        class="contact-masthead"
+        eyebrow="Contact"
+        title="Bring a hard engineering problem."
+        titleId="contact-title"
+        description="Best conversations start with context, constraints, and what “good” needs to look like."
+      />
+      <div class="form-shell">
+        <ContactForm client:visible />
+        <noscript>JavaScript is required for spam verification. Use an email link below instead.</noscript>
+      </div>
     </div>
   </section>
 
-  <section class="contact-section" aria-labelledby="channels-heading" data-contact-section="channels">
-    <SectionHeader
-      eyebrow="Channels"
-      title="Pick the route that fits the conversation."
-      id="channels-heading"
-      description="Use a direct channel when the question is simple, or send the project brief above when context matters."
-    />
-    <div class="channel-register">
-      {contactChannels.map((channel) => (
-        <article class="channel-record">
-          <h3>{channel.label}</h3>
-          <p>{channel.note}</p>
-          <a href={channel.href}>
-            Open {channel.label}
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </a>
-        </article>
+  <nav class="contact-routes" aria-label="Other ways to reach me" data-contact-section="channels">
+    <p class="contact-routes__label">Other routes</p>
+    <ul>
+      {otherChannels.map((channel) => (
+        <li><a href={channel.href} title={channel.note}>{channel.label}</a></li>
       ))}
-    </div>
-  </section>
+      <li><a href="/projects">See work first</a></li>
+      <li><AskLink label="Ask before you write" q="What kind of work does Piyush take on?" /></li>
+    </ul>
+  </nav>
 
   <section class="contact-section" aria-labelledby="topics-heading" data-contact-section="topics">
     <SectionHeader
@@ -94,91 +67,112 @@ export const prerender = true;
         </article>
       ))}
     </div>
+    <div class="first-message">
+      <h3>A useful first message answers</h3>
+      <ul>
+        {contactPrompts.map((prompt) => <li>{prompt}</li>)}
+      </ul>
+    </div>
   </section>
 </Layout>
 
 <style>
+  .contact-lead,
+  .contact-routes,
   .contact-section {
     width: min(1120px, calc(100% - 2rem));
     margin-inline: auto;
-    padding-block: clamp(3.5rem, 8vw, 6.5rem) 0;
     scroll-margin-top: 5rem;
   }
 
-  .contact-form-section {
-    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  /* The form is the first thing on the page: masthead and form sit side by side on
+     desktop and stack (masthead first) below the lg breakpoint. */
+  .contact-lead {
+    padding-top: clamp(1.5rem, 4vw, 3rem);
   }
 
-  .contact-form-section :global(.section-heading) {
-    max-width: 50rem;
+  .contact-lead__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(1rem, 4vw, 4.5rem);
+    align-items: start;
+  }
+
+  .contact-lead :global(.contact-masthead) {
+    --masthead-title-max: 14ch;
+    --masthead-description-max: 26rem;
   }
 
   .form-shell {
-    max-width: 52rem;
-    margin-top: 2.25rem;
+    min-width: 0;
     border-block: 1px solid var(--color-card-border);
     background: var(--color-surface-raised);
-    padding: clamp(1.25rem, 3vw, 2rem);
+    padding: clamp(1rem, 3vw, 2rem);
   }
 
-  .channel-register {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
-    margin-top: 2.25rem;
-    border: 1px solid var(--color-card-border);
-    background: var(--color-card-border);
+  /* The global submit rule is ~41px tall; the primary control must reach 44px. */
+  .form-shell :global(.contact-form__submit) {
+    min-height: 2.75rem;
   }
 
-  .channel-record {
+  .contact-routes {
     display: flex;
-    min-width: 0;
-    flex-direction: column;
-    padding: 1.25rem;
-    background: var(--color-bg);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.5rem;
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--color-card-border);
+    padding-top: 0.25rem;
   }
 
-  .channel-record h3,
-  .topic-record h3 {
+  .contact-routes__label {
     margin: 0;
-    color: var(--color-text-primary);
-    font-size: 1.15rem;
-    line-height: 1.2;
-  }
-
-  .channel-record p,
-  .topic-record p {
-    margin: 0.7rem 0 0;
     color: var(--color-text-secondary);
-    line-height: 1.7;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    line-height: 1.3;
+    text-transform: uppercase;
   }
 
-  .channel-record a {
+  .contact-routes ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-routes li {
+    margin: 0;
+  }
+
+  .contact-routes a:not(.ask-link) {
     display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
-    gap: 0.45rem;
-    margin-top: auto;
-    padding-top: 1rem;
-    color: var(--color-accent);
-    font-weight: 800;
-    text-decoration: none;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 0.25em;
   }
 
-  .channel-record a:hover,
-  .channel-record a:focus-visible {
+  .contact-routes a:not(.ask-link):hover,
+  .contact-routes a:not(.ask-link):focus-visible {
     color: var(--color-text-primary);
+    text-decoration-color: var(--color-accent);
   }
 
-  .channel-record svg {
-    width: 1rem;
-    height: 1rem;
-    transition: transform var(--motion-fast, 150ms) ease;
+  .contact-routes :global(.ask-link) {
+    font-size: 0.875rem;
   }
 
-  .channel-record a:hover svg,
-  .channel-record a:focus-visible svg {
-    transform: translateX(0.2rem);
+  .contact-section {
+    padding-block: clamp(3.5rem, 8vw, 6.5rem) 0;
   }
 
   .topic-register {
@@ -196,31 +190,75 @@ export const prerender = true;
     background: var(--color-bg);
   }
 
-  @media (max-width: 900px) {
-    .channel-register,
+  .topic-record h3 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: 1.15rem;
+    line-height: 1.2;
+  }
+
+  .topic-record p {
+    margin: 0.7rem 0 0;
+    color: var(--color-text-secondary);
+    line-height: 1.7;
+  }
+
+  .first-message {
+    margin-top: 2rem;
+    padding-bottom: clamp(3.5rem, 8vw, 6.5rem);
+  }
+
+  .first-message h3 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: 1.15rem;
+    line-height: 1.2;
+  }
+
+  .first-message ul {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 44rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .first-message li {
+    margin: 0;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 1023.98px) {
+    .contact-lead__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .contact-lead :global(.contact-masthead) {
+      --masthead-title-max: 24ch;
+      --masthead-description-max: 40rem;
+    }
+  }
+
+  @media (max-width: 767.98px) {
     .topic-register {
       grid-template-columns: 1fr;
     }
   }
 
   @media (max-width: 640px) {
+    .contact-lead,
+    .contact-routes,
     .contact-section {
       width: min(100% - 1rem, 1120px);
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .channel-record svg {
-      transition: none;
+  /* Phone: trim the sheet and the message box so the submit button sits on the first screen. */
+  @media (max-width: 479.98px) {
+    .form-shell :global(.contact-form__field textarea) {
+      min-height: 7.5rem;
     }
-
-    .channel-record a:hover svg,
-    .channel-record a:focus-visible svg {
-      transform: none;
-    }
-  }
-
-  .contact-ask {
-    margin: 0 0 1.5rem;
   }
 </style>
