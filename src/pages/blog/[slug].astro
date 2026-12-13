@@ -383,6 +383,7 @@ const articleSchema = {
       grid-row: 1;
       width: 100%;
       max-width: var(--article-measure);
+      margin: 0;
       padding-left: var(--article-pad);
       border-left: 1px solid var(--color-card-border);
     }
@@ -498,10 +499,74 @@ const articleSchema = {
   .blog-post-content :global(pre) {
     margin: 2rem 0;
     border: 1px solid color-mix(in srgb, var(--color-card-border) 90%, transparent);
-    border-radius: 8px;
-    background: var(--color-darker);
+    border-radius: 0;
+    background: var(--color-surface-sunken) !important;
     padding: 1.1rem;
     overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .blog-post-content :global(.code-block) {
+    margin: 2rem 0;
+    border: 1px solid color-mix(in srgb, var(--color-card-border) 90%, transparent);
+    background: var(--color-surface-sunken);
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .blog-post-content :global(.code-block pre) {
+    margin: 0;
+    border: 0;
+  }
+
+  .blog-post-content :global(.code-block__bar) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.2rem 0.75rem 0.2rem 1rem;
+    border-bottom: 1px solid var(--color-card-border);
+    background: color-mix(in srgb, var(--color-surface-raised) 70%, var(--color-surface-sunken));
+  }
+
+  .blog-post-content :global(.code-block__lang) {
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .blog-post-content :global(.code-block__copy) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.65rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 4px;
+    background: var(--color-bg);
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .blog-post-content :global(.code-block__copy:hover),
+  .blog-post-content :global(.code-block__copy:focus-visible) {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .blog-post-content :global(.code-block__copy[data-copied='true']) {
+    color: var(--color-success);
+    border-color: var(--color-success);
   }
 
   .blog-post-content :global(pre code) {
@@ -513,6 +578,93 @@ const articleSchema = {
 
   .blog-post-content :global(pre code span[style*='#768390']) {
     color: #a8b2c0 !important;
+  }
+
+  :global(:root.professional-light) .blog-post-content :global(.code-block),
+  :global(:root.light) .blog-post-content :global(.code-block) {
+    background: var(--color-surface-raised);
+  }
+
+  :global(:root.professional-light) .blog-post-content :global(.code-block__bar),
+  :global(:root.light) .blog-post-content :global(.code-block__bar) {
+    background: var(--color-surface-2);
+  }
+
+  :global(:root.professional-light) .blog-post-content :global(pre.astro-code),
+  :global(:root.light) .blog-post-content :global(pre.astro-code) {
+    background-color: var(--color-surface-raised) !important;
+    color: var(--shiki-light) !important;
+  }
+
+  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span),
+  :global(:root.light) .blog-post-content :global(pre.astro-code span) {
+    color: var(--shiki-light) !important;
+  }
+
+  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#6A737D']),
+  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#6A737D']),
+  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#6a737d']),
+  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#6a737d']) {
+    color: #57606a !important;
+  }
+
+  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#D73A49']),
+  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#D73A49']),
+  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#d73a49']),
+  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#d73a49']) {
+    color: #b91c1c !important;
+  }
+
+  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#E36209']),
+  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#E36209']),
+  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#e36209']),
+  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#e36209']) {
+    color: #9a3412 !important;
+  }
+
+  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#22863A']),
+  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#22863A']),
+  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#22863a']),
+  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#22863a']) {
+    color: #166534 !important;
+  }
+
+  .blog-post-content :global(:is(h2, h3)[id]) {
+    position: relative;
+  }
+
+  .blog-post-content :global(.heading-anchor) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+    margin-left: 0.4rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    vertical-align: middle;
+    opacity: 0;
+    transition:
+      opacity 150ms ease,
+      color 150ms ease;
+  }
+
+  .blog-post-content :global(:is(h2, h3)[id]:hover .heading-anchor),
+  .blog-post-content :global(:is(h2, h3)[id]:focus-within .heading-anchor),
+  .blog-post-content :global(.heading-anchor:focus-visible),
+  .blog-post-content :global(.heading-anchor[data-copied='true']) {
+    opacity: 1;
+  }
+
+  .blog-post-content :global(.heading-anchor:hover),
+  .blog-post-content :global(.heading-anchor[data-copied='true']) {
+    color: var(--color-accent);
+  }
+
+  @media (hover: none) {
+    .blog-post-content :global(.heading-anchor) {
+      opacity: 0.6;
+    }
   }
 
   .blog-post-content :global(table) {
@@ -714,9 +866,9 @@ const articleSchema = {
     .blog-post-shell:has(.article-reading-layout--with-toc)
       :global(.blog-post-after .next-best-read),
     .blog-post-shell:has(.article-reading-layout--with-toc)
-      :global(.blog-post-after .article-ask),
+      :global(.blog-post-after .article-feedback),
     .blog-post-shell:has(.article-reading-layout--with-toc)
-      :global(.blog-post-after .post-reactions),
+      :global(.blog-post-after .subscribe),
     .blog-post-shell:has(.article-reading-layout--with-toc)
       :global(.blog-post-after .article-career),
     .blog-post-shell:has(.article-reading-layout--with-toc)
@@ -736,3 +888,154 @@ const articleSchema = {
     }
   }
 </style>
+
+<script>
+  const LANG_LABELS: Record<string, string> = {
+    ts: 'TypeScript',
+    typescript: 'TypeScript',
+    tsx: 'TSX',
+    js: 'JavaScript',
+    javascript: 'JavaScript',
+    jsx: 'JSX',
+    sh: 'Shell',
+    bash: 'Shell',
+    shell: 'Shell',
+    zsh: 'Shell',
+    yml: 'YAML',
+    yaml: 'YAML',
+    json: 'JSON',
+    css: 'CSS',
+    html: 'HTML',
+    sql: 'SQL',
+    md: 'Markdown',
+    mdx: 'MDX',
+    go: 'Go',
+    py: 'Python',
+    python: 'Python',
+    rs: 'Rust',
+    rust: 'Rust',
+    diff: 'Diff',
+    plaintext: 'Code',
+    text: 'Code',
+  };
+
+  function createSvg(paths: string[], size = 14) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    for (const d of paths) {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      svg.appendChild(path);
+    }
+    return svg;
+  }
+
+  function enhanceArticleReading() {
+    const prose = document.querySelector<HTMLElement>('.blog-post-content');
+    if (!prose) return;
+
+    // 1. Add language bar + Copy button to fenced code blocks
+    prose.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
+      if (pre.dataset.codeEnhanced === 'true') return;
+      pre.dataset.codeEnhanced = 'true';
+
+      const rawLang = (pre.dataset.language || 'plaintext').toLowerCase();
+      const langLabel = LANG_LABELS[rawLang] ?? rawLang;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block';
+
+      const bar = document.createElement('div');
+      bar.className = 'code-block__bar';
+      bar.setAttribute('data-pagefind-ignore', '');
+
+      const langSpan = document.createElement('span');
+      langSpan.className = 'code-block__lang';
+      langSpan.textContent = langLabel;
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'code-block__copy';
+      copyBtn.setAttribute('aria-label', `Copy ${langLabel} code`);
+      const copyIcon = createSvg([
+        'M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2',
+        'M10 2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z',
+      ]);
+      const copyLabel = document.createElement('span');
+      copyLabel.textContent = 'Copy';
+      copyBtn.append(copyIcon, copyLabel);
+
+      const status = document.createElement('span');
+      status.className = 'sr-only';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+
+      let timer = 0;
+      copyBtn.addEventListener('click', async () => {
+        const text = (pre.querySelector('code')?.textContent ?? pre.textContent ?? '').trimEnd();
+        window.clearTimeout(timer);
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.dataset.copied = 'true';
+          copyLabel.textContent = 'Copied';
+          status.textContent = 'Code copied to clipboard.';
+        } catch {
+          copyLabel.textContent = 'Copy failed';
+          status.textContent = 'Could not copy code.';
+        }
+        timer = window.setTimeout(() => {
+          delete copyBtn.dataset.copied;
+          copyLabel.textContent = 'Copy';
+          status.textContent = '';
+        }, 2000);
+      });
+
+      bar.append(langSpan, copyBtn, status);
+      pre.parentNode?.insertBefore(wrapper, pre);
+      wrapper.append(bar, pre);
+    });
+
+    // 2. Add SVG-only permalink anchors to h2/h3 headings (zero text nodes so heading.textContent stays exact)
+    prose.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach((heading) => {
+      if (heading.dataset.anchorEnhanced === 'true') return;
+      heading.dataset.anchorEnhanced = 'true';
+
+      const id = heading.id;
+      const headingTitle = heading.textContent?.trim() ?? '';
+      const anchor = document.createElement('a');
+      anchor.className = 'heading-anchor';
+      anchor.href = `#${id}`;
+      anchor.setAttribute('aria-label', `Copy link to ${headingTitle}`);
+      anchor.appendChild(
+        createSvg(['M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71', 'M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'], 16),
+      );
+
+      let timer = 0;
+      anchor.addEventListener('click', (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        window.history.replaceState(null, '', `#${id}`);
+        heading.scrollIntoView({ block: 'start' });
+        void navigator.clipboard?.writeText(`${window.location.origin}${window.location.pathname}#${id}`).catch(() => {});
+        anchor.dataset.copied = 'true';
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          delete anchor.dataset.copied;
+        }, 1800);
+      });
+
+      heading.appendChild(anchor);
+    });
+  }
+
+  document.addEventListener('astro:page-load', enhanceArticleReading);
+  enhanceArticleReading();
+</script>

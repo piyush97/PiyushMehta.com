@@ -30,10 +30,10 @@ const { socialLinks } = Astro.props;
 
 <style>
   .contact {
-    width: min(1240px, calc(100% - 3rem));
+    width: var(--home-shell, min(1120px, calc(100% - clamp(2rem, 5vw, 3rem))));
     margin-inline: auto;
     display: grid;
-    grid-template-columns: 0.5fr 1.6fr 0.8fr;
+    grid-template-columns: 0.55fr 1.55fr 0.9fr;
     gap: clamp(2rem, 5vw, 5rem);
     align-items: start;
     padding-block: clamp(4.5rem, 9vw, 8.5rem);
@@ -138,7 +138,6 @@ const { socialLinks } = Astro.props;
 
   @media (max-width: 640px) {
     .contact {
-      width: min(100% - 2rem, 1240px);
       grid-template-columns: 1fr;
       gap: 1.25rem;
     }

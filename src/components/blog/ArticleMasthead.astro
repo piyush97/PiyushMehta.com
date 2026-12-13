@@ -49,7 +49,16 @@ const {
     <div data-pagefind-meta="type" class="hidden">blog</div>
     {tags.map((tag) => <div data-pagefind-meta="tag" class="hidden">{tag}</div>)}
 
-    <ArticleMeta title={title} author={author} readingTime={readingTime} date={date} tags={tags} url={canonicalUrl} />
+    <ArticleMeta
+      title={title}
+      author={author}
+      readingTime={readingTime}
+      date={date}
+      tags={tags}
+      url={canonicalUrl}
+      showDate={false}
+      showReadingTime={false}
+    />
   </div>
 
   <section

@@ -25,6 +25,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
       <a href="/">Home</a>
       <a href="/blog">Writing</a>
       <a href="/projects">Projects</a>
+<a href="/search">Search</a>
     </nav>
     <section class="suggestions" data-posts={JSON.stringify(posts)} hidden>
       <h2>Posts close to this URL</h2>

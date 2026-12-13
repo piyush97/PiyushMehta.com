@@ -130,11 +130,6 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
       padding-right: calc(400px + 2.5rem);
     }
   }
-  @media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
-    .blog-post-page {
-      transition: padding-right 240ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-  }
   @media print {
     .post-ask {
       display: none !important;
@@ -941,6 +936,17 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
       event.preventDefault();
       open();
     });
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (!(event.target instanceof Element)) return;
+        const opener = event.target.closest('[data-open-post-ask]');
+        if (!opener) return;
+        event.preventDefault();
+        open();
+      },
+      { signal, capture: true },
+    );
     trigger.addEventListener('keydown', (event) => {
       if (event.key === ' ') {
         event.preventDefault();

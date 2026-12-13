@@ -1,12 +1,18 @@
 ---
 import { socialLinks } from '../data/portfolio';
 
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
 const year = new Date().getFullYear();
 
 const links = [
   { href: '/projects', label: 'Work' },
   { href: '/blog', label: 'Writing' },
   { href: '/lab', label: 'Lab' },
+  { href: '/search', label: 'Search' },
   { href: '/about', label: 'About' },
   { href: '/resume', label: 'Resume' },
   { href: '/uses', label: 'Uses' },
@@ -17,14 +23,18 @@ const links = [
 const social = [...socialLinks, { href: '/rss.xml', label: 'RSS' }];
 ---
 
-<footer class="site-footer" data-reveal>
-  <div>
-    <p class="site-footer__eyebrow">Piyush Mehta</p>
-    <h2>Senior software engineer for durable product systems.</h2>
-    <p>
-      Built with Astro, TypeScript, Tailwind, MDX, and a bias toward evidence over noise.
-    </p>
-  </div>
+<footer class:list={['site-footer', { 'site-footer--compact': compact }]} data-reveal>
+  {
+    !compact && (
+      <div>
+        <p class="site-footer__eyebrow">Piyush Mehta</p>
+        <h2>Senior software engineer for durable product systems.</h2>
+        <p>
+          Built with Astro, TypeScript, Tailwind, MDX, and a bias toward evidence over noise.
+        </p>
+      </div>
+    )
+  }
 
   <nav aria-label="Footer navigation">
     {links.map((link) => <a href={link.href}>{link.label}</a>)}
@@ -33,7 +43,7 @@ const social = [...socialLinks, { href: '/rss.xml', label: 'RSS' }];
   <div class="site-footer__bottom">
     <span>&copy; {year} Piyush Mehta.</span>
     <div>
-      {social.map((link) => <a href={link.href}>{link.label}</a>)}
+      {compact ? <a href="/rss.xml">RSS</a> : social.map((link) => <a href={link.href}>{link.label}</a>)}
     </div>
   </div>
 </footer>
@@ -104,6 +114,19 @@ const social = [...socialLinks, { href: '/rss.xml', label: 'RSS' }];
     padding-top: 1.5rem;
     border-top: 1px solid var(--color-card-border);
     color: var(--color-text-muted);
+  }
+
+  .site-footer--compact {
+    padding-block: clamp(2rem, 4vw, 3rem);
+    border-top: 0;
+  }
+
+  .site-footer--compact nav {
+    margin-top: 0;
+  }
+
+  .site-footer--compact .site-footer__bottom {
+    margin-top: 1.5rem;
   }
 
   @media (max-width: 720px) {

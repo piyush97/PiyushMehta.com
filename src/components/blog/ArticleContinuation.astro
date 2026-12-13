@@ -56,7 +56,7 @@ const { currentSlug, title, tags, nextBest } = Astro.props;
       compact={true}
       orientation="horizontal"
     />
-    <p class="article-ask"><AskLink label="Ask about this post" q={`Summarize the post: ${title}`} /></p>
+    <p class="article-ask" data-open-post-ask><AskLink label="Ask about this post" q={`Summarize the post: ${title}`} /></p>
   </div>
 
   <SubscribeForm />

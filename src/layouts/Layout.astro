@@ -3,6 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import favicon from '../assets/favicon.svg';
 import Footer from '../components/Footer.astro';
 import Navbar from '../components/Navbar.astro';
+import SearchDialog from '../components/SearchDialog.astro';
 import SEO from '../components/SEO.astro';
 import { ENV } from 'varlock/env';
 import type { JsonLdData } from '../types/schema';
@@ -24,6 +25,7 @@ export interface Props {
   preloadImage?: string;
   preloadImageSrcset?: string;
   preloadImageSizes?: string;
+  compactFooter?: boolean;
 }
 
 const {
@@ -41,7 +43,9 @@ const {
   keywords,
   preloadImage,
   preloadImageSrcset,
-  preloadImageSizes,} = Astro.props;
+  preloadImageSizes,
+  compactFooter = false,
+} = Astro.props;
 
 const googleSiteVerification = ENV.GOOGLE_SITE_VERIFICATION?.trim();
 ---
@@ -91,10 +95,11 @@ const googleSiteVerification = ENV.GOOGLE_SITE_VERIFICATION?.trim();
   <body>
     <a href="#main-content" class="skip-to-main">Skip to main content</a>
     <Navbar />
+    <SearchDialog />
     <main id="main-content" data-pagefind-body>
       <slot />
     </main>
-    <Footer />
+    <Footer compact={compactFooter} />
     <script>
       import { initConversionBeacon } from '../scripts/conversions';
       initConversionBeacon();

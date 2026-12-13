@@ -473,6 +473,25 @@ main {
   font-size: 1.5rem;
 }
 
+.blog-filter .empty-state__actions {
+  margin-top: 1rem;
+}
+
+.blog-filter .empty-state__search {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-accent);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.blog-filter .empty-state__search:hover,
+.blog-filter .empty-state__search:focus-visible {
+  color: var(--color-text-primary);
+}
+
 .blog-filter .writing-list .editorial-article-row {
   display: grid;
   grid-template-columns: minmax(8rem, 0.24fr) minmax(0, 1fr);
@@ -672,12 +691,14 @@ main {
   }
 
   body {
-    @apply bg-bg text-light-100;
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
     margin: 0;
   }
 
   ::selection {
-    @apply bg-light-500 text-lighter;
+    background: rgba(var(--color-accent-rgb), 0.28);
+    color: var(--color-text-primary);
   }
 
   * {
@@ -709,7 +730,8 @@ main {
   h4,
   h5,
   h6 {
-    @apply text-light-100 font-bold;
+    color: var(--color-text-primary);
+    font-weight: 700;
     margin: 0.5rem 0;
   }
 
@@ -738,13 +760,15 @@ main {
   li {
     @apply mb-2;
   }
-  /* Code blocks — the inline code chip is set in the un-layered `code` rule
-     above (line 91). The `pre` block style below applies to fenced blocks. */
+  /* Code blocks — the inline code chip is set in src/styles/prose.css. */
   pre {
-    @apply bg-light-950 border border-card-border rounded-lg p-4 overflow-x-auto;
+    @apply bg-surface-sunken border border-card-border rounded-lg p-4 overflow-x-auto;
   }
   hr {
-    @apply border-0 h-px bg-light-500 my-6;
+    border: 0;
+    height: 1px;
+    background: var(--color-card-border);
+    margin: 1.5rem 0;
   }
 
   /* Images */
@@ -754,7 +778,7 @@ main {
 
   /* Blockquotes */
   blockquote {
-    @apply border border-accent/40 px-4 italic text-light-200 my-4 rounded-lg;
+    @apply border border-accent/40 px-4 italic text-text-secondary my-4 rounded-lg;
   }
 }
 
@@ -777,11 +801,16 @@ main {
   }
 
   .card h4 {
-    @apply text-light-100 font-bold my-2;
+    color: var(--color-text-primary);
+    font-weight: 700;
+    margin: 0.5rem 0;
   }
 
   .card hr {
-    @apply border-0 h-px bg-light-500 my-4;
+    border: 0;
+    height: 1px;
+    background: var(--color-card-border);
+    margin: 1rem 0;
   }
 
   .card ul {
@@ -789,13 +818,7 @@ main {
   }
 
   .card li {
-    @apply list-none p-0 relative pl-6;
-  }
-
-  .card li::before {
-    content: '★';
-    @apply inline-block text-accent text-xs mr-2 absolute left-0 animate-star-move;
-    vertical-align: 15%;
+    @apply list-none p-0 relative pl-5;
   }
 
   /* Container Component */
@@ -808,82 +831,11 @@ main {
     padding: 4rem 1rem;
   }
 
-  /* Card Components */
-  .card-hover:hover {
-    transform: scale(1.02);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  }
-
-  .project-card:hover {
-    transform: scale(1.02);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  }
-
-  .contact-card:hover {
-    transform: scale(1.02);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-    border-color: rgba(255, 204, 104, 0.3);
-  }
-
   /* Enhanced Navigation */
   .navbar {
     background-color: var(--color-navbar-bg);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--color-card-border);
-  }
-
-  /* Theme-specific navbar adjustments */
-
-  /* Enhanced Navbar Links */
-
-  /* Light theme navbar link adjustments */
-
-  /* Animated underline for navbar links */
-
-  /* Responsive improvements */
-  /* Logo responsiveness */
-  @keyframes slideInUp {
-    to {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
-
-  /* Mobile navigation link improvements */
-  .mobile-nav-link {
-    display: block;
-    border-radius: 0.75rem;
-    transition: all 0.2s ease;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .mobile-nav-link::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-    transition: left 0.5s ease;
-  }
-
-  .mobile-nav-link:hover::before {
-    left: 100%;
-  }
-
-  .mobile-nav-link.active {
-    background: linear-gradient(135deg, rgba(255, 204, 104, 0.2), rgba(255, 204, 104, 0.1));
-    border: 1px solid rgba(255, 204, 104, 0.3);
-    box-shadow: 0 4px 12px rgba(255, 204, 104, 0.15);
-  }
-
-  /* Light theme mobile menu adjustments */
-  :root.professional-light .mobile-nav-link.active {
-    background: linear-gradient(135deg, rgba(181, 73, 9, 0.2), rgba(181, 73, 9, 0.1));
-    border: 1px solid rgba(181, 73, 9, 0.3);
-    box-shadow: 0 4px 12px rgba(181, 73, 9, 0.15);
   }
 
   /* Keyboard shortcuts styling */
@@ -894,41 +846,6 @@ main {
     letter-spacing: 0.025em;
   }
 
-  /* Search modal responsiveness */
-  .mobile-nav-link {
-    display: block;
-    padding: 0.75rem 1rem;
-    font-size: 1rem;
-    font-weight: 500;
-    color: var(--color-text-primary);
-    transition: all 0.3s ease;
-    border-radius: 0.5rem;
-  }
-
-  .mobile-nav-link:hover {
-    color: var(--color-accent);
-    background: rgba(255, 255, 255, 0.1);
-  }
-
-  .mobile-nav-link:focus {
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(var(--color-accent-rgb), 0.5);
-  }
-
-  .mobile-nav-link.active {
-    color: var(--color-accent);
-    background: rgba(var(--color-accent-rgb), 0.1);
-  }
-
-  /* Animations */
-  @keyframes slideInUp {
-    to {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
-
-  /* Backdrop blur fallback */
   /* Button styles */
   .btn {
     padding: 0.5rem 1rem;
@@ -946,7 +863,7 @@ main {
     display: inline-flex;
     align-items: center;
     padding: 0.5rem 1rem;
-    color: var(--color-light-300);
+    color: var(--color-text-secondary);
     border-radius: 0.5rem;
     transition:
       background-color 200ms ease-in-out,
@@ -954,8 +871,8 @@ main {
   }
 
   .btn-ghost:hover {
-    color: var(--color-light-100);
-    background: var(--color-light-800);
+    color: var(--color-text-primary);
+    background: var(--color-surface-raised);
   }
 
   /* Tag styles */
@@ -966,20 +883,16 @@ main {
     border-radius: 9999px;
     font-size: 0.875rem;
     font-weight: 500;
-    background: rgba(255, 204, 104, 0.1);
+    background: rgba(var(--color-accent-rgb), 0.1);
     color: var(--color-accent);
-    border: 1px solid rgba(255, 204, 104, 0.2);
+    border: 1px solid rgba(var(--color-accent-rgb), 0.25);
     transition:
       background-color 200ms ease-in-out,
       border-color 200ms ease-in-out;
   }
 
   .tag:hover {
-    background: rgba(255, 204, 104, 0.2);
-  }
-
-  .tag-secondary:hover {
-    background: var(--color-bg);
+    background: rgba(var(--color-accent-rgb), 0.2);
   }
 
   /* Blog post content */
@@ -1000,12 +913,6 @@ main {
   .prose a:hover {
     color: var(--color-accent);
     opacity: 0.8;
-  }
-
-  /* Dark mode toggle */
-  .dark-mode-toggle:hover {
-    background: var(--color-light-700);
-    color: var(--color-light-100);
   }
 }
 
@@ -1099,10 +1006,11 @@ main {
   .contact-form__field input,
   .contact-form__field textarea {
     width: 100%;
+    min-height: 3rem;
     padding: 0.7rem 0.9rem;
     background: var(--color-bg);
     border: 1px solid var(--color-input-border);
-    border-radius: 6px;
+    border-radius: 0;
     color: var(--color-text-primary);
     font-size: 0.95rem;
     font-family: inherit;
@@ -1134,7 +1042,7 @@ main {
 
   .contact-form__field textarea {
     resize: vertical;
-    min-height: 140px;
+    min-height: 10rem;
   }
 
   .contact-form__error {
@@ -1146,8 +1054,8 @@ main {
   .contact-form__server-error {
     font-size: 0.875rem;
     color: var(--color-danger);
-    background: color-mix(in srgb, var(--color-danger) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-danger) 25%, transparent);
+    background: var(--color-danger-surface);
+    border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
     border-radius: 6px;
     padding: 0.65rem 0.9rem;
     margin: 0;
@@ -1157,7 +1065,7 @@ main {
     align-self: flex-start;
     padding: 0.75rem 1.75rem;
     background: var(--color-accent);
-    color: var(--color-bg);
+    color: var(--color-accent-foreground);
     border: none;
     border-radius: 6px;
     font-size: 0.9rem;
@@ -1197,7 +1105,7 @@ main {
     height: 2.5rem;
     border-radius: 50%;
     background: var(--color-accent);
-    color: var(--color-bg);
+    color: var(--color-accent-foreground);
     font-size: 1.1rem;
     font-weight: 900;
     display: flex;
@@ -1245,37 +1153,12 @@ main {
     scroll-margin-top: 5rem;
   }
 
-  .contact-form__field input,
-  .contact-form__field textarea {
-    min-height: 3rem;
-    border-radius: 0;
-  }
-
-  .contact-form__field textarea {
-    min-height: 10rem;
-  }
-
   .contact-form__field input:focus-visible,
   .contact-form__field textarea:focus-visible,
   .contact-form__submit:focus-visible,
   .contact-success__reset:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
-  }
-
-  .contact-form__field input[aria-invalid='true'],
-  .contact-form__field textarea[aria-invalid='true'] {
-    border-color: var(--color-danger);
-  }
-
-  .contact-form__error,
-  .contact-form__server-error {
-    color: var(--color-danger);
-  }
-
-  .contact-form__server-error {
-    border-color: color-mix(in srgb, var(--color-danger) 35%, transparent);
-    background: var(--color-danger-surface);
   }
 
   @media (prefers-reduced-motion: reduce) {

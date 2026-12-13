@@ -10,14 +10,15 @@ interface Props {
   titleId?: string;
   description?: string;
   class?: string;
+  pagefindTitle?: string;
 }
 
-const { eyebrow, title, titleId, description, class: className = '' } = Astro.props;
+const { eyebrow, title, titleId, description, class: className = '', pagefindTitle } = Astro.props;
 ---
 
 <header class={`page-masthead ${className}`.trim()}>
   {eyebrow && <p class="page-masthead__eyebrow">{eyebrow}</p>}
-  <h1 id={titleId} data-hero-title>{title}</h1>
+  <h1 id={titleId} data-hero-title data-pagefind-meta={pagefindTitle}>{title}</h1>
   {description && <p class="page-masthead__description">{description}</p>}
   <slot />
 </header>

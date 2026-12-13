@@ -100,7 +100,7 @@ try {
     --band-muted: var(--home-muted, var(--color-text-secondary));
     --band-rule: var(--home-rule, var(--color-card-border));
     --band-accent: var(--home-wine, var(--color-accent));
-    width: min(1240px, calc(100% - 3rem));
+    width: var(--home-shell, min(1120px, calc(100% - clamp(2rem, 5vw, 3rem))));
     margin-inline: auto;
     padding-block: clamp(4rem, 7vw, 6rem);
     border-top: 1px solid var(--band-rule);
@@ -109,7 +109,7 @@ try {
 
   .understory-band__head {
     display: grid;
-    grid-template-columns: 0.65fr 1.5fr 1fr;
+    grid-template-columns: 0.55fr 1.55fr 0.9fr;
     gap: clamp(1.5rem, 4vw, 4rem);
     align-items: start;
     margin-bottom: clamp(2.5rem, 5vw, 4rem);

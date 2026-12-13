@@ -229,9 +229,7 @@ export default function RebuildPlanner() {
         {Array.from({ length: cells }).map((_, i) => (
           <div
             key={i}
-            className={`aspect-square rounded-sm ${
-              i < lit ? 'bg-accent' : 'bg-light-700/60 dark:bg-light-800/60'
-            }`}
+            className={`aspect-square rounded-sm ${i < lit ? 'bg-accent' : 'bg-surface-2'}`}
           />
         ))}
       </div>
@@ -339,7 +337,7 @@ export default function RebuildPlanner() {
             className="accent-accent mb-3 w-full"
           />
 
-          <div className="h-2 w-full overflow-hidden rounded-full bg-light-800/60">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2">
             <div
               className="h-full rounded-full bg-red-400 transition-[width] duration-300"
               style={{ width: `${Math.round(cumulative * 100)}%` }}

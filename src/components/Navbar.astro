@@ -8,6 +8,7 @@ const navItems = [
   { href: '/projects', label: 'Work' },
   { href: '/lab', label: 'Lab', title: 'Interactive demos' },
   { href: '/about', label: 'About' },
+  { href: '/contact-me', label: 'Contact' },
 ];
 
 // Pages that belong to a primary section keep that section highlighted.
@@ -27,12 +28,6 @@ const isActive = (href: string) =>
     <strong>Piyush Mehta</strong><span class="sr-only"> (home)</span>
   </a>
 
-  {pathname === '/' && (
-    <span class="site-nav__edition">
-      Piyush Mehta / Engineer’s Portfolio / 2026
-    </span>
-  )}
-
   <div class="site-nav__links" id="desktop-nav-links">
     {
       navItems.map((item) => (
@@ -42,13 +37,19 @@ const isActive = (href: string) =>
           title={item.title}
         >
           {item.label}
-          {item.external && <span aria-hidden="true"> ↗</span>}
         </a>
       ))
     }
   </div>
 
   <div class="site-nav__actions">
+    <a class="search-button" href="/search" data-search-trigger aria-label="Search site" title="Search (⌘K or /)">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <kbd aria-hidden="true">/</kbd>
+    </a>
     <a class="ask-button" href="/ask" aria-current={pathname.startsWith('/ask') ? 'page' : undefined}><span aria-hidden="true">✦</span> Ask</a>
     <button class="theme-button" type="button" id="theme-toggle-btn" aria-label="Switch theme">
       <svg class="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -80,7 +81,6 @@ const isActive = (href: string) =>
           data-mobile-link
         >
           {item.label}
-          {item.external && <span aria-hidden="true"> ↗</span>}
         </a>
       ))
     }
@@ -252,18 +252,6 @@ const isActive = (href: string) =>
   }
 
   .site-nav__brand, .site-nav__links, .site-nav__actions { display: flex; align-items: center; }
-
-  .site-nav__edition {
-    display: none;
-    justify-self: center;
-    color: var(--color-text-secondary);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
 
   .site-nav__brand {
     gap: 0.75rem;
@@ -488,13 +476,10 @@ const isActive = (href: string) =>
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* Tablet: all eight links need ~700px, so drop the wordmark (PM mark stays)
-     and tighten links to keep the theme button inside the viewport. */
-  @media (min-width: 768px) and (max-width: 1039px) {
-    /* Visually hidden, not display:none: the wordmark is the link's accessible name. */
-    .site-nav__brand strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .site-nav__links { gap: 0; }
-    .site-nav__links a { padding-inline: 0.4rem; font-size: 0.8rem; }
+  /* Compact tablet tuning without hiding the brand wordmark. */
+  @media (min-width: 768px) and (max-width: 960px) {
+    .site-nav__links { gap: 0.1rem; }
+    .site-nav__links a { padding-inline: 0.5rem; font-size: 0.86rem; }
   }
 
   .site-nav__links a[aria-current='page'],
@@ -502,6 +487,44 @@ const isActive = (href: string) =>
   .ask-button[aria-current='page'] {
     text-decoration: underline;
     text-underline-offset: 0.25em;
+  }
+
+  .search-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.65rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 0.35rem;
+    background: var(--color-surface-raised);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: color var(--motion-fast, 150ms) ease, border-color var(--motion-fast, 150ms) ease;
+  }
+  .search-button kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    padding: 0 0.28rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 4px;
+    background: var(--color-bg);
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.3;
+  }
+  .search-button:hover,
+  .search-button:focus-visible {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .search-button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 
   .ask-button {
@@ -527,32 +550,24 @@ const isActive = (href: string) =>
     outline-offset: 2px;
   }
   .site-nav__actions { gap: 0.5rem; }
-  @media (min-width: 768px) and (max-width: 1039px) {
-    .ask-button { padding-inline: 0.6rem; }
-  }
 
   @media (max-width: 767px) {
     .ask-button { display: none; }
-    .site-nav { grid-template-columns: auto 1fr auto; }
+    .site-nav { grid-template-columns: 1fr auto; }
     .site-nav__links { display: none; }
     .site-nav__actions { justify-self: end; }
-    .site-nav__edition {
-      display: block;
-      max-width: 11rem;
-      overflow: visible;
-      font-size: 0.5rem;
-      line-height: 1.1;
-      letter-spacing: 0.03em;
-      text-align: center;
-      white-space: normal;
+    .search-button {
+      padding: 0;
+      border-color: transparent;
+      background: transparent;
     }
-    .site-nav__brand strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .search-button kbd { display: none; }
     .site-nav .theme-button { display: none; }
     .site-nav__brand > span[aria-hidden] {
-      width: 2.75rem;
-      height: 2.75rem;
+      width: 2.5rem;
+      height: 2.5rem;
       border-color: var(--color-accent);
-      font-size: 1rem;
+      font-size: 0.9rem;
     }
     .hamburger {
       width: 2.75rem;
