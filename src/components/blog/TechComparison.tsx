@@ -182,22 +182,22 @@ export const TechComparison: React.FC = () => {
           Traditional Database vs Bloom Filter
         </h4>
         <div className="grid md:grid-cols-2 gap-4 text-sm">
-          <div className="tech-comparison-danger-surface border p-3 rounded">
-            <h5 className="tech-comparison-danger-heading flex items-center gap-2 font-semibold mb-2">
+          <div className="border border-danger/45 bg-danger-tint p-3 rounded">
+            <h5 className="text-danger flex items-center gap-2 font-semibold mb-2">
               <Icon className="h-4 w-4 shrink-0">
                 <circle cx="12" cy="12" r="9" />
                 <path d="m9 9 6 6m0-6-6 6" />
               </Icon>
               Without Bloom Filter
             </h5>
-            <ul className="text-text-secondary space-y-1 list-disc pl-5">
+            <ul className="text-text-primary space-y-1 list-disc pl-5">
               <li>Every check hits database</li>
               <li>O(log n) lookup time</li>
               <li>High server load</li>
               <li>Expensive at scale</li>
             </ul>
           </div>
-          <div className="tech-comparison-accent-surface border p-3 rounded">
+          <div className="border border-accent/40 bg-surface-2 p-3 rounded">
             <h5 className="flex items-center gap-2 font-semibold text-accent mb-2">
               <Icon className="h-4 w-4 shrink-0">
                 <circle cx="12" cy="12" r="9" />
@@ -205,7 +205,7 @@ export const TechComparison: React.FC = () => {
               </Icon>
               With Bloom Filter
             </h5>
-            <ul className="text-text-secondary space-y-1 list-disc pl-5">
+            <ul className="text-text-primary space-y-1 list-disc pl-5">
               <li>Most checks avoid database</li>
               <li>O(1) constant time</li>
               <li>Minimal memory usage</li>

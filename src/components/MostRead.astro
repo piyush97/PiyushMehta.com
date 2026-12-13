@@ -13,9 +13,10 @@ import { redis } from '../utils/redis';
 
 interface Props {
   limit?: number;
+  compact?: boolean;
 }
 
-const { limit = 5 } = Astro.props;
+const { limit = 5, compact = false } = Astro.props;
 const cache =
   typeof caches === 'undefined'
     ? undefined
@@ -37,9 +38,16 @@ if (ok) {
 
 {
   posts.length > 0 && (
-    <section class="most-read" aria-labelledby="most-read-heading">
-      {/* Same header as every other archive section; hosts place it on their own grid. */}
-      <SectionHeader eyebrow={`Last ${WINDOW_DAYS} days`} title="Most read this month" id="most-read-heading" />
+    <section class:list={['most-read', { 'most-read--compact': compact }]} aria-labelledby="most-read-heading">
+      {
+        compact ? (
+          <h2 id="most-read-heading" class="most-read__compact-heading">
+            Most read · last {WINDOW_DAYS} days
+          </h2>
+        ) : (
+          <SectionHeader eyebrow={`Last ${WINDOW_DAYS} days`} title="Most read this month" id="most-read-heading" />
+        )
+      }
       <ol class="most-read__list">
         {posts.map((post, index) => (
           <li>
@@ -58,6 +66,20 @@ if (ok) {
   /* One line at desktop; the shared header caps h2 at 15ch for longer theses. */
   .most-read :global(.section-heading > h2) {
     max-width: 22ch;
+  }
+
+  .most-read__compact-heading {
+    margin: 0 0 1rem;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs, 0.75rem);
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .most-read--compact .most-read__list li {
+    padding-block: 0.25rem;
   }
 
   .most-read__list {

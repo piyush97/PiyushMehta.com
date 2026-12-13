@@ -1,4 +1,4 @@
-import { unified } from '@astrojs/markdown-remark';
+import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import cloudflare from '@astrojs/cloudflare';
@@ -7,6 +7,7 @@ import tailwindcss from '@tailwindcss/vite';
 import varlock from '@varlock/astro-integration';
 import { visit } from 'unist-util-visit';
 import { defineConfig } from 'astro/config';
+import { rehypeArticleChrome } from './src/utils/rehype-article-chrome.mjs';
 
 const isProductionBuild = process.env.NODE_ENV === 'production';
 const hasSentryAuth = Boolean(process.env.SENTRY_AUTH_TOKEN);
@@ -109,6 +110,8 @@ export default defineConfig({
             }
           });
         },
+        rehypeHeadingIds,
+        rehypeArticleChrome,
       ],
     }),
     shikiConfig: {

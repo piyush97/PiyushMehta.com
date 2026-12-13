@@ -24,7 +24,7 @@ const impactSteps: ImpactStep[] = [
     detail:
       'A cut in tech payroll removes high-income spending from restaurants, travel, childcare, contractors, housing, and local taxes.',
     takeaway: 'Layoffs start inside one company but the demand hit lands outside it.',
-    color: '#ef4444',
+    color: 'var(--color-danger)',
   },
   {
     label: 'Local multiplier',
@@ -32,7 +32,7 @@ const impactSteps: ImpactStep[] = [
     detail:
       'Innovation-economy jobs support non-tech work nearby. When the anchor job disappears, the secondary demand can disappear too.',
     takeaway: 'The second-order effect is why tech-heavy cities feel the shock first.',
-    color: '#f97316',
+    color: 'var(--color-accent)',
   },
   {
     label: 'Office and housing',
@@ -40,7 +40,7 @@ const impactSteps: ImpactStep[] = [
     detail:
       'Remote work, weaker hiring, and reduced startup expansion push down office demand. Housing pressure changes by neighborhood, not evenly.',
     takeaway: 'This is a city budget and services story, not only an HR story.',
-    color: '#38bdf8',
+    color: 'var(--color-info)',
   },
   {
     label: 'Funding loop',
@@ -48,7 +48,7 @@ const impactSteps: ImpactStep[] = [
     detail:
       'When investors push efficiency, startups slow hiring. That creates fewer landing spots for laid-off engineers.',
     takeaway: 'The market absorbs talent only if new companies are funded to hire.',
-    color: '#a78bfa',
+    color: 'var(--color-accent)',
   },
   {
     label: 'Career reset',
@@ -56,7 +56,7 @@ const impactSteps: ImpactStep[] = [
     detail:
       'General coding supply is up, but demand is strongest for engineers who combine deep systems, domain knowledge, security, AI tooling, and product judgment.',
     takeaway: 'The safest career move is not panic. It is sharper differentiation.',
-    color: '#22c55e',
+    color: 'var(--color-success)',
   },
 ];
 
@@ -426,7 +426,7 @@ const LayoffEconomyExplainer: React.FC = () => {
           place-items: center;
           flex: 0 0 auto;
           border-radius: 50%;
-          color: #11131f;
+          color: var(--color-accent-foreground);
           font-size: 0.78rem;
           font-weight: 900;
         }
@@ -464,7 +464,7 @@ const LayoffEconomyExplainer: React.FC = () => {
           height: 0.42rem;
           overflow: hidden;
           border-radius: 999px;
-          background: rgba(255, 255, 255, 0.1);
+          background: color-mix(in srgb, var(--color-card-border) 55%, transparent);
         }
 
         .layoff-economy__progress span {
@@ -576,7 +576,7 @@ const LayoffEconomyExplainer: React.FC = () => {
           align-items: start;
           justify-items: center;
           border-radius: 7px 7px 3px 3px;
-          background: linear-gradient(180deg, #ffcc68, #ef4444);
+          background: linear-gradient(180deg, var(--color-accent), var(--color-danger));
           transform-origin: bottom;
           animation: layoff-bar-rise 640ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
         }
@@ -611,7 +611,7 @@ const LayoffEconomyExplainer: React.FC = () => {
           width: 100%;
           aspect-ratio: 16 / 9;
           border: 0;
-          background: #0f1221;
+          background: var(--color-surface-sunken);
         }
 
         .layoff-economy__video > a:first-child {

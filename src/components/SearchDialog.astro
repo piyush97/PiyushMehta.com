@@ -36,7 +36,12 @@ const quickLinks = [
       <div id="site-search-mount" class="site-search__mount" data-search-mount></div>
       <p class="site-search__status" data-search-status role="status" hidden></p>
 
-      <div class="site-search__quick" aria-label="Quick routes">
+      <a class="command-item site-search__ask-row" data-search-ask href="/ask" hidden>
+        <strong>Ask Piyush: “<span data-search-ask-query></span>”</strong>
+        <span>Get a sourced answer from the AI assistant ↗</span>
+      </a>
+
+      <div class="site-search__quick" data-search-quick aria-label="Quick routes">
         <p class="site-search__quick-title">Jump to</p>
         <ul class="site-search__quick-list">
           {quickLinks.map((item) => (
@@ -74,6 +79,26 @@ const quickLinks = [
       status.hidden = !text;
     };
 
+    const syncQueryState = (dialog: HTMLDialogElement) => {
+      const input = dialog.querySelector<HTMLInputElement>('.pagefind-ui__search-input');
+      const q = input?.value.trim() ?? '';
+      const quick = dialog.querySelector<HTMLElement>('[data-search-quick]');
+      const askRow = dialog.querySelector<HTMLAnchorElement>('[data-search-ask]');
+      const askQuery = dialog.querySelector<HTMLElement>('[data-search-ask-query]');
+
+      if (quick) quick.hidden = q.length > 0;
+      if (askRow) {
+        askRow.hidden = q.length === 0;
+        if (q.length > 0) {
+          if (askQuery) askQuery.textContent = q;
+          askRow.setAttribute('href', `/ask#q=${encodeURIComponent(q)}`);
+        } else {
+          if (askQuery) askQuery.textContent = '';
+          askRow.setAttribute('href', '/ask');
+        }
+      }
+    };
+
     const wireInput = (dialog: HTMLDialogElement) => {
       const input = dialog.querySelector<HTMLInputElement>('.pagefind-ui__search-input');
       const label = dialog.querySelector<HTMLElement>('#site-search-label');
@@ -81,6 +106,13 @@ const quickLinks = [
         input.id = 'site-search-input';
         label.setAttribute('for', input.id);
         input.setAttribute('aria-labelledby', 'site-search-label');
+        if (input.dataset.searchBound !== 'true') {
+          input.dataset.searchBound = 'true';
+          input.addEventListener('input', () => {
+            syncQueryState(dialog);
+            resetSelection(dialog);
+          });
+        }
       }
       return input;
     };
@@ -117,7 +149,7 @@ const quickLinks = [
           pagefindPromise = null;
           setStatus(
             dialog,
-            'Search index builds with `bun run build`. Use the quick links below or browse Writing.',
+            'Full-text search is unavailable right now. Use the quick links below or browse Writing.',
           );
           return;
         }
@@ -127,7 +159,7 @@ const quickLinks = [
       if (!PagefindUI) {
         setStatus(
           dialog,
-          'Search index builds with `bun run build`. Use the quick links below or browse Writing.',
+          'Full-text search is unavailable right now. Use the quick links below or browse Writing.',
         );
         return;
       }
@@ -139,22 +171,35 @@ const quickLinks = [
           showImages: false,
           translations: {
             placeholder: 'Search posts, case studies, and notes…',
-            zero_results: 'Nothing matched [SEARCH_TERM]. Try another word or Ask Piyush.',
+            zero_results: 'Nothing matched [SEARCH_TERM]. Try a broader word, or ask Piyush below.',
           },
         });
         mounted = true;
         setStatus(dialog, '');
         wireInput(dialog)?.focus();
+        syncQueryState(dialog);
       } catch {
         setStatus(dialog, 'Search is unavailable right now. Use the quick links below.');
       }
     };
 
+    const getNavigableItems = (dialog: HTMLDialogElement): HTMLElement[] => {
+      const results = Array.from(
+        dialog.querySelectorAll<HTMLElement>('[data-search-mount] a.pagefind-ui__result-link'),
+      );
+      const commands = Array.from(dialog.querySelectorAll<HTMLElement>('.command-item'));
+      return [...results, ...commands].filter(
+        (el) => el.offsetParent !== null && !el.hidden && !el.closest('[hidden]'),
+      );
+    };
+
     const resetSelection = (dialog: HTMLDialogElement) => {
-      dialog.querySelectorAll<HTMLElement>('.command-item').forEach((item) => {
-        item.classList.remove('highlighted');
-        item.removeAttribute('aria-selected');
-      });
+      dialog
+        .querySelectorAll<HTMLElement>('[data-search-mount] a.pagefind-ui__result-link, .command-item')
+        .forEach((item) => {
+          item.classList.remove('highlighted');
+          item.removeAttribute('aria-selected');
+        });
     };
 
     const openDialog = () => {
@@ -162,9 +207,11 @@ const quickLinks = [
       if (!dialog) return;
       if (dialog.open) {
         wireInput(dialog)?.focus();
+        syncQueryState(dialog);
         return;
       }
       resetSelection(dialog);
+      syncQueryState(dialog);
       dialog.showModal();
       void ensurePagefind(dialog);
     };
@@ -183,6 +230,13 @@ const quickLinks = [
         return;
       }
       const dialog = getDialog();
+      if (dialog?.open && event.target.closest('.pagefind-ui__search-clear')) {
+        queueMicrotask(() => {
+          syncQueryState(dialog);
+          resetSelection(dialog);
+        });
+        return;
+      }
       if (dialog?.open && event.target.closest('[data-search-dialog] a[href]')) {
         closeDialog();
       }
@@ -194,6 +248,10 @@ const quickLinks = [
 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
+        if (window.location.pathname === '/search' && !dialog.open) {
+          document.querySelector<HTMLInputElement>('.pagefind-ui__search-input')?.focus();
+          return;
+        }
         if (dialog.open) closeDialog();
         else openDialog();
         return;
@@ -224,16 +282,21 @@ const quickLinks = [
       if (!dialog.open) return;
 
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        const items = Array.from(dialog.querySelectorAll<HTMLElement>('.command-item')).filter(
-          (el) => el.offsetParent !== null,
-        );
+        const items = getNavigableItems(dialog);
         if (items.length === 0) return;
         event.preventDefault();
         const currentIndex = items.findIndex((item) => item.getAttribute('aria-selected') === 'true');
+        if (event.key === 'ArrowUp' && currentIndex === 0) {
+          resetSelection(dialog);
+          wireInput(dialog)?.focus();
+          return;
+        }
         const nextIndex =
           event.key === 'ArrowDown'
             ? (currentIndex + 1) % items.length
-            : (currentIndex - 1 + items.length) % items.length;
+            : currentIndex <= 0
+              ? items.length - 1
+              : currentIndex - 1;
         resetSelection(dialog);
         const nextItem = items[nextIndex];
         nextItem.classList.add('highlighted');
@@ -414,6 +477,20 @@ const quickLinks = [
   .site-search__mount :global(.pagefind-ui__result-link) {
     color: var(--color-text-primary);
     text-decoration-color: var(--color-accent);
+  }
+
+  .site-search__mount :global(.pagefind-ui__result-link.highlighted),
+  .site-search__mount :global(.pagefind-ui__result-link[aria-selected='true']) {
+    color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 10%, var(--color-bg));
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .site-search__quick[hidden],
+  .site-search__ask-row[hidden] {
+    display: none;
   }
 
   .site-search__mount :global(.pagefind-ui__result-excerpt) {

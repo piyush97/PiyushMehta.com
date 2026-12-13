@@ -43,7 +43,12 @@ const sortOptions = [
 <div class={`blog-filter ${className}`} data-blog-filter>
   <div class="filter-panel">
     <div class="filter-panel__search">
-      <label for="blog-search">Search writing</label>
+      <div class="filter-panel__search-head">
+        <label for="blog-search">Search writing</label>
+        <a class="filter-panel__fulltext" href="/search" data-search-trigger>
+          Full-text search <kbd aria-hidden="true">⌘K</kbd>
+        </a>
+      </div>
       <input
         type="search"
         id="blog-search"
@@ -63,6 +68,9 @@ const sortOptions = [
 
   <div class="theme-filter" role="group" aria-label="Filter by theme" data-filter-themes>
     <button type="button" class="theme-chip" data-theme-value="all" aria-pressed="true">All themes</button>
+    <button type="button" class="theme-chip theme-chip--saved" data-filter-saved aria-pressed="false" hidden>
+      Saved <span class="theme-chip__count" data-saved-count aria-hidden="true">0</span>
+    </button>
     {primaryThemes.map((theme) => (
       <button type="button" class="theme-chip" data-theme-value={theme.name} aria-pressed="false">
         {theme.name} <span class="theme-chip__count" aria-hidden="true">{theme.count}</span>
@@ -118,6 +126,8 @@ const sortOptions = [
     for (const root of roots) {
       if (root.dataset.blogFilterInitialized === 'true') continue;
       const search = root.querySelector<HTMLInputElement>('[data-filter-search]');
+      const savedButton = root.querySelector<HTMLButtonElement>('[data-filter-saved]');
+      const savedCountEl = root.querySelector<HTMLElement>('[data-saved-count]');
       const themeButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-theme-value]'));
       const sort = root.querySelector<HTMLSelectElement>('[data-filter-sort]');
       const reset = root.querySelector<HTMLButtonElement>('[data-filter-reset]');
@@ -138,6 +148,15 @@ const sortOptions = [
       const DEFAULT_SORT = 'date-desc';
       let pageSize = PAGE_SIZE;
       let selectedCategory = 'all';
+      const savedSlugs = getSavedSlugs();
+      let savedOnly = false;
+
+      const syncSavedButton = () => {
+        if (!savedButton) return;
+        savedButton.hidden = savedSlugs.size === 0;
+        if (savedCountEl) savedCountEl.textContent = String(savedSlugs.size);
+        savedButton.setAttribute('aria-pressed', String(savedOnly));
+      };
 
       const hasOption = (select: HTMLSelectElement, value: string) =>
         Array.from(select.options).some((option) => option.value === value);
@@ -162,6 +181,10 @@ const sortOptions = [
       const initialCategory = queryParams.get('theme');
       const initialSortField = queryParams.get('sort');
       const initialOrder = queryParams.get('order') === 'asc' ? 'asc' : queryParams.get('order') === 'desc' ? 'desc' : null;
+      if (queryParams.get('saved') === '1' && savedSlugs.size > 0) {
+        savedOnly = true;
+      }
+      syncSavedButton();
 
       if (initialQuery) {
         search.value = initialQuery;
@@ -198,7 +221,8 @@ const sortOptions = [
           const categoryValues = (card.dataset.categoryValues ?? '').split('|');
           const matchesSearch = !query || searchable.includes(query);
           const matchesCategory = selectedCategory === 'all' || categoryValues.includes(selectedCategory);
-          const isVisible = matchesSearch && matchesCategory;
+          const matchesSaved = !savedOnly || savedSlugs.has(card.dataset.slug ?? '');
+          const isVisible = matchesSearch && matchesCategory && matchesSaved;
           const isRevealed = isVisible && revealedCount < pageSize;
 
           card.hidden = !isRevealed;
@@ -226,14 +250,21 @@ const sortOptions = [
           fulltextSearch.href = query ? `/search?q=${encodeURIComponent(query)}` : '/search';
         }
         list.hidden = visibleCount === 0;
-        renderActiveFilters(activeFilters, query, selectedCategory);
-        reset.hidden = !query && selectedCategory === 'all' && sort.value === DEFAULT_SORT;
-        syncFiltersToUrl(query, selectedCategory, sortKey, sortOrder);
+        renderActiveFilters(activeFilters, query, selectedCategory, savedOnly);
+        reset.hidden = !query && selectedCategory === 'all' && !savedOnly && sort.value === DEFAULT_SORT;
+        syncFiltersToUrl(query, selectedCategory, savedOnly, sortKey, sortOrder);
       };
 
       const resetPage = () => {
         pageSize = PAGE_SIZE;
       };
+
+      savedButton?.addEventListener('click', () => {
+        savedOnly = !savedOnly;
+        syncSavedButton();
+        resetPage();
+        applyFilters();
+      });
 
       search.addEventListener('input', () => {
         resetPage();
@@ -261,6 +292,8 @@ const sortOptions = [
       reset.addEventListener('click', () => {
         search.value = '';
         setTheme('all');
+        savedOnly = false;
+        syncSavedButton();
         sort.value = DEFAULT_SORT;
         resetPage();
         applyFilters();
@@ -275,13 +308,32 @@ const sortOptions = [
 document.addEventListener('astro:page-load', initializeBlogFilters);
 initializeBlogFilters();
 
+  function getSavedSlugs(): Set<string> {
+    const slugs = new Set<string>();
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || !key.startsWith('reactions_user_')) continue;
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw) as unknown;
+        if (Array.isArray(parsed) && parsed.includes('bookmark')) {
+          slugs.add(key.slice('reactions_user_'.length));
+        }
+      }
+    } catch {
+      // Storage unavailable
+    }
+    return slugs;
+  }
+
   function getSortValue(card: HTMLElement, sortKey: string) {
     if (sortKey === 'title') return card.dataset.title ?? '';
     if (sortKey === 'readingTime') return Number(card.dataset.readingTime ?? 0);
     return Number(card.dataset.date ?? 0);
   }
 
-  function renderActiveFilters(container: HTMLElement, query: string, category: string) {
+  function renderActiveFilters(container: HTMLElement, query: string, category: string, savedOnly: boolean) {
     container.replaceChildren();
 
     if (query) {
@@ -296,10 +348,16 @@ initializeBlogFilters();
       container.append(categoryPill);
     }
 
-    container.hidden = !query && category === 'all';
+    if (savedOnly) {
+      const savedPill = document.createElement('span');
+      savedPill.textContent = 'Saved';
+      container.append(savedPill);
+    }
+
+    container.hidden = !query && category === 'all' && !savedOnly;
   }
 
-  function syncFiltersToUrl(query: string, category: string, sort: string, order: string) {
+  function syncFiltersToUrl(query: string, category: string, savedOnly: boolean, sort: string, order: string) {
     const params = new URLSearchParams(window.location.search);
 
     if (query) {
@@ -312,6 +370,12 @@ initializeBlogFilters();
       params.set('theme', category);
     } else {
       params.delete('theme');
+    }
+
+    if (savedOnly) {
+      params.set('saved', '1');
+    } else {
+      params.delete('saved');
     }
 
     const isDefaultSort = sort === 'date' && order === 'desc';

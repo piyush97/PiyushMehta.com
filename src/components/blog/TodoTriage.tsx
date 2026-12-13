@@ -40,27 +40,27 @@ function classify(line: string): { kind: Kind; id: string | null } {
 const VERDICT: Record<string, { label: string; tone: string; why: string }> = {
   none: {
     label: 'invisible',
-    tone: 'border-slate-600 text-slate-300',
+    tone: 'border-card-border bg-surface-2 text-text-secondary',
     why: 'No ticket reference. An agent still reads it as a request; no scanner can price it.',
   },
   unknown: {
     label: 'unresolved',
-    tone: 'border-amber-500 text-amber-300',
+    tone: 'border-accent/50 bg-accent/10 text-accent',
     why: 'The comment names a ticket. Until something looks the ticket up, you do not know if it is load-bearing.',
   },
   open: {
     label: 'live',
-    tone: 'border-emerald-500 text-emerald-300',
+    tone: 'border-success/45 bg-success-tint text-success',
     why: 'Ticket is open. Keep the comment, but it is not an instruction: check it against the task.',
   },
   closed: {
     label: 'dead',
-    tone: 'border-rose-500 text-rose-300',
+    tone: 'border-danger/45 bg-danger-tint text-danger',
     why: 'Ticket is closed. The comment outlived the work it describes. Delete it.',
   },
   deleted: {
     label: 'dangling',
-    tone: 'border-fuchsia-500 text-fuchsia-300',
+    tone: 'border-info/45 bg-info-tint text-info',
     why: 'Ticket is gone. Every lookup is a wasted tool call that returns nothing.',
   },
 };
@@ -81,11 +81,11 @@ export default function TodoTriage() {
   const share = rows.length ? (resolvable / rows.length) * 100 : 0;
 
   return (
-    <div className="not-prose my-8 rounded-lg border border-slate-700 bg-slate-900/60 p-4">
-      <p className="mb-2 font-mono text-xs uppercase tracking-wider text-slate-400">
+    <div className="not-prose my-8 rounded-lg border border-card-border bg-surface-raised p-4">
+      <p className="mb-2 font-mono text-xs uppercase tracking-wider text-text-secondary">
         todo triage · heuristic classifier, your tracker
       </p>
-      <label htmlFor="todo-input" className="mb-1 block text-sm text-slate-300">
+      <label htmlFor="todo-input" className="mb-1 block text-sm text-text-primary">
         Paste comment lines from a repo:
       </label>
       <textarea
@@ -94,17 +94,17 @@ export default function TodoTriage() {
         onChange={(e) => setText(e.target.value)}
         rows={5}
         spellCheck={false}
-        className="w-full rounded border border-slate-700 bg-slate-950 p-3 font-mono text-xs text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
+        className="w-full rounded border border-input-border bg-bg p-3 font-mono text-xs text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
       />
 
-      <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 font-mono text-xs text-slate-400">
+      <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 font-mono text-xs text-text-secondary">
         <span>
           {rows.length} marker{rows.length === 1 ? '' : 's'}
         </span>
         <span>
           {resolvable} resolvable ({share.toFixed(1)}%)
         </span>
-        <span className="text-slate-500">
+        <span>
           census of 14 public repos: 2.7% (simplified classifier; not directly comparable)
         </span>
       </div>
@@ -114,15 +114,17 @@ export default function TodoTriage() {
           const state: State = row.kind === 'none' ? 'unknown' : (states[row.i] ?? 'unknown');
           const verdict = row.kind === 'none' ? VERDICT.none : VERDICT[state];
           return (
-            <li key={row.i} className="rounded border border-slate-800 bg-slate-950/60 p-3">
-              <code className="block break-words font-mono text-xs text-slate-300">{row.line}</code>
+            <li key={row.i} className="rounded border border-card-border bg-bg p-3">
+              <code className="block break-words font-mono text-xs text-text-primary">
+                {row.line}
+              </code>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span
-                  className={`rounded border px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide ${verdict.tone}`}
+                  className={`rounded border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ${verdict.tone}`}
                 >
                   {verdict.label}
                 </span>
-                <span className="font-mono text-[11px] text-slate-500">
+                <span className="font-mono text-[11px] text-text-secondary">
                   {row.kind === 'none' ? 'no reference found' : `${row.kind} ${row.id}`}
                 </span>
                 {row.kind !== 'none' && (
@@ -133,10 +135,10 @@ export default function TodoTriage() {
                         type="button"
                         onClick={() => setStates((prev) => ({ ...prev, [row.i]: s }))}
                         aria-pressed={state === s}
-                        className={`inline-flex min-h-[44px] items-center justify-center rounded border px-3 font-mono text-[11px] ${
+                        className={`inline-flex min-h-[44px] items-center justify-center rounded border px-3 font-mono text-[11px] transition-colors ${
                           state === s
-                            ? 'border-sky-400 bg-sky-400/10 text-sky-200'
-                            : 'border-slate-700 text-slate-400 hover:border-slate-500'
+                            ? 'border-accent bg-accent text-accent-foreground font-semibold'
+                            : 'border-card-border bg-surface-raised text-text-primary hover:border-accent'
                         }`}
                       >
                         {s}
@@ -145,13 +147,13 @@ export default function TodoTriage() {
                   </span>
                 )}
               </div>
-              <p className="mt-2 text-xs text-slate-400">{verdict.why}</p>
+              <p className="mt-2 text-xs text-text-secondary">{verdict.why}</p>
             </li>
           );
         })}
       </ul>
 
-      <p className="mt-4 text-xs text-slate-500">
+      <p className="mt-4 text-xs text-text-secondary">
         Set the ticket state to see the one decision the comment cannot make for you. In the census,
         37 of 56 resolvable references pointed at closed tickets.
       </p>
