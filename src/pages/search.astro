@@ -54,46 +54,43 @@ export const prerender = true;
   </section>
 </Layout>
 
-<script is:inline>
-  (function () {
-    var state = document.getElementById('search-state');
-    var target = document.getElementById('search');
-    var CSS = '/pagefind/pagefind-ui.css';
-    var JS = '/pagefind/pagefind-ui.js';
+<script>
+  type PagefindWindow = Window & {
+    PagefindUI?: new (options: Record<string, unknown>) => unknown;
+  };
 
-    function say(text, warn) {
+  function initSearch() {
+    const state = document.getElementById('search-state');
+    const target = document.getElementById('search');
+    if (!target || target.dataset.pagefindInit === 'true') return;
+    target.dataset.pagefindInit = 'true';
+
+    const CSS = '/pagefind/pagefind-ui.css';
+    const JS = '/pagefind/pagefind-ui.js';
+
+    function say(text: string, warn?: boolean) {
       if (!state) return;
       state.textContent = text;
       state.hidden = false;
       if (warn) state.classList.add('search-state--warn');
     }
 
-    function fail(detail) {
+    function fail(detail?: string) {
       if (target) target.hidden = true;
-      var dev = location.port === '4321' || location.hostname === 'localhost';
+      const dev = location.port === '4321' || location.hostname === 'localhost';
       say(
         dev
           ? 'No index in dev. Run `bun run build`, then `bun run preview`.'
           : 'Search is unavailable right now.' + (detail ? ' (' + detail + ')' : ''),
-        true
+        true,
       );
     }
 
-    // Styles first so the widget never flashes unstyled.
-    if (!document.querySelector('link[href="' + CSS + '"]')) {
-      var link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = CSS;
-      link.onerror = function () { fail('stylesheet'); };
-      document.head.appendChild(link);
-    }
-
-    var script = document.createElement('script');
-    script.src = JS;
-    script.onload = function () {
-      if (!window.PagefindUI) return fail('bundle');
+    function mountPagefind() {
+      const PagefindUI = (window as PagefindWindow).PagefindUI;
+      if (!PagefindUI) return fail('bundle');
       try {
-        new window.PagefindUI({
+        new PagefindUI({
           element: '#search',
           showSubResults: true,
           showImages: false,
@@ -102,36 +99,59 @@ export const prerender = true;
             zero_results: 'Nothing matched [SEARCH_TERM]. Try a broader word.',
           },
         });
-      } catch (error) {
+      } catch {
         return fail('init');
       }
       if (state) state.hidden = true;
 
       // Pagefind ships a placeholder-only input; tie it to the visible label (WCAG 1.3.1, 2.5.3).
-      var field = document.querySelector('.pagefind-ui__search-input');
-      var label = document.getElementById('search-label');
+      const field = document.querySelector('.pagefind-ui__search-input');
+      const label = document.getElementById('search-label');
       if (field && label) {
         if (!field.id) field.id = 'search-input';
         label.setAttribute('for', field.id);
         field.setAttribute('aria-labelledby', 'search-label');
       }
+    }
 
+    // Styles first so the widget never flashes unstyled.
+    if (!document.querySelector('link[href="' + CSS + '"]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = CSS;
+      link.onerror = () => fail('stylesheet');
+      document.head.appendChild(link);
+    }
+
+    if ((window as PagefindWindow).PagefindUI) {
+      mountPagefind();
+    } else {
+      const script = document.createElement('script');
+      script.src = JS;
+      script.onload = mountPagefind;
+      script.onerror = () => fail('bundle missing');
+      document.head.appendChild(script);
+    }
+
+    if (document.documentElement.dataset.searchKeyBound !== 'true') {
+      document.documentElement.dataset.searchKeyBound = 'true';
       // '/', when not already typing, jumps to the field.
-      document.addEventListener('keydown', function (event) {
+      document.addEventListener('keydown', (event) => {
         if (event.key !== '/') return;
         if (event.metaKey || event.ctrlKey || event.altKey) return;
-        var el = document.activeElement;
-        var tag = el && el.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || (el && el.isContentEditable)) return;
-        var input = document.querySelector('.pagefind-ui__search-input');
+        const el = document.activeElement;
+        const tag = el?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || (el instanceof HTMLElement && el.isContentEditable)) return;
+        const input = document.querySelector<HTMLElement>('.pagefind-ui__search-input');
         if (!input) return;
         event.preventDefault();
         input.focus();
       });
-    };
-    script.onerror = function () { fail('bundle missing'); };
-    document.head.appendChild(script);
-  })();
+    }
+  }
+
+  document.addEventListener('astro:page-load', initSearch);
+  initSearch();
 </script>
 
 <style>

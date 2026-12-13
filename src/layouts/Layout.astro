@@ -92,34 +92,7 @@ const googleSiteVerification = ENV.GOOGLE_SITE_VERIFICATION?.trim();
       ogTemplate={ogTemplate === 'modern' || ogTemplate === 'professional' ? 'tech' : ogTemplate}
       ogTheme={ogTheme}
     />
-    <script is:inline>
-      const applyTheme = () => {
-        let savedTheme;
-        try { savedTheme = localStorage.getItem('theme'); } catch {}
-        if (!['professional-light', 'professional-dark'].includes(savedTheme)) savedTheme = undefined;
-        const preferredTheme =
-          savedTheme ||
-          (window.matchMedia('(prefers-color-scheme: light)').matches
-            ? 'professional-light'
-            : 'professional-dark');
-        const colorScheme = preferredTheme === 'professional-light' ? 'light' : 'dark';
-        document.documentElement.classList.remove('professional-dark', 'professional-light', 'light', 'dark');
-        document.documentElement.classList.add(preferredTheme);
-        document.documentElement.style.colorScheme = colorScheme;
-        document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', colorScheme);
-        if (preferredTheme === 'professional-light') {
-          document.documentElement.classList.add('light');
-        }
-      };
-
-      applyTheme();
-      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
-      document.addEventListener('astro:after-swap', () => {
-        applyTheme();
-        // Entrance animations (e.g. nav slide-in) are for first load only.
-        document.documentElement.dataset.navigated = '';
-      });
-    </script>
+    <script is:inline src="/scripts/theme-init.js"></script>
   </head>
   <body>
     <a href="#main-content" class="skip-to-main">Skip to main content</a>

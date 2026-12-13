@@ -133,9 +133,11 @@ const calculateReadingTime = (content: string) => {
   )
 }
 
-<script is:inline>
+<script>
   class RelatedPostsAnalytics {
-    constructor(section) {
+    section: HTMLElement;
+
+    constructor(section: HTMLElement) {
       this.section = section;
       this.initializeTracking();
       this.addInteractiveFeatures();
@@ -177,25 +179,21 @@ const calculateReadingTime = (content: string) => {
 
       postCards.forEach((card, index) => {
         const link = card.querySelector('.stretched-link');
-        if (!link) return;
+        if (!(link instanceof HTMLElement)) return;
 
         link.addEventListener('keydown', (event) => {
           if (event.key === 'ArrowRight' && index < postCards.length - 1) {
             event.preventDefault();
-            postCards[index + 1].querySelector('.stretched-link')?.focus();
+            postCards[index + 1].querySelector<HTMLElement>('.stretched-link')?.focus();
           } else if (event.key === 'ArrowLeft' && index > 0) {
             event.preventDefault();
-            postCards[index - 1].querySelector('.stretched-link')?.focus();
+            postCards[index - 1].querySelector<HTMLElement>('.stretched-link')?.focus();
           }
         });
       });
     }
 
-    trackEvent(eventName, properties = {}) {
-      if (typeof gtag !== 'undefined') {
-        gtag('event', eventName, properties);
-      }
-
+    trackEvent(eventName: string, properties: Record<string, unknown> = {}) {
       if (window.location.hostname === 'localhost') {
         console.log('Related Posts Event:', eventName, properties);
       }
@@ -204,6 +202,7 @@ const calculateReadingTime = (content: string) => {
 
   const initRelatedPosts = () => {
     document.querySelectorAll('.related-posts-section').forEach((section) => {
+      if (!(section instanceof HTMLElement)) return;
       if (section.dataset.relatedPostsInitialized === 'true') return;
       section.dataset.relatedPostsInitialized = 'true';
       new RelatedPostsAnalytics(section);
