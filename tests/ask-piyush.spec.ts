@@ -88,7 +88,8 @@ test.describe('Ask Piyush', () => {
     await page.getByRole('button', { name: 'Tell me about FocusTube' }).click();
 
     await expect(page.getByRole('article', { name: 'Answer' })).toContainText('built FocusTube');
-    await expect(page.locator('.ask__sources').getByRole('link')).toHaveAttribute(
+    // Wide screens show sources in the evidence rail; narrow screens list them under the answer.
+    await expect(page.locator('.ask__sources, .ask__inline-sources').getByRole('link')).toHaveAttribute(
       'href',
       'https://piyushmehta.com/blog/building-focustube-typesafe-jev',
     );

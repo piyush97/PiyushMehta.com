@@ -123,7 +123,7 @@ test.describe('approved homepage revamp', () => {
     });
   }
 
-  test('keeps the hero accessible and actionable', async ({ page }) => {
+  test('keeps the hero accessible and actionable', async ({ page, isMobile }) => {
     // Given the homepage is rendered with its interactive shell
     await page.goto('/', { waitUntil: 'networkidle' });
 
@@ -143,6 +143,8 @@ test.describe('approved homepage revamp', () => {
     const backgroundBefore = await page
       .locator('[data-home-ledger]')
       .evaluate((element) => getComputedStyle(element).backgroundColor);
+    // Phones reach the theme control through the menu.
+    if (isMobile) await page.getByRole('button', { name: 'Toggle menu' }).click();
     await page.getByRole('button', { name: /^Switch to (light|dark) theme$/ }).click();
     const backgroundAfter = await page
       .locator('[data-home-ledger]')

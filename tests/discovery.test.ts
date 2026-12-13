@@ -41,6 +41,25 @@ describe('security headers', () => {
   });
 });
 
+describe('HTTPS upgrade on the plain-HTTP dev server', () => {
+  const cspFor = async (href: string) => {
+    const request = new Request(href);
+    const response = await security({ request, url: new URL(request.url) } as Parameters<typeof security>[0], async () => new Response('ok'));
+    return response?.headers.get('content-security-policy') ?? '';
+  };
+  it('keeps upgrade-insecure-requests in production', async () => {
+    assert.match(await cspFor('https://piyushmehta.com/'), /upgrade-insecure-requests/);
+  });
+  it('drops it only for loopback HTTP, where WebKit would upgrade dev assets to HTTPS', async () => {
+    for (const href of ['http://localhost:4321/', 'http://127.0.0.1:4321/', 'http://[::1]:4321/']) {
+      const csp = await cspFor(href);
+      assert.doesNotMatch(csp, /upgrade-insecure-requests/, href);
+      assert.match(csp, /frame-ancestors 'none';$/, href);
+    }
+    assert.match(await cspFor('http://piyushmehta.com/'), /upgrade-insecure-requests/);
+  });
+});
+
 describe('security discovery fallback', () => {
   it('serves GET and HEAD from the same security.txt source when assets are absent', async () => {
     for (const method of ['GET', 'HEAD']) {

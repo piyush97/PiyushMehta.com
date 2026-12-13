@@ -1,6 +1,8 @@
 /**
  * Reports clicks on `[data-conversion]` links and one view per post per session.
  * The click listener is delegated once; post views re-check on `astro:page-load` for client navigation.
+ * String bodies go out as text/plain (no CORS preflight), and unlike Blob bodies they stay
+ * readable to WebKit request interception in the Playwright suite.
  */
 export function initConversionBeacon(): void {
   document.addEventListener('click', (e) => {
@@ -8,10 +10,7 @@ export function initConversionBeacon(): void {
     const event = target?.dataset.conversion;
     if (!event) return;
     try {
-      navigator.sendBeacon(
-        '/api/conversions',
-        new Blob([JSON.stringify({ event })], { type: 'text/plain' }),
-      );
+      navigator.sendBeacon('/api/conversions', JSON.stringify({ event }));
     } catch {
       // Counting must never block the click.
     }
@@ -32,10 +31,7 @@ function reportPostView(): void {
     // Storage is unavailable: report without the session guard.
   }
   try {
-    navigator.sendBeacon(
-      '/api/conversions',
-      new Blob([JSON.stringify({ event: 'post_view', post: slug })], { type: 'text/plain' }),
-    );
+    navigator.sendBeacon('/api/conversions', JSON.stringify({ event: 'post_view', post: slug }));
   } catch {
     // Counting must never block the page.
     return;

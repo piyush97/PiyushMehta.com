@@ -132,10 +132,10 @@ jobs:
           retention-days: 7
 
   e2e-webkit:
-    name: E2E ${{ matrix.project }} (non-blocking)
+    name: E2E ${{ matrix.project }}
     runs-on: ubuntu-latest
-    # Report-only until existing WebKit failures are triaged; Chromium stays the gate.
-    timeout-minutes: 15
+    # Safari and iPhone coverage gates the build alongside Chromium.
+    timeout-minutes: 20
     needs: build
     strategy:
       fail-fast: false
@@ -170,14 +170,10 @@ jobs:
         run: bunx playwright install --with-deps webkit
 
       - name: Run WebKit tests
-        # Report-only: step-level continue-on-error keeps the check green; failures live in the uploaded report.
-        # No retries, parallel workers, short assertion timeout so known failures fail fast.
-        continue-on-error: true
-        run: bunx playwright test tests/*.spec.ts --project="$PW_PROJECT" --retries=0 --workers=4
+        run: bunx playwright test tests/*.spec.ts --project="$PW_PROJECT" --workers=2
         env:
           CI: true
           PW_PROJECT: ${{ matrix.project }}
-          PW_EXPECT_TIMEOUT: 10000
 
       - name: Upload test results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

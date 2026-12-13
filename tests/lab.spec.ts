@@ -64,8 +64,12 @@ test.describe('lab', () => {
     page,
     context,
     baseURL,
+    browserName,
   }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    // WebKit only knows clipboard-read; writes are allowed after a user gesture.
+    await context.grantPermissions(
+      browserName === 'webkit' ? ['clipboard-read'] : ['clipboard-read', 'clipboard-write'],
+    );
     await page.goto('/lab/luna-decisions', { waitUntil: 'networkidle' });
 
     const snippet = page.locator('[data-lab-embed-snippet]');
@@ -130,12 +134,17 @@ test.describe('lab', () => {
   });
 
   test('the full demo page refuses to be framed', async ({ page, baseURL }) => {
+    // Chromium swaps in chrome-error://; WebKit keeps the URL but leaves the frame empty.
+    // Both report the frame-ancestors refusal on the console.
+    const refusals: string[] = [];
+    page.on('console', (message) => {
+      if (message.text().includes('frame-ancestors')) refusals.push(message.text());
+    });
     await mountHost(page, baseURL, '/lab/luna-decisions');
-    await expect
-      .poll(() => page.frames().some((f) => f.url().startsWith('chrome-error://')))
-      .toBe(true);
-    const framed = page.frames().find((f) => f.url().includes('/lab/luna-decisions'));
-    expect(framed).toBeUndefined();
+    await expect.poll(() => refusals.length).toBeGreaterThan(0);
+    for (const frame of page.frames()) {
+      await expect(frame.locator('[data-luna-demo]')).toHaveCount(0);
+    }
   });
 
   test('unknown demo slug is a 404', async ({ request }) => {

@@ -22,6 +22,21 @@ export function securityHeaders(): Record<string, string> {
 
 export const SECURITY_HEADERS = securityHeaders();
 
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * Headers for one response. WebKit, unlike Chromium, applies upgrade-insecure-requests to
+ * http://localhost, so the plain-HTTP dev server would have its scripts rewritten to an HTTPS
+ * port that does not exist. Production is HTTPS-only and keeps the directive.
+ */
+export function securityHeadersFor(url: URL): Record<string, string> {
+  if (url.protocol !== 'http:' || !LOOPBACK_HOSTS.has(url.hostname)) return SECURITY_HEADERS;
+  return {
+    ...SECURITY_HEADERS,
+    'Content-Security-Policy': CONTENT_SECURITY_POLICY.replace(' upgrade-insecure-requests;', ''),
+  };
+}
+
 export function json(data: unknown, status = 200, headers: Readonly<Record<string, string>> = {}) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 }

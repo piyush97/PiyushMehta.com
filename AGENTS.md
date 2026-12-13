@@ -60,7 +60,7 @@ LSP workspace queries were unavailable during guide generation; no reference cou
 - Do not edit generated/ignored output in `dist/`, `.wrangler/`, `.astro/`, Playwright report/result directories, or `public/resume.pdf`.
 - Do not treat `src/middleware/og-cache.ts` as active; `src/middleware/security.ts` is active.
 - Do not use `bun build` for project scripts; it invokes Bun's bundler. `bun run test:unit` deliberately uses Bun's test runner for the `node:test` files in `tests/*.test.ts`.
-- `bun run test` runs unit tests, then Playwright (`*.spec.ts` only). Chromium is green locally; E2E CI is still commented out.
+- `bun run test` runs unit tests, then Playwright (`*.spec.ts` only). CI gates on Chromium, WebKit, and mobile Safari.
 
 ## UNIQUE STYLES
 - Vite+ (`vp`) provides Oxlint/Oxfmt; no ESLint, Prettier, or Biome.

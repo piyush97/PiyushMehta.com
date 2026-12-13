@@ -131,10 +131,12 @@ for (const theme of ['professional-dark', 'professional-light']) {
   }
 }
 
-test('theme toggle names the theme it switches to', async ({ page }) => {
+test('theme toggle names the theme it switches to', async ({ page, isMobile }) => {
   await page.addInitScript(() => localStorage.setItem('theme', 'professional-dark'));
   await page.goto('/');
-  const toggle = page.locator('#theme-toggle-btn');
+  // Phones reach the theme control through the menu.
+  if (isMobile) await page.getByRole('button', { name: 'Toggle menu' }).click();
+  const toggle = page.locator(isMobile ? '#mobile-theme-toggle-btn' : '#theme-toggle-btn');
   await expect(toggle).toHaveAccessibleName('Switch to light theme');
   await expect(toggle).not.toHaveAttribute('aria-pressed', /.*/);
   await toggle.click();
