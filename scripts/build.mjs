@@ -33,45 +33,28 @@ function step(name, cmd, opts = {}) {
 // 1. Type generation
 step('Type generation', 'bunx varlock codegen');
 
-// 2. Generate the published post manifest used by runtime APIs.
-step('Published post manifest', 'node scripts/generate-post-manifest.mjs');
+// 2. Generate every content-derived artifact (post manifest, Ask Piyush index and post
+//    sections, static chat assets, résumé copy) from src/content. These are gitignored, so a
+//    build always uses data that matches the published MDX.
+step('Content artifacts', 'node scripts/prepare-content.mjs');
 
-// 2b/2c. Build the Ask Piyush retrieval index and gate the section-aware note corpus. When
-//     RUST_CONTENT_INDEX_BIN points at the prebuilt `content-index` binary, a single optional pass
-//     enumerates the posts once and produces both artifacts; otherwise the legacy Node paths run.
-if (process.env.RUST_CONTENT_INDEX_BIN) {
-  step('Content index (Rust)', 'node scripts/build-content-index.mjs --check-sections');
-} else {
-  step('Chat index', 'node scripts/build-chat-index.mjs');
+// 3. Blog images live only in public/blog/; fail on relative, missing, or oversized references.
+step('Blog image references', 'node scripts/verify-blog-images.mjs');
 
-  // Gate the section-aware note corpus for post-scoped Ask (ADR-0004): fail unless the committed
-  //     src/data/post-sections.json is byte-identical to what the published MDX produces. Regenerate
-  //     with `bun run build:post-sections` (dev and start do it automatically).
-  step('Post sections', 'node scripts/build-post-sections.mjs --check');
-}
-
-// 2d. Emit static chat index and per-slug post sections into public/_chat/.
-step('Chat static assets', 'node scripts/build-chat-assets.mjs');
-
-// 3. Verify blog images are migrated (read-only; a build never rewrites MDX sources).
-step('Image migration', 'node scripts/migrate-images-to-public.mjs --verify');
-
-// 4. Copy the versioned resume asset before Astro copies public/ into dist/client.
-step('Resume PDF asset', 'node scripts/copy-resume-pdf.mjs');
-
-// 5. Main Astro build
+// 4. Main Astro build
 step('Astro build', 'astro build', {
   env: { ...process.env, FORCE_COLOR: '1' },
 });
 
-// 6. Rescue legacy mixed-case blog URLs (must run after the Astro build copies public/_redirects
+// 5. Rescue legacy mixed-case blog URLs (must run after the Astro build copies public/_redirects
 //    into dist/client/, and before deploy — see scripts/generate-legacy-redirects.mjs)
 step('Legacy blog redirects', 'bun scripts/generate-legacy-redirects.mjs');
 
-// 7. Fail the build if any og:image/twitter:image/JSON-LD image reference is missing, wrong
+// 6. Fail the build if any og:image/twitter:image/JSON-LD image reference is missing, wrong
 //    size, or looks like the blank-fallback card — see scripts/verify-og.mjs
 step('OG image coverage check', 'node scripts/verify-og.mjs');
 
+// 7. Fail the build if search discovery surfaces are incomplete.
 step('Search discovery check', 'node scripts/verify-discovery.mjs');
 
 // 8. Required post-build scripts

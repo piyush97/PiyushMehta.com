@@ -21,8 +21,6 @@ export interface Props {
   noindex?: boolean;
   schema?: JsonLdData;
   keywords?: string[];
-  ogTemplate?: 'default' | 'minimal' | 'tech' | 'blog' | 'modern' | 'professional';
-  ogTheme?: 'dark' | 'light' | 'retro';
   preloadImage?: string;
   preloadImageSrcset?: string;
   preloadImageSizes?: string;
@@ -41,8 +39,6 @@ const {
   noindex,
   schema,
   keywords,
-  ogTemplate = 'default',
-  ogTheme = 'dark',
   preloadImage,
   preloadImageSrcset,
   preloadImageSizes,} = Astro.props;
@@ -89,8 +85,6 @@ const googleSiteVerification = ENV.GOOGLE_SITE_VERIFICATION?.trim();
       noindex={noindex}
       schema={schema}
       keywords={keywords}
-      ogTemplate={ogTemplate === 'modern' || ogTemplate === 'professional' ? 'tech' : ogTemplate}
-      ogTheme={ogTheme}
     />
     <script is:inline src="/scripts/theme-init.js"></script>
   </head>
@@ -110,7 +104,12 @@ const googleSiteVerification = ENV.GOOGLE_SITE_VERIFICATION?.trim();
       // The reveal, parallax, and hero typography work is non-critical for
       // FCP/LCP — only the theme + route direction touch initial paint.
       import('../scripts/site-motion').then(({ initSiteMotion }) => {
+        // Astro fires astro:page-load on first load too, and the import may resolve before or
+        // after it. ClientRouter swaps <body> on every navigation, so init once per body.
+        let initializedBody: HTMLElement | null = null;
         const runWhenIdle = () => {
+          if (document.body === initializedBody) return;
+          initializedBody = document.body;
           const idle = (window as unknown as {
             requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void;
           }).requestIdleCallback;

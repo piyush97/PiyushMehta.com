@@ -32,7 +32,7 @@ const postBody = post.body ?? '';
 const { Content, headings } = await render(post);
 const tableOfContentsHeadings = headings.filter(({ depth }) => depth === 2 || depth === 3);
 
-const { title, description, date, updatedDate, author, tags, image, ogTemplate, ogTheme, featuredImage } =
+const { title, description, date, updatedDate, author, tags, image, featuredImage } =
   post.data;
 const typedTags: string[] = tags ?? [];
 const showHeroImage = featuredImage !== false;
@@ -130,8 +130,6 @@ const articleSchema = {
   canonical={canonicalUrl}
   image={socialImage}
   schema={articleSchema}
-  ogTemplate={ogTemplate}
-  ogTheme={ogTheme}
   preloadImage={showHeroImage ? image?.url : undefined}
 >
   <div class="reading-progress" aria-hidden="true"></div>
