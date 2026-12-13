@@ -21,7 +21,7 @@
   --color-accent-rgb: 255, 204, 104;
   --color-success: #a8e6b8;
   --color-success-rgb: 168, 230, 184;
-  --color-danger: #ff6b6b;
+  --color-danger: #ff8585;
   --color-info: #9cc7ff;
   --color-surface-2: #2a2f4f;
   --color-surface-sunken: #0f1221;
@@ -106,36 +106,7 @@
 }
 
 /* Compatibility palettes for legacy text-light utilities */
-:root.professional-light {
-  --color-lighter: #100f4d;
-  --color-light-100: #363b65;
-  --color-light-200: #445b8d;
-  --color-light-300: #535988;
-  --color-light-400: #4b547d;
-  --color-light-500: #d8d8e5;
-  --color-light-600: #e0e0ea;
-  --color-light-700: #e6e8f5;
-  --color-light-800: #f5f5f5;
-  --color-light-900: #efeff5;
-  --color-light-950: #f6f6f6;
-}
-
-/* Compatibility palette for legacy text-light utilities */
-:root.professional-dark {
-  --color-lighter: #fff;
-  --color-light-100: #dcdff7;
-  --color-light-200: #c8cbe8;
-  --color-light-300: #adb2dc;
-  --color-light-400: #6870af;
-  --color-light-500: #343c7a;
-  --color-light-600: #2f3568;
-  --color-light-700: #2e3360;
-  --color-light-800: #282e5e;
-  --color-light-900: #22264a;
-  --color-light-950: #1f2347;
-}
-
-/* Backwards compatibility with existing code that uses .light and .dark classes */
+:root.professional-light,
 :root.light {
   --color-lighter: #100f4d;
   --color-light-100: #363b65;
@@ -148,4 +119,19 @@
   --color-light-800: #f5f5f5;
   --color-light-900: #efeff5;
   --color-light-950: #f6f6f6;
+}
+
+:root.professional-dark,
+:root.dark {
+  --color-lighter: #fff;
+  --color-light-100: #dcdff7;
+  --color-light-200: #c8cbe8;
+  --color-light-300: #adb2dc;
+  --color-light-400: #6870af;
+  --color-light-500: #343c7a;
+  --color-light-600: #2f3568;
+  --color-light-700: #2e3360;
+  --color-light-800: #282e5e;
+  --color-light-900: #22264a;
+  --color-light-950: #1f2347;
 }

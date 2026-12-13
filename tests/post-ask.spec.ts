@@ -68,13 +68,15 @@ test.describe('Ask this note', () => {
     await expect(trigger(page)).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('opens with the note title and description immediately, then streams the summary', async ({ page }) => {
+  test('opens without auto-spending quota, then streams the summary when Summarize is clicked', async ({ page }) => {
     const seen = await stubChat(page);
     await page.goto(POST);
     await ready(page);
     await trigger(page).click();
     await expect(panel(page)).toBeVisible();
     await expect(panel(page).locator('#post-ask-title')).not.toBeEmpty();
+    expect(seen).toHaveLength(0);
+    await panel(page).getByRole('button', { name: 'Summarize this note' }).click();
     await expect(panel(page).locator('[data-post-ask-brief]')).toContainText('The note explains containers');
     expect(seen[0].body).toEqual({ post: 'kubernetes-docker', mode: 'summary' });
     expect(seen[0].header).toBe('sess-token');
@@ -105,6 +107,7 @@ test.describe('Ask this note', () => {
     await page.goto(POST);
     await ready(page);
     await trigger(page).click();
+    await panel(page).locator('[data-post-ask-sections-disclosure] summary').click();
     const first = panel(page).locator('[data-post-ask-section]').first();
     const heading = await first.getAttribute('data-post-ask-section');
     await first.click();
@@ -143,6 +146,7 @@ test.describe('Ask this note', () => {
     await page.goto(POST);
     await ready(page);
     await trigger(page).click();
+    await panel(page).getByRole('button', { name: 'Summarize this note' }).click();
     await expect(panel(page).locator('[data-post-ask-brief-status]')).toContainText('Too many questions in a short time');
     await panel(page).getByLabel('Ask about this note').fill('hello?');
     await panel(page).getByRole('button', { name: 'Send' }).click();
@@ -155,6 +159,7 @@ test.describe('Ask this note', () => {
     await page.goto(POST);
     await ready(page);
     await trigger(page).click();
+    await panel(page).getByRole('button', { name: 'Summarize this note' }).click();
     await expect(panel(page).getByRole('button', { name: 'Retry summary' })).toBeVisible();
     await expect(panel(page).locator('[data-post-ask-brief]')).toBeEmpty();
     await expect(panel(page).locator('[data-post-ask-live]')).not.toHaveText('Summary ready.');
@@ -243,13 +248,67 @@ test.describe('Ask this note', () => {
     expect(await panel(page).evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s');
   });
 
-  test('the trigger and controls meet the 44px target size', async ({ page }) => {
+  test('the trigger and controls meet the 44px target size and keep Ask label on mobile', async ({ page }) => {
     await stubChat(page);
+    await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(POST);
     await ready(page);
     const box = await trigger(page).boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
     expect(box!.width).toBeGreaterThanOrEqual(44);
+    await expect(trigger(page).locator('span')).toBeVisible();
+    await expect(trigger(page)).toContainText('Ask');
+  });
+
+  test('supports multi-turn thread, Stop control, Clear button, and context handoff to /ask', async ({ page }) => {
+    await page.route('https://challenges.cloudflare.com/**', (route) =>
+      route.fulfill({
+        contentType: 'text/javascript',
+        body: `window.turnstile={render:(el,o)=>{window.__tsCb=o.callback;return 'w1'},execute:()=>setTimeout(()=>window.__tsCb('tok'),0),remove(){},reset(){}}`,
+      }),
+    );
+    await page.route('**/api/chat/config', (route) => route.fulfill({ json: { siteKey: 'test-key' } }));
+    await page.route('**/api/chat/session', (route) => route.fulfill({ json: { session: 'sess-token' } }));
+    let callCount = 0;
+    await page.route('**/api/chat/post', async (route) => {
+      callCount += 1;
+      if (callCount === 3) {
+        // Delayed response so Stop can abort it
+        await new Promise((r) => setTimeout(r, 4000));
+      }
+      await route.fulfill({
+        headers: SSE_HEADERS,
+        body: answerStream(`Answer ${callCount}.`),
+      });
+    });
+
+    await page.goto(POST);
+    await ready(page);
+    await trigger(page).click();
+
+    await panel(page).getByLabel('Ask about this note').fill('First question?');
+    await panel(page).getByRole('button', { name: 'Send' }).click();
+    await expect(panel(page).locator('[data-post-ask-turn]')).toHaveCount(1);
+    await expect(panel(page).locator('[data-post-ask-answer]').first()).toContainText('Answer 1.');
+
+    await panel(page).getByLabel('Ask about this note').fill('Second question?');
+    await panel(page).getByRole('button', { name: 'Send' }).click();
+    await expect(panel(page).locator('[data-post-ask-turn]')).toHaveCount(2);
+    await expect(panel(page).locator('[data-post-ask-answer]').nth(1)).toContainText('Answer 2.');
+    await expect(panel(page).locator('[data-post-ask-handoff]')).toHaveAttribute('href', /Second%20question/);
+
+    // Trigger a third question and stop it mid-flight
+    await panel(page).getByLabel('Ask about this note').fill('Third question?');
+    await panel(page).getByRole('button', { name: 'Send' }).click();
+    const stopButton = panel(page).locator('[data-post-ask-stop]');
+    await expect(stopButton).toBeVisible();
+    await stopButton.click();
+    await expect(panel(page).getByRole('alert')).toBeHidden();
+    await expect(panel(page).locator('[data-post-ask-trace]').nth(2)).toContainText('Stopped.');
+
+    await panel(page).locator('[data-post-ask-clear]').click();
+    await expect(panel(page).locator('[data-post-ask-turn]')).toHaveCount(0);
+    await expect(panel(page).locator('[data-post-ask-thread]')).toBeHidden();
   });
 });
 

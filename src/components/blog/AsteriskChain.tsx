@@ -180,10 +180,10 @@ function Toggle({
               type="button"
               aria-pressed={on}
               onClick={() => onChange(o.value)}
-              className={`min-h-11 rounded-md border px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+              className={`min-h-11 rounded-md border px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 on
-                  ? 'border-sky-400 bg-sky-400/10 text-text-primary'
-                  : 'border-card-border text-text-secondary hover:border-slate-400'
+                  ? 'border-accent bg-accent/10 text-text-primary'
+                  : 'border-card-border text-text-secondary hover:border-card-border-hover'
               }`}
             >
               {o.label}
@@ -218,10 +218,10 @@ export default function AsteriskChain() {
               type="button"
               aria-pressed={on}
               onClick={() => setS(p.state)}
-              className={`min-h-11 rounded-full border px-2.5 text-[11px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+              className={`min-h-11 rounded-full border px-2.5 text-[11px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 on
-                  ? 'border-sky-400 bg-sky-400/10 text-text-primary font-semibold'
-                  : 'border-card-border text-text-secondary hover:border-sky-400 hover:text-text-primary'
+                  ? 'border-accent bg-accent/10 text-text-primary font-semibold'
+                  : 'border-card-border text-text-secondary hover:border-accent hover:text-text-primary'
               }`}
             >
               {p.name}
@@ -304,7 +304,7 @@ export default function AsteriskChain() {
           step={1}
           value={s.length}
           onChange={(e) => set('length', Number(e.target.value))}
-          className="w-full mt-1 h-11 accent-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+          className="w-full mt-1 h-11 accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         />
         <p className="font-mono text-[10px] leading-snug text-text-secondary">
           limits: 256 B for musl, 1024 B for sshd
@@ -313,12 +313,12 @@ export default function AsteriskChain() {
 
       <div
         className={`mt-4 rounded-md border p-3 font-mono text-xs ${
-          accepted ? 'border-rose-500/60 bg-rose-500/5' : 'border-card-border bg-black/10'
+          accepted ? 'border-danger/50 bg-danger-tint' : 'border-card-border bg-surface-sunken'
         }`}
       >
         <p
           aria-live="polite"
-          className={accepted ? 'text-rose-300 font-bold' : 'text-text-primary font-bold'}
+          className={accepted ? 'text-danger font-bold' : 'text-text-primary font-bold'}
         >
           {accepted ? 'BYPASS — login accepted, no password needed' : 'rejected'}
         </p>
@@ -329,10 +329,10 @@ export default function AsteriskChain() {
                 aria-hidden="true"
                 className={
                   step.ok === true
-                    ? 'text-rose-300'
+                    ? 'text-danger font-semibold'
                     : step.ok === false
-                      ? 'text-emerald-300'
-                      : 'text-slate-500'
+                      ? 'text-success font-semibold'
+                      : 'text-text-secondary'
                 }
               >
                 {step.ok === true ? '=' : step.ok === false ? '×' : '›'}

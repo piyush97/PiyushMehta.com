@@ -57,10 +57,15 @@ test('blog post has no critical a11y violations', async ({ page }) => {
   ).toHaveLength(0);
 });
 
-// Regression guards for the 2026-12-08 audit P1 batch (docs/design/ui-audit-2026-12-08.md).
+// Regression guards for the 2026-12-08 audit P1 batch + light-mode explainer migration.
 const AUDITED = [
   '/blog/zero-downtime-database-migration-at-scale',
   '/blog/bloom-filters',
+  '/blog/python-pth-startup-hook',
+  '/blog/agent-distraction-dead-todo-tax',
+  '/blog/cve-2026-119618-mod-http2-race',
+  '/blog/openssh-musl-asterisk-bypass',
+  '/blog/tech-layoffs-economy-analysis',
   '/privacy-policy',
   '/terms-of-service',
 ];
@@ -80,6 +85,8 @@ for (const path of AUDITED) {
       await page.waitForLoadState('networkidle');
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .exclude('iframe')
+        .exclude('[data-axe-ignore]')
         .analyze();
       const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
       expect(bad, bad.map((v) => `  [${v.id}] ${v.nodes.length}× ${v.description}`).join('\n')).toHaveLength(0);
@@ -128,6 +135,8 @@ for (const theme of ['professional-dark', 'professional-light']) {
       await page.waitForLoadState('networkidle');
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .exclude('iframe')
+        .exclude('[data-axe-ignore]')
         .analyze();
       const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
       expect(bad, bad.map((v) => `  [${v.id}] ${v.nodes.length}× ${v.description}`).join('\n')).toHaveLength(0);

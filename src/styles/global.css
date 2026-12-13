@@ -154,6 +154,48 @@ main {
   color: var(--color-text-primary);
 }
 
+.blog-filter .filter-panel__search-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.blog-filter .filter-panel__search-head label {
+  padding: 0;
+  background: transparent;
+}
+
+.blog-filter .filter-panel__fulltext {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  color: var(--color-accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: none;
+}
+
+.blog-filter .filter-panel__fulltext:hover,
+.blog-filter .filter-panel__fulltext:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.blog-filter .filter-panel__fulltext kbd {
+  padding: 0.08rem 0.32rem;
+  border: 1px solid var(--color-card-border);
+  border-radius: 4px;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
 .blog-filter .filter-panel input,
 .blog-filter .filter-panel select {
   width: 100%;
@@ -1185,50 +1227,6 @@ main {
     background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text-primary));
     color: var(--color-accent-foreground);
   }
-}
-
-/* Keep legacy interactive article evidence readable in both themes. */
-.tech-comparison-danger-surface {
-  background: #3a202b;
-  border-color: #75404a;
-}
-
-.tech-comparison-danger-heading {
-  color: #fecaca;
-}
-
-.tech-comparison-danger-surface li,
-.tech-comparison-accent-surface li {
-  color: #d4d8e7;
-}
-
-.tech-comparison-accent-surface {
-  background: #343044;
-  border-color: #66543a;
-}
-
-:root.professional-light .tech-comparison-danger-surface,
-:root.light .tech-comparison-danger-surface {
-  background: #fbe8e8;
-  border-color: #efb5b5;
-}
-
-:root.professional-light .tech-comparison-danger-heading,
-:root.light .tech-comparison-danger-heading {
-  color: #991b1b;
-}
-
-:root.professional-light .tech-comparison-danger-surface li,
-:root.light .tech-comparison-danger-surface li,
-:root.professional-light .tech-comparison-accent-surface li,
-:root.light .tech-comparison-accent-surface li {
-  color: #4b5871;
-}
-
-:root.professional-light .tech-comparison-accent-surface,
-:root.light .tech-comparison-accent-surface {
-  background: #f3eee4;
-  border-color: #ddd3c2;
 }
 
 .bloom-filter-control-row {

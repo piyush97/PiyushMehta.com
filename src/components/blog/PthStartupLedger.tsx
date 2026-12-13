@@ -58,9 +58,9 @@ const FLAGS: { key: FlagKey; label: string; detail: string; measured: boolean }[
 type Status = 'ran' | 'skipped' | 'moved';
 
 const TONE: Record<Status, string> = {
-  ran: 'border-rose-500/50 bg-rose-500/10 text-rose-200',
-  skipped: 'border-slate-700 bg-slate-900/60 text-slate-500',
-  moved: 'border-amber-500/50 bg-amber-500/10 text-amber-200',
+  ran: 'border-danger/45 bg-danger-tint text-danger',
+  skipped: 'border-card-border bg-surface-2 text-text-secondary',
+  moved: 'border-accent/50 bg-accent/10 text-accent',
 };
 
 export default function PthStartupLedger() {
@@ -151,11 +151,11 @@ export default function PthStartupLedger() {
   ];
 
   return (
-    <div className="not-prose my-8 rounded-lg border border-slate-800 bg-slate-950/60 p-4 font-mono text-xs text-slate-300 sm:p-6">
-      <p className="text-[11px] uppercase tracking-[0.18em] text-slate-400">
+    <div className="not-prose my-8 rounded-lg border border-card-border bg-surface-raised p-4 font-mono text-xs text-text-primary sm:p-6">
+      <p className="text-[11px] uppercase tracking-[0.18em] text-text-secondary">
         interpreter startup ledger
       </p>
-      <p className="mt-2 font-sans text-sm text-slate-400">
+      <p className="mt-2 font-sans text-sm text-text-secondary">
         Toggle what you would add to the command line (or to the environment) and watch which phase
         reaches the hook first.
       </p>
@@ -167,10 +167,10 @@ export default function PthStartupLedger() {
             type="button"
             onClick={() => toggle(f.key)}
             aria-pressed={flags[f.key]}
-            className={`inline-flex min-h-[44px] items-center rounded border px-3 text-[11px] ${
+            className={`inline-flex min-h-[44px] items-center rounded border px-3 text-[11px] transition-colors ${
               flags[f.key]
-                ? 'border-sky-400 bg-sky-400/10 text-sky-200'
-                : 'border-slate-700 text-slate-300 hover:border-slate-500'
+                ? 'border-accent bg-accent text-accent-foreground font-semibold'
+                : 'border-card-border bg-bg text-text-primary hover:border-accent'
             }`}
           >
             {f.label}
@@ -178,7 +178,7 @@ export default function PthStartupLedger() {
         ))}
       </div>
 
-      <p className="mt-3 font-sans text-xs leading-relaxed text-slate-400">
+      <p className="mt-3 font-sans text-xs leading-relaxed text-text-secondary">
         {FLAGS.filter((f) => flags[f.key])
           .map((f) => f.detail)
           .join(' ') || 'Nothing selected: the plain interpreter start.'}
@@ -188,51 +188,66 @@ export default function PthStartupLedger() {
         {rows.map((r) => (
           <li
             key={r.phase}
-            className="grid grid-cols-[1.25rem_1fr_auto] items-baseline gap-x-2 gap-y-1 border-b border-slate-800/60 pb-1.5"
+            className="grid grid-cols-[1.25rem_1fr_auto] items-baseline gap-x-2 gap-y-1 border-b border-card-border pb-1.5"
           >
-            <span className="text-slate-400">{r.phase}</span>
-            <span className="break-words text-slate-200">{r.call}</span>
+            <span className="text-text-secondary">{r.phase}</span>
+            <span className="break-words text-text-primary">{r.call}</span>
             <span
-              className={`justify-self-end rounded border px-1.5 py-0.5 text-[10px] uppercase ${TONE[r.status]}`}
+              className={`justify-self-end rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${TONE[r.status]}`}
             >
               {r.status}
             </span>
-            <span className="col-start-2 col-end-4 text-[11px] text-slate-400">{r.note}</span>
+            <span className="col-start-2 col-end-4 text-[11px] text-text-secondary">{r.note}</span>
           </li>
         ))}
       </ol>
 
       <dl className="mt-4 grid gap-2 sm:grid-cols-2">
-        <div className={`rounded border p-3 ${s.hookFires ? TONE.ran : TONE.skipped}`}>
-          <dt className="text-[10px] uppercase tracking-wide opacity-70">credential stealer</dt>
-          <dd className="mt-1 text-sm">{s.hookFires ? 'runs' : 'does not run'}</dd>
-          <dd className="mt-1 break-words text-[10px] opacity-80">{s.channel}</dd>
-        </div>
         <div
-          className={`rounded border p-3 ${
-            s.siteRuns ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200' : TONE.ran
+          className={`rounded border p-3 text-text-primary ${
+            s.hookFires ? 'border-danger/45 bg-danger-tint' : 'border-card-border bg-surface-2'
           }`}
         >
-          <dt className="text-[10px] uppercase tracking-wide opacity-70">third-party imports</dt>
-          <dd className="mt-1 text-sm">
+          <dt
+            className={`text-[10px] font-semibold uppercase tracking-wide ${
+              s.hookFires ? 'text-danger' : 'text-text-secondary'
+            }`}
+          >
+            credential stealer
+          </dt>
+          <dd className="mt-1 text-sm font-semibold">{s.hookFires ? 'runs' : 'does not run'}</dd>
+          <dd className="mt-1 break-words text-[10px] text-text-secondary">{s.channel}</dd>
+        </div>
+        <div
+          className={`rounded border p-3 text-text-primary ${
+            s.siteRuns ? 'border-success/45 bg-success-tint' : 'border-danger/45 bg-danger-tint'
+          }`}
+        >
+          <dt
+            className={`text-[10px] font-semibold uppercase tracking-wide ${
+              s.siteRuns ? 'text-success' : 'text-danger'
+            }`}
+          >
+            third-party imports
+          </dt>
+          <dd className="mt-1 text-sm font-semibold">
             {s.siteRuns ? 'work' : "ModuleNotFoundError: No module named 'dummypkg'"}
           </dd>
-          <dd className="mt-1 text-[10px] opacity-80">
+          <dd className="mt-1 text-[10px] text-text-secondary">
             {s.siteRuns ? 'site-packages still on sys.path' : 'measured with -S in a venv'}
           </dd>
         </div>
       </dl>
 
-      <p className="mt-3 font-sans text-xs leading-relaxed text-slate-400">
-        Two flags are the whole story: <code className="text-slate-200">-I</code> reads like
-        isolation and does not touch this code path, and <code className="text-slate-200">-S</code>{' '}
-        does stop it by breaking the environment you were trying to protect.
+      <p className="mt-3 font-sans text-xs leading-relaxed text-text-secondary">
+        Two flags are the whole story: <code>-I</code> reads like isolation and does not touch this
+        code path, and <code>-S</code> does stop it by breaking the environment you were trying to
+        protect.
       </p>
-      <p className="mt-2 font-sans text-[11px] leading-relaxed text-slate-400">
-        Every flag above was run against a venv with a planted hook; the{' '}
-        <code className="text-slate-200">.start</code> rule comes from the 3.15 docs and PEP 829.
-        The widget is a model of <code className="text-slate-200">site.py</code>, not a Python
-        runtime.
+      <p className="mt-2 font-sans text-[11px] leading-relaxed text-text-secondary">
+        Every flag above was run against a venv with a planted hook; the <code>.start</code> rule
+        comes from the 3.15 docs and PEP 829. The widget is a model of <code>site.py</code>, not a
+        Python runtime.
       </p>
     </div>
   );

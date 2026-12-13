@@ -14,10 +14,11 @@ interface Props {
   headings: string[];
 }
 
-const { slug, title, description, readingTime, headings } = Astro.props;
+const { slug, title, readingTime, headings } = Astro.props;
 const fallbackQuestion = `Summarize the post: ${title}`;
 const fallbackHref = `/ask#q=${encodeURIComponent(fallbackQuestion)}`;
-const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : 'sections'}`;
+const defaultHandoffHref = `/ask#q=${encodeURIComponent(`About "${title}": `)}`;
+void readingTime;
 ---
 
 <div class="post-ask" data-post-ask data-slug={slug} data-title={title} data-pagefind-ignore>
@@ -47,55 +48,62 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
         <p class="post-ask__eyebrow">Ask this note</p>
         <h2 class="post-ask__title" id="post-ask-title">{title}</h2>
       </div>
-      <button type="button" class="post-ask__close" data-post-ask-close aria-label="Close Ask this note">
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M6 6l12 12M18 6L6 18"></path>
-        </svg>
-      </button>
+      <div class="post-ask__head-actions">
+        <button type="button" class="post-ask__clear" data-post-ask-clear hidden>Clear</button>
+        <button type="button" class="post-ask__close" data-post-ask-close aria-label="Close Ask this note">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <div class="post-ask__body" data-post-ask-body>
-      {description && <p class="post-ask__description">{description}</p>}
-      <p class="post-ask__facts">{readingTime} min read{headings.length > 0 && <> · {sectionLabel}</>}</p>
-
-      <section class="post-ask__block" aria-labelledby="post-ask-brief-title">
-        <h3 class="post-ask__label" id="post-ask-brief-title">In brief</h3>
-        <p class="post-ask__muted" data-post-ask-brief-status role="status">Preparing the summary…</p>
+      <section class="post-ask__block post-ask__block--first" aria-labelledby="post-ask-brief-title">
+        <div class="post-ask__brief-head">
+          <h3 class="post-ask__label" id="post-ask-brief-title">In brief</h3>
+          <button type="button" class="post-ask__summarize" data-post-ask-summarize>Summarize this note</button>
+        </div>
+        <p class="post-ask__muted" data-post-ask-brief-status role="status" hidden>Preparing the summary…</p>
         <div class="post-ask__prose" data-post-ask-brief></div>
         <button type="button" class="post-ask__retry" data-post-ask-retry hidden>Retry summary</button>
       </section>
 
       {
         headings.length > 0 && (
-          <section class="post-ask__block" aria-labelledby="post-ask-sections-title">
-            <h3 class="post-ask__label" id="post-ask-sections-title">Sections</h3>
-            <ul class="post-ask__sections">
-              {headings.map((heading) => (
-                <li>
-                  <button
-                    type="button"
-                    class="post-ask__section"
-                    data-post-ask-section={heading}
-                    aria-label={`Ask about the section: ${heading}`}
-                  >
-                    <span>{heading}</span>
-                    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M5 12h14M13 6l6 6-6 6"></path>
-                    </svg>
-                  </button>
-                </li>
-              ))}
-            </ul>
+          <section class="post-ask__block" aria-label="Article sections">
+            <details class="post-ask__sections-disclosure" data-post-ask-sections-disclosure>
+              <summary>Ask about a section ({headings.length})</summary>
+              <ul class="post-ask__sections">
+                {headings.map((heading) => (
+                  <li>
+                    <button
+                      type="button"
+                      class="post-ask__section"
+                      data-post-ask-section={heading}
+                      aria-label={`Ask about the section: ${heading}`}
+                    >
+                      <span>{heading}</span>
+                      <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14M13 6l6 6-6 6"></path>
+                      </svg>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
           </section>
         )
       }
 
-      <section class="post-ask__block post-ask__exchange" aria-label="Your question and the answer" data-post-ask-exchange hidden>
-        <p class="post-ask__question" data-post-ask-question></p>
-        <div class="post-ask__prose" data-post-ask-answer></div>
-        <ul class="post-ask__sources" data-post-ask-sources aria-label="Sources"></ul>
-        <p class="post-ask__trace" data-post-ask-trace></p>
-      </section>
+      <div
+        class="post-ask__thread"
+        data-post-ask-thread
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+        hidden
+      ></div>
     </div>
 
     <p class="post-ask__error" role="alert" data-post-ask-error hidden></p>
@@ -110,9 +118,10 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
         placeholder="Ask about this note…"
         data-post-ask-input></textarea>
       <button type="submit" class="post-ask__send" data-post-ask-send>Send</button>
+      <button type="button" class="post-ask__stop" data-post-ask-stop aria-label="Stop generating" hidden>Stop</button>
     </form>
 
-    <a class="post-ask__alt" href="/ask">Ask Piyush instead</a>
+    <a class="post-ask__alt" href={defaultHandoffHref} data-post-ask-handoff>Continue in full Ask Piyush ↗</a>
 
     <div class="post-ask__turnstile" data-post-ask-turnstile aria-hidden="true"></div>
     <p class="post-ask__sr" role="status" aria-live="polite" data-post-ask-live></p>
@@ -191,17 +200,12 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
   .post-ask__trigger[hidden] {
     display: none;
   }
-  /* On phones the labelled pill covers a line of body text; keep a 44px icon target instead.
-     The accessible name comes from aria-label, so the visible label can go. */
   @media (max-width: 640px) {
     .post-ask__trigger {
-      justify-content: center;
-      width: 44px;
-      padding: 0;
+      padding: 0 0.78rem;
+      gap: 0.35rem;
+      font-size: 0.85rem;
       box-shadow: 0 2px 10px color-mix(in srgb, var(--color-text-primary) 12%, transparent);
-    }
-    .post-ask__trigger > span {
-      display: none;
     }
   }
 
@@ -276,6 +280,31 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
+  .post-ask__head-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex: none;
+  }
+  .post-ask__clear {
+    min-height: 44px;
+    padding: 0 0.65rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .post-ask__clear:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+  .post-ask__clear[hidden] {
+    display: none;
+  }
   .post-ask__close {
     flex: none;
     display: inline-grid;
@@ -315,6 +344,70 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
   }
   .post-ask__block {
     margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-card-border);
+  }
+  .post-ask__block--first {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .post-ask__brief-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .post-ask__brief-head .post-ask__label {
+    margin: 0;
+  }
+  .post-ask__summarize {
+    min-height: 44px;
+    padding: 0 0.85rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 6px;
+    background: var(--color-bg);
+    color: var(--color-accent);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: border-color 160ms ease-out;
+  }
+  .post-ask__summarize:hover {
+    border-color: var(--color-accent);
+  }
+  .post-ask__summarize[hidden] {
+    display: none;
+  }
+  .post-ask__sections-disclosure summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    color: var(--color-text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .post-ask__sections-disclosure[open] summary {
+    margin-bottom: 0.5rem;
+    color: var(--color-accent);
+  }
+  .post-ask__thread {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-card-border);
+  }
+  .post-ask__thread[hidden] {
+    display: none;
+  }
+  .post-ask__turn + .post-ask__turn {
     padding-top: 1rem;
     border-top: 1px solid var(--color-card-border);
   }
@@ -535,9 +628,26 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
     font-weight: 800;
     cursor: pointer;
   }
-  .post-ask__send[aria-disabled='true'] {
-    opacity: 0.6;
-    cursor: progress;
+  .post-ask__send[hidden],
+  .post-ask__stop[hidden] {
+    display: none;
+  }
+  .post-ask__stop {
+    flex: none;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 8px;
+    background: var(--color-bg);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .post-ask__stop:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
   }
   .post-ask__alt {
     display: block;
@@ -753,22 +863,24 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
     root.dataset.initialized = 'true';
 
     const slug = root.dataset.slug ?? '';
+    const title = root.dataset.title ?? '';
     const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
     const trigger = q<HTMLAnchorElement>('[data-post-ask-trigger]');
     const panel = q('[data-post-ask-panel]');
     const body = q('[data-post-ask-body]');
+    const clearBtn = q<HTMLButtonElement>('[data-post-ask-clear]');
+    const summarizeBtn = q<HTMLButtonElement>('[data-post-ask-summarize]');
     const briefStatus = q('[data-post-ask-brief-status]');
     const brief = q('[data-post-ask-brief]');
     const retry = q<HTMLButtonElement>('[data-post-ask-retry]');
-    const exchange = q('[data-post-ask-exchange]');
-    const question = q('[data-post-ask-question]');
-    const answer = q('[data-post-ask-answer]');
-    const sources = q('[data-post-ask-sources]');
-    const trace = q('[data-post-ask-trace]');
+    const sectionsDisclosure = root.querySelector<HTMLDetailsElement>('[data-post-ask-sections-disclosure]');
+    const thread = q('[data-post-ask-thread]');
     const error = q('[data-post-ask-error]');
     const form = q<HTMLFormElement>('[data-post-ask-form]');
     const input = q<HTMLTextAreaElement>('[data-post-ask-input]');
     const send = q<HTMLButtonElement>('[data-post-ask-send]');
+    const stopBtn = q<HTMLButtonElement>('[data-post-ask-stop]');
+    const handoffLink = q<HTMLAnchorElement>('[data-post-ask-handoff]');
     const turnstileHost = q('[data-post-ask-turnstile]');
     const live = q('[data-post-ask-live]');
 
@@ -779,11 +891,20 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
     let summaryState: 'idle' | 'loading' | 'done' | 'failed' = 'idle';
     let isOpen = false;
     let hideTimer = 0;
+    let activeAskAbort: AbortController | null = null;
+    let stoppedByUser = false;
+    let latestQuestion = '';
 
     // The link is the no-JS path; with JS it becomes the disclosure button for the panel.
     trigger.setAttribute('role', 'button');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.setAttribute('aria-controls', panel.id);
+
+    const syncHandoff = () => {
+      const activeText = input.value.trim() || latestQuestion;
+      const prompt = activeText ? `Regarding "${title}": ${activeText}` : `About "${title}": `;
+      handoffLink.href = `/ask#q=${encodeURIComponent(prompt)}`;
+    };
 
     const showError = (message: string) => {
       error.textContent = message;
@@ -793,18 +914,19 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
       busy = value;
       for (const el of [send, ...root.querySelectorAll<HTMLElement>('[data-post-ask-section]')])
         el.setAttribute('aria-disabled', String(value));
+      send.hidden = value;
+      stopBtn.hidden = !value;
       send.textContent = value ? 'Answering…' : 'Send';
-      answer.setAttribute('aria-busy', String(value));
     };
 
     /** One POST with a single retry when the IP-bound session has gone stale. */
-    async function post(payload: Record<string, unknown>): Promise<Response> {
+    async function post(payload: Record<string, unknown>, requestSignal: AbortSignal = signal): Promise<Response> {
       const send1 = async () =>
         fetch('/api/chat/post', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-chat-session': await getSession(turnstileHost) },
           body: JSON.stringify({ post: slug, ...payload }),
-          signal,
+          signal: requestSignal,
         });
       let res = await send1();
       if (res.status === 401) {
@@ -818,6 +940,7 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
     async function loadSummary() {
       if (summaryState === 'loading' || summaryState === 'done') return;
       summaryState = 'loading';
+      summarizeBtn.hidden = true;
       retry.hidden = true;
       briefStatus.hidden = false;
       briefStatus.textContent = 'Preparing the summary…';
@@ -855,26 +978,64 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
       }
     }
 
+    function createTurnElement(questionText: string) {
+      const turn = document.createElement('article');
+      turn.className = 'post-ask__turn';
+      turn.dataset.postAskTurn = '';
+
+      const qEl = document.createElement('p');
+      qEl.className = 'post-ask__question';
+      qEl.dataset.postAskQuestion = '';
+      qEl.textContent = questionText;
+
+      const aEl = document.createElement('div');
+      aEl.className = 'post-ask__prose';
+      aEl.dataset.postAskAnswer = '';
+      aEl.setAttribute('aria-busy', 'true');
+
+      const sEl = document.createElement('ul');
+      sEl.className = 'post-ask__sources';
+      sEl.dataset.postAskSources = '';
+      sEl.setAttribute('aria-label', 'Sources');
+
+      const tEl = document.createElement('p');
+      tEl.className = 'post-ask__trace';
+      tEl.dataset.postAskTrace = '';
+
+      turn.append(qEl, aEl, sEl, tEl);
+      return { turn, aEl, sEl, tEl };
+    }
+
     async function ask(raw: string) {
       const text = raw.trim().slice(0, MAX_QUESTION);
       if (!text || busy) return;
+      latestQuestion = text;
+      syncHandoff();
       setBusy(true);
       showError('');
-      exchange.hidden = false;
-      question.textContent = text;
-      answer.replaceChildren();
-      sources.replaceChildren();
-      trace.textContent = '';
+      thread.hidden = false;
+      clearBtn.hidden = false;
+
+      const { turn, aEl, sEl, tEl } = createTurnElement(text);
+      thread.appendChild(turn);
+      turn.scrollIntoView({ block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+
+      const askController = new AbortController();
+      activeAskAbort = askController;
+      stoppedByUser = false;
+      const onParentAbort = () => askController.abort();
+      signal.addEventListener('abort', onParentAbort, { once: true });
+
       let output = '';
       let frame = 0;
       try {
-        const res = await post({ mode: 'ask', question: text });
+        const res = await post({ mode: 'ask', question: text }, askController.signal);
         await readStream(res, (ev) => {
           if (ev.type === 'text-delta') {
             output += ev.delta ?? '';
             cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => renderAnswer(answer, output));
-          } else if (ev.type === 'data-trace' && ev.data) trace.textContent = traceText(ev.data);
+            frame = requestAnimationFrame(() => renderAnswer(aEl, output));
+          } else if (ev.type === 'data-trace' && ev.data) tEl.textContent = traceText(ev.data);
           else if (ev.type === 'source-url' && ev.url && isAllowedUrl(ev.url)) {
             const path = new URL(ev.url).pathname;
             const li = document.createElement('li');
@@ -882,19 +1043,35 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
             a.href = path;
             a.textContent = path === `/blog/${slug}` ? 'This note' : `Related: ${ev.title ?? path}`;
             li.appendChild(a);
-            sources.appendChild(li);
+            sEl.appendChild(li);
           } else if (ev.type === 'error') throw new Error('stream');
         });
         cancelAnimationFrame(frame);
-        renderAnswer(answer, output);
+        renderAnswer(aEl, output);
         live.textContent = 'Answer ready.';
         input.value = '';
+        syncHandoff();
       } catch (e) {
         if (signal.aborted) return;
         cancelAnimationFrame(frame);
-        if (!output) exchange.hidden = true;
-        showError(errorCopy(e));
+        if (stoppedByUser) {
+          if (output) renderAnswer(aEl, output);
+          tEl.textContent = tEl.textContent ? `${tEl.textContent} · Stopped` : 'Stopped.';
+          live.textContent = 'Generation stopped.';
+        } else {
+          if (!output) {
+            turn.remove();
+            if (thread.children.length === 0) {
+              thread.hidden = true;
+              clearBtn.hidden = true;
+            }
+          }
+          showError(errorCopy(e));
+        }
       } finally {
+        signal.removeEventListener('abort', onParentAbort);
+        activeAskAbort = null;
+        aEl.setAttribute('aria-busy', 'false');
         setBusy(false);
       }
     }
@@ -917,7 +1094,6 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
         panel.dataset.open = '';
         panel.focus({ preventScroll: true });
       });
-      void loadSummary();
     }
 
     function close() {
@@ -962,13 +1138,30 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
       },
       { signal },
     );
+    summarizeBtn.addEventListener('click', () => {
+      void loadSummary();
+    });
     retry.addEventListener('click', () => {
       summaryState = 'idle';
       void loadSummary();
     });
+    clearBtn.addEventListener('click', () => {
+      thread.replaceChildren();
+      thread.hidden = true;
+      clearBtn.hidden = true;
+      latestQuestion = '';
+      showError('');
+      syncHandoff();
+      input.focus();
+    });
+    stopBtn.addEventListener('click', () => {
+      stoppedByUser = true;
+      activeAskAbort?.abort();
+    });
     for (const button of root.querySelectorAll<HTMLButtonElement>('[data-post-ask-section]'))
       button.addEventListener('click', () => {
         const heading = (button.dataset.postAskSection ?? '').slice(0, 120);
+        if (sectionsDisclosure) sectionsDisclosure.open = false;
         void ask(`Explain the section "${heading}" of this note.`);
         body.scrollTo({ top: body.scrollHeight, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
       });
@@ -976,6 +1169,7 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
       event.preventDefault();
       void ask(input.value);
     });
+    input.addEventListener('input', syncHandoff);
     input.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
         event.preventDefault();

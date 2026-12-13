@@ -122,21 +122,6 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
         <span class="reaction-count text-xs px-2 py-1 rounded-full min-w-[1.5rem] text-center">0</span>
       )}
     </button>
-
-    <!-- Share Button -->
-    <button
-      type="button"
-      class={`reaction-btn reaction-share ${
-        size === 'sm' ? 'text-sm px-3 py-2' :
-        size === 'lg' ? 'text-lg px-5 py-3' : 'text-base px-4 py-2'
-      } flex items-center space-x-2 border rounded-lg transition-all duration-200 focus:outline-none`}
-      data-reaction="share"
-      aria-label="Share this post"
-      title="Share this post"
-    >
-      <span class="reaction-icon transition-colors duration-200"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 13.2 7.6 4.6M15.8 6.2 8.2 10.8"/></svg></span>
-      <span class="reaction-label font-medium">Share</span>
-    </button>
   </div>
 
   <!-- User Feedback -->
@@ -162,11 +147,6 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
 </section>
 
 <script>
-  type AnalyticsWindow = Window &
-    typeof globalThis & {
-      gtag?: (command: string, eventName: string, properties?: Record<string, unknown>) => void;
-    };
-
   // Post Reactions Manager
   class PostReactionsManager {
     private postId: string;
@@ -306,14 +286,6 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
             this.handleReaction(reaction);
           }
         });
-
-        // Add hover analytics
-        button.addEventListener('mouseenter', () => {
-          const reaction = (button as HTMLElement).dataset.reaction;
-          if (reaction) {
-            this.trackEvent('reaction_hover', { reaction, postId: this.postId });
-          }
-        });
       });
     }
 
@@ -338,11 +310,6 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
     }
 
     private handleReaction(reaction: string) {
-      if (reaction === 'share') {
-        this.handleShare();
-        return;
-      }
-
       const wasActive = this.userReactions.has(reaction);
       const action = wasActive ? 'remove' : 'add';
 
@@ -353,57 +320,16 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
       } else {
         this.userReactions.add(reaction);
         this.reactionCounts.set(reaction, (this.reactionCounts.get(reaction) || 0) + 1);
-        this.showFeedback('Thanks for your feedback!');
+        this.showFeedback(
+          reaction === 'bookmark'
+            ? 'Saved — find it under Saved on the Writing page.'
+            : 'Thanks for your feedback!',
+        );
       }
 
       this.saveUserReactions();
       this.updateUI();
       this.syncReactionToServer(reaction, action);
-
-      this.trackEvent(wasActive ? 'reaction_removed' : 'reaction_added', {
-        reaction,
-        postId: this.postId,
-        newCount: this.reactionCounts.get(reaction),
-      });
-    }
-
-    private handleShare() {
-      const url = window.location.href;
-      const title = this.container.dataset.shareTitle || document.title;
-      
-      if (navigator.share) {
-        // Use native sharing if available
-        navigator.share({
-          title: title,
-          url: url
-        }).then(() => {
-          this.trackEvent('post_shared', { 
-            method: 'native', 
-            postId: this.postId 
-          });
-          this.showFeedback('Post shared successfully!');
-        }).catch((error) => {
-          console.error('Error sharing:', error);
-          this.fallbackShare(url, title);
-        });
-      } else {
-        this.fallbackShare(url, title);
-      }
-    }
-
-    private fallbackShare(url: string, title: string) {
-      // Copy to clipboard as fallback
-      navigator.clipboard.writeText(url).then(() => {
-        this.trackEvent('post_shared', { 
-          method: 'clipboard', 
-          postId: this.postId,
-          title,
-        });
-        this.showFeedback('Link copied to clipboard!');
-      }).catch(() => {
-        // Final fallback - show share modal or social links
-        this.showFeedback('Share: ' + url);
-      });
     }
 
     private updateUI() {
@@ -411,7 +337,7 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
       
       buttons.forEach(button => {
         const reaction = (button as HTMLElement).dataset.reaction;
-        if (!reaction || reaction === 'share') return;
+        if (!reaction) return;
 
         const isActive = this.userReactions.has(reaction);
         const count = this.reactionCounts.get(reaction) || 0;
@@ -429,23 +355,6 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
         const countElement = button.querySelector('.reaction-count');
         if (countElement) {
           countElement.textContent = count.toString();
-          
-          // Animate count change
-          if (count > 0) {
-            countElement.classList.add('animate-pulse');
-            setTimeout(() => {
-              countElement.classList.remove('animate-pulse');
-            }, 500);
-          }
-        }
-
-        // Update icon animation
-        const iconElement = button.querySelector('.reaction-icon');
-        if (iconElement && isActive) {
-          iconElement.classList.add('reaction-pop');
-          setTimeout(() => {
-            iconElement.classList.remove('reaction-pop');
-          }, 600);
         }
       });
     }
@@ -465,22 +374,6 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
           this.feedbackElement.classList.add('hidden');
         }
       }, 3000);
-    }
-
-    private trackEvent(eventName: string, properties: any = {}) {
-      // Track analytics event
-      const analyticsWindow = window as AnalyticsWindow;
-      if (typeof analyticsWindow.gtag === 'function') {
-        analyticsWindow.gtag('event', eventName, {
-          event_category: 'Post Reactions',
-          ...properties
-        });
-      }
-
-      // Console log for development
-      if (window.location.hostname === 'localhost') {
-        console.log('Reaction Event:', eventName, properties);
-      }
     }
   }
 
@@ -509,61 +402,12 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
 </script>
 
 <style>
-  /* Post Reactions Styles */
-  .reaction-btn {
-    background: rgba(var(--color-accent-rgb), 0.05);
-    border: 1px solid rgba(var(--color-accent-rgb), 0.1);
-    border-radius: 12px;
-    backdrop-filter: blur(10px);
-    position: relative;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    user-select: none;
-    overflow: hidden;
-  }
-
-  .reaction-btn::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(45deg, transparent, rgba(var(--color-accent-rgb), 0.1), transparent);
-    transform: translateX(-100%);
-    transition: transform 0.6s ease;
-  }
-
-  .reaction-btn:hover::before {
-    transform: translateX(100%);
-  }
-
-  .reaction-btn:hover {
-    transform: translateY(-3px);
-    background: rgba(var(--color-accent-rgb), 0.15);
-    border-color: rgba(var(--color-accent-rgb), 0.3);
-    box-shadow: 
-      0 8px 25px rgba(0, 0, 0, 0.15),
-      0 0 30px rgba(var(--color-accent-rgb), 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  }
-
-  .reaction-btn:active {
-    transform: translateY(0);
-  }
-
-  .reaction-btn.active {
-    border-width: 2px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  }
-
-  /* Icon animations */
   .reaction-icon {
     display: inline-flex;
     width: 1.35em;
     height: 1.35em;
     align-items: center;
     justify-content: center;
-    transition: transform 0.2s ease;
   }
 
   .reaction-icon svg {
@@ -571,108 +415,71 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
     height: 100%;
   }
 
-  .reaction-pop {
-    animation: reactionPop 420ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .reaction-btn:hover .reaction-icon {
-    transform: scale(1.1);
-  }
-
-  .reaction-btn.active .reaction-icon {
-    transform: scale(1.15);
-  }
-
-  /* Count badge */
   .reaction-count {
-    transition: all 0.2s ease;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Feedback message */
-  .feedback-message {
-    animation: slideIn 0.3s ease-out;
-  }
-
-  @keyframes reactionPop {
-    0% {
-      transform: scale(1);
-    }
-    45% {
-      transform: scale(1.28) rotate(-6deg);
-    }
-    100% {
-      transform: scale(1);
-    }
-  }
-  @keyframes slideIn {
-    from {
-      opacity: 0;
-      transform: translateY(-10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  /* Mobile optimizations */
-  @media (max-width: 768px) {
-    .post-reactions {
-      padding: 1rem;
-      margin-top: 1.5rem;
-    }
-
-    .reactions-container {
-      gap: 0.5rem;
-    }
-
-    .reaction-btn {
-      font-size: 0.875rem;
-      padding: 0.5rem 0.75rem;
-    }
-  }
-
-  /* Reduced motion */
-  @media (prefers-reduced-motion: reduce) {
-    .reaction-btn,
-    .reaction-icon,
-    .reaction-pop,
-    .reaction-count,
-    .feedback-message {
-      transition: none;
-      animation: none;
-    }
-
-    .reaction-btn:hover {
-      transform: none;
-    }
-  }
-
-  /* Focus styles for accessibility */
-  .reaction-btn:focus {
+  .reaction-btn:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 
-  /* Loading state */
   .post-reactions.loading .reaction-btn {
     opacity: 0.7;
     pointer-events: none;
   }
 
-  .post-reactions--compact { margin: 0; padding: 1rem 0; border: 0; border-bottom: 1px solid var(--color-card-border); border-radius: 0; background: transparent; }
-  .post-reactions--compact h3 { margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 500; color: var(--color-text-secondary); }
-  .post-reactions--compact .reactions-container { gap: 0.25rem 0.75rem; }
-  .post-reactions--compact .reaction-btn { min-height: 2.75rem; padding: 0.5rem 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-  .post-reactions--compact .reaction-btn::before { display: none; }
-  .post-reactions--compact .reaction-label, .post-reactions--compact .reaction-icon { color: var(--color-text-secondary); }
-  .post-reactions--compact .reaction-count { padding: 0; min-width: 1ch; border-radius: 0; background: transparent; color: var(--color-text-secondary); }
-  .post-reactions--compact .reaction-btn.active { background: transparent; border: 0; }
-  .post-reactions--compact .reaction-btn.active :is(.reaction-label, .reaction-icon, .reaction-count), .post-reactions--compact .reaction-btn:hover :is(.reaction-label, .reaction-icon) { color: var(--color-accent); }
-  .post-reactions--compact .reaction-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+  .post-reactions--compact {
+    margin: 0;
+    padding: 1rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-card-border);
+    border-radius: 0;
+    background: transparent;
+  }
+  .post-reactions--compact h3 {
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+  .post-reactions--compact .reactions-container {
+    gap: 0.25rem 0.75rem;
+  }
+  .post-reactions--compact .reaction-btn {
+    min-height: 2.75rem;
+    padding: 0.5rem 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .post-reactions--compact .reaction-label,
+  .post-reactions--compact .reaction-icon {
+    color: var(--color-text-secondary);
+  }
+  .post-reactions--compact .reaction-count {
+    padding: 0;
+    min-width: 1ch;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+  }
+  .post-reactions--compact .reaction-btn.active {
+    background: transparent;
+    border: 0;
+  }
+  .post-reactions--compact .reaction-btn.active :is(.reaction-label, .reaction-icon, .reaction-count),
+  .post-reactions--compact .reaction-btn:hover :is(.reaction-label, .reaction-icon) {
+    color: var(--color-accent);
+  }
+  .post-reactions--compact .reaction-btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
 
-  /* Evidence Ledger treatment: reactions are a register, not a set of floating cards. */
+  /* Evidence Ledger treatment: reactions are a register, not floating cards. */
   .post-reactions:not(.post-reactions--compact) {
     border: 1px solid var(--color-card-border);
     border-radius: 0;
@@ -694,33 +501,17 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
     background: transparent;
     color: var(--color-text-secondary);
     box-shadow: none;
-    backdrop-filter: none;
     transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
-  }
-
-  .post-reactions:not(.post-reactions--compact) .reaction-btn::before {
-    display: none;
   }
 
   .post-reactions:not(.post-reactions--compact) .reaction-btn:hover,
   .post-reactions:not(.post-reactions--compact) .reaction-btn:focus-visible {
-    transform: none;
     border-color: var(--color-accent);
     background: color-mix(in srgb, var(--color-accent) 6%, transparent);
-    box-shadow: none;
+    color: var(--color-text-primary);
   }
 
   .post-reactions:not(.post-reactions--compact) .reaction-btn.active {
-    border-width: 1px;
-    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
-    box-shadow: none;
-    color: var(--color-accent);
-  }
-
-  .post-reactions:not(.post-reactions--compact) .reaction-btn.active.reaction-like,
-  .post-reactions:not(.post-reactions--compact) .reaction-btn.active.reaction-helpful,
-  .post-reactions:not(.post-reactions--compact) .reaction-btn.active.reaction-insightful,
-  .post-reactions:not(.post-reactions--compact) .reaction-btn.active.reaction-bookmark {
     border-color: var(--color-accent);
     background: color-mix(in srgb, var(--color-accent) 10%, transparent);
     color: var(--color-accent);
@@ -740,13 +531,20 @@ const componentId = `reactions-${postId.replace(/[^a-zA-Z0-9]/g, '-')}`;
     padding-inline: 0.25rem;
   }
 
-  .professional-dark .post-reactions:not(.post-reactions--compact) {
-    background: var(--color-bg);
-  }
-
   @media (max-width: 768px) {
     .post-reactions:not(.post-reactions--compact) {
+      padding: 1rem;
       margin-top: 1.5rem;
+    }
+
+    .reactions-container {
+      gap: 0.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post-reactions:not(.post-reactions--compact) .reaction-btn {
+      transition: none;
     }
   }
 </style>

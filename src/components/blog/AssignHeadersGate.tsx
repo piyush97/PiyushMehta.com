@@ -79,8 +79,8 @@ export default function AssignHeadersGate() {
           onClick={() => setPatched(false)}
           className={`min-h-11 rounded-md border px-3 py-2 font-mono text-xs transition-colors ${
             !patched
-              ? 'border-rose-400/70 text-text-primary'
-              : 'border-card-border bg-card-bg text-text-secondary hover:border-accent hover:text-text-primary'
+              ? 'border-danger/60 bg-danger-tint text-text-primary font-semibold'
+              : 'border-card-border bg-bg text-text-secondary hover:border-accent hover:text-text-primary'
           }`}
         >
           2.4.55 – 2.4.70
@@ -91,8 +91,8 @@ export default function AssignHeadersGate() {
           onClick={() => setPatched(true)}
           className={`min-h-11 rounded-md border px-3 py-2 font-mono text-xs transition-colors ${
             patched
-              ? 'border-emerald-400/70 text-text-primary'
-              : 'border-card-border bg-card-bg text-text-secondary hover:border-accent hover:text-text-primary'
+              ? 'border-success/60 bg-success-tint text-text-primary font-semibold'
+              : 'border-card-border bg-bg text-text-secondary hover:border-accent hover:text-text-primary'
           }`}
         >
           2.4.71
@@ -111,7 +111,7 @@ export default function AssignHeadersGate() {
               onClick={() => setGate((g) => ({ ...g, [c.id]: !g[c.id] }))}
               className={`flex min-h-11 flex-col items-start justify-center gap-0.5 rounded-md border px-3 py-2 text-left transition-colors ${
                 on
-                  ? 'border-accent/60 bg-card-bg text-text-primary'
+                  ? 'border-accent/60 bg-bg text-text-primary'
                   : 'border-card-border bg-transparent text-text-secondary hover:border-card-border-hover'
               }`}
             >
@@ -129,13 +129,17 @@ export default function AssignHeadersGate() {
         })}
       </div>
 
-      <pre className="mb-4 overflow-x-auto rounded-md border border-card-border bg-[#0b1220] p-3 text-[11px] leading-relaxed text-slate-300 sm:text-xs">
+      <pre className="mb-4 overflow-x-auto rounded-md border border-card-border bg-surface-sunken p-3 text-[11px] leading-relaxed text-text-primary sm:text-xs">
         <code>
-          <span className="text-slate-500">
+          <span className="text-text-secondary">
             {'/* runs only when every condition above holds */\n'}
           </span>
           {'if (no_body && !cl && apr_table_get(req->headers, "Content-Type")) {\n  '}
-          <span className={open ? 'rounded bg-rose-500/15 px-1 text-rose-200' : 'text-slate-500'}>
+          <span
+            className={
+              open ? 'rounded bg-danger-tint px-1 text-danger font-semibold' : 'text-text-secondary'
+            }
+          >
             {patched
               ? 'apr_table_setn(r->headers_in, "Content-Length", "0");'
               : 'apr_table_setn(req->headers,   "Content-Length", "0");'}
@@ -148,16 +152,16 @@ export default function AssignHeadersGate() {
         <div
           className={`rounded-lg border p-3 transition-colors ${
             open && writeTarget === 'shared'
-              ? 'border-rose-400/60 bg-rose-500/5'
-              : 'border-card-border bg-card-bg'
+              ? 'border-danger/50 bg-danger-tint'
+              : 'border-card-border bg-bg'
           }`}
         >
           <div className="mb-1 flex items-center justify-between gap-2">
             <p className="font-mono text-xs text-text-primary">req-&gt;headers</p>
             <span
-              className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
+              className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                 open && writeTarget === 'shared'
-                  ? 'bg-rose-500/20 text-rose-200'
+                  ? 'border border-danger/45 bg-bg text-danger'
                   : 'bg-surface-200 text-text-secondary'
               }`}
             >
@@ -168,9 +172,15 @@ export default function AssignHeadersGate() {
             parsed request for this stream, held in memory owned by the connection. A stream worker
             thread writes into it without synchronization.
           </p>
-          <ul className="space-y-1 font-mono text-[11px] text-slate-300">
+          <ul className="space-y-1 font-mono text-[11px] text-text-primary">
             <li>content-type: text/plain</li>
-            <li className={open && writeTarget === 'shared' ? 'text-rose-200' : 'opacity-30'}>
+            <li
+              className={
+                open && writeTarget === 'shared'
+                  ? 'text-danger font-semibold'
+                  : 'text-text-secondary line-through'
+              }
+            >
               content-length: 0
             </li>
           </ul>
@@ -179,16 +189,16 @@ export default function AssignHeadersGate() {
         <div
           className={`rounded-lg border p-3 transition-colors ${
             open && writeTarget === 'clone'
-              ? 'border-emerald-400/60 bg-emerald-500/5'
-              : 'border-card-border bg-card-bg'
+              ? 'border-success/50 bg-success-tint'
+              : 'border-card-border bg-bg'
           }`}
         >
           <div className="mb-1 flex items-center justify-between gap-2">
             <p className="font-mono text-xs text-text-primary">r-&gt;headers_in</p>
             <span
-              className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
+              className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                 open && writeTarget === 'clone'
-                  ? 'bg-emerald-500/20 text-emerald-200'
+                  ? 'border border-success/45 bg-bg text-success'
                   : 'bg-surface-200 text-text-secondary'
               }`}
             >
@@ -199,9 +209,15 @@ export default function AssignHeadersGate() {
             <span className="font-mono">apr_table_clone(r-&gt;pool, req-&gt;headers)</span>, line
             324. One copy per request, on the request&apos;s own pool.
           </p>
-          <ul className="space-y-1 font-mono text-[11px] text-slate-300">
+          <ul className="space-y-1 font-mono text-[11px] text-text-primary">
             <li>content-type: text/plain</li>
-            <li className={open && writeTarget === 'clone' ? 'text-emerald-200' : 'opacity-30'}>
+            <li
+              className={
+                open && writeTarget === 'clone'
+                  ? 'text-success font-semibold'
+                  : 'text-text-secondary line-through'
+              }
+            >
               content-length: 0
             </li>
           </ul>
@@ -210,7 +226,7 @@ export default function AssignHeadersGate() {
 
       <p
         role="status"
-        className={`mt-4 text-xs ${open && writeTarget === 'shared' ? 'text-rose-300' : 'text-text-secondary'}`}
+        className={`mt-4 text-xs ${open && writeTarget === 'shared' ? 'text-danger font-semibold' : 'text-text-secondary'}`}
       >
         {!gate.http2
           ? 'HTTP/1.1 only: assign_headers() is never reached, so this vhost has nothing to patch for this bug.'

@@ -131,6 +131,7 @@ const articleSchema = {
   image={socialImage}
   schema={articleSchema}
   preloadImage={showHeroImage ? image?.url : undefined}
+  compactFooter
 >
   <div class="reading-progress" aria-hidden="true"></div>
   <PostAskPanel
@@ -264,29 +265,39 @@ const articleSchema = {
   }
 
   .blog-post-page {
-    padding: clamp(2.75rem, 6vw, 5.5rem) 1rem clamp(4rem, 7vw, 6rem);
+    padding: clamp(2.25rem, 5vw, 4.5rem) clamp(1rem, 4vw, 3rem) clamp(4rem, 8vw, 7rem);
   }
 
   .blog-post-shell {
-    width: min(100%, 1120px);
+    width: min(100%, 1200px);
     margin-inline: auto;
   }
 
-  .blog-post-breadcrumbs,
-  .blog-post-back,
-  .blog-post-share,
-  .blog-post-footer,
-  .blog-post-after {
-    width: min(100%, 48rem);
-    margin-inline: auto;
+  .blog-post-breadcrumbs {
+    width: 100%;
+    margin: 0 auto clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .blog-post-breadcrumbs :global(nav) {
+    margin-bottom: 0;
+  }
+
+  .blog-post-breadcrumbs :global(ol) {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+  }
+
+  .blog-post-breadcrumbs :global(a) {
+    color: var(--color-text-secondary);
+  }
+
+  .blog-post-breadcrumbs :global([aria-current='page']) {
+    color: var(--color-text-primary);
   }
 
   .blog-post-article {
     color: var(--color-text);
-  }
-
-  .blog-post-back {
-    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
   }
 
   .blog-post-back__link {
@@ -315,29 +326,26 @@ const articleSchema = {
   }
 
   .blog-post-hero-image {
-    width: min(100%, 960px);
-    margin: 0 auto clamp(2rem, 5vw, 3.5rem);
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto clamp(2.5rem, 6vw, 4.5rem);
   }
 
   .blog-post-hero-image :global(img) {
     display: block;
     border: 1px solid color-mix(in srgb, var(--color-card-border) 84%, transparent);
-    border-radius: 8px;
-    background: var(--color-darker);
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
+    border-radius: 0;
+    background: var(--color-surface-raised);
+    box-shadow: none;
   }
 
   .blog-post-hero-image figcaption {
     max-width: 74ch;
-    margin: 0.75rem auto 0;
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
-    line-height: 1.55;
-    text-align: center;
-  }
-
-  .blog-post-share {
-    margin-bottom: clamp(2rem, 4vw, 3rem);
+    margin: 0.7rem 0 0;
+    color: var(--color-text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-align: left;
   }
 
   .article-reading-layout {
@@ -394,8 +402,8 @@ const articleSchema = {
     max-width: 74ch;
     margin: 0 auto;
     color: var(--color-text);
-    font-size: clamp(1.06rem, 0.32vw + 1rem, 1.2rem);
-    line-height: 1.85;
+    font-size: clamp(1.08rem, 0.3vw + 1rem, 1.2rem);
+    line-height: 1.82;
     letter-spacing: 0;
   }
 
@@ -422,13 +430,16 @@ const articleSchema = {
   }
 
   .blog-post-content :global(h2) {
-    margin: clamp(3rem, 7vw, 4.6rem) 0 1.15rem;
-    font-size: clamp(1.75rem, 2.4vw, 2.45rem);
+    margin: clamp(3.25rem, 7vw, 5rem) 0 1.15rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-card-border);
+    font-size: clamp(1.8rem, 2.6vw, 2.6rem);
+    letter-spacing: -0.02em;
   }
 
   .blog-post-content :global(h3) {
     margin: 2.4rem 0 0.9rem;
-    font-size: clamp(1.35rem, 1.6vw, 1.75rem);
+    font-size: clamp(1.35rem, 1.8vw, 1.8rem);
   }
 
   .blog-post-content :global(h4) {
@@ -472,10 +483,10 @@ const articleSchema = {
   }
 
   .blog-post-content :global(blockquote) {
-    margin: 2rem 0;
-    border: 1px solid rgba(var(--color-accent-rgb), 0.24);
-    border-radius: 0.75rem;
-    background: rgba(var(--color-accent-rgb), 0.08);
+    margin: 2.25rem 0;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 28%, var(--color-card-border));
+    border-radius: 0;
+    background: color-mix(in srgb, var(--color-accent) 5%, transparent);
     color: var(--color-text-primary);
     padding: 1.15rem 1.25rem;
     font-size: 1.05em;
@@ -672,12 +683,24 @@ const articleSchema = {
     width: fit-content;
     margin: 2rem 0;
     border: 1px solid var(--color-card-border);
-    border-radius: 8px;
+    border-radius: 0;
     border-spacing: 0;
     overflow-x: auto;
     background: rgba(var(--color-darker-rgb), 0.22);
     font-size: 0.95rem;
     line-height: 1.55;
+  }
+
+  .blog-post-content :global(li),
+  .blog-post-content :global(a),
+  .blog-post-content :global(p code),
+  .blog-post-content :global(li code) {
+    overflow-wrap: anywhere;
+  }
+
+  .blog-post-content :global(p code),
+  .blog-post-content :global(li code) {
+    word-break: break-word;
   }
 
   .blog-post-content :global(th),
@@ -707,7 +730,8 @@ const articleSchema = {
   }
 
   .blog-post-footer {
-    margin-top: clamp(3rem, 6vw, 4.5rem);
+    width: min(100%, 74ch);
+    margin: clamp(3rem, 6vw, 4.5rem) auto 0;
     padding-top: 1.5rem;
     border-top: 1px solid color-mix(in srgb, var(--color-card-border) 78%, transparent);
     color: var(--color-text-secondary);
@@ -738,130 +762,9 @@ const articleSchema = {
     gap: 1rem;
   }
 
-  @media (max-width: 720px) {
-    .blog-post-page {
-      padding-inline: 0.75rem;
-    }
-
-    .blog-post-content {
-      font-size: 1.04rem;
-      line-height: 1.78;
-    }
-
-    .blog-post-footer > div {
-      align-items: flex-start;
-      flex-direction: column;
-    }
-  }
-  /* Rendered article: margin-ruled ledger */
-  .blog-post-page {
-    padding: clamp(2.25rem, 5vw, 4.5rem) clamp(1rem, 4vw, 3rem) clamp(4rem, 8vw, 7rem);
-  }
-
-  .blog-post-shell {
-    width: min(100%, 1200px);
-  }
-
-  .blog-post-breadcrumbs {
-    width: 100%;
-    margin-bottom: clamp(2rem, 4vw, 3.5rem);
-  }
-
-  .blog-post-breadcrumbs :global(nav) {
-    margin-bottom: 0;
-  }
-
-  .blog-post-breadcrumbs :global(ol) {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.01em;
-  }
-
-  .blog-post-breadcrumbs :global(a) {
-    color: var(--color-text-secondary);
-  }
-
-  .blog-post-breadcrumbs :global([aria-current='page']) {
-    color: var(--color-text-primary);
-  }
-
-  .blog-post-hero-image {
-    width: 100%;
-    max-width: 100%;
-    margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
-  }
-
-  .blog-post-hero-image :global(img) {
-    border-radius: 0;
-    background: var(--color-surface-raised);
-    box-shadow: none;
-  }
-
-  .blog-post-hero-image figcaption {
-    max-width: 74ch;
-    margin: 0.7rem 0 0;
-    color: var(--color-text-secondary);
-    font-size: 0.85rem;
-    line-height: 1.5;
-    text-align: left;
-  }
-
-  .blog-post-content {
-    width: min(100%, 74ch);
-    font-size: clamp(1.08rem, 0.3vw + 1rem, 1.2rem);
-    line-height: 1.82;
-  }
-
-  .blog-post-content :global(h2) {
-    margin-top: clamp(3.25rem, 7vw, 5rem);
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--color-card-border);
-    font-size: clamp(1.8rem, 2.6vw, 2.6rem);
-    letter-spacing: -0.02em;
-  }
-
-  .blog-post-content :global(h3) {
-    font-size: clamp(1.35rem, 1.8vw, 1.8rem);
-  }
-
-  .blog-post-content :global(blockquote) {
-    margin: 2.25rem 0;
-    border: 1px solid color-mix(in srgb, var(--color-accent) 28%, var(--color-card-border));
-    border-radius: 0;
-    background: color-mix(in srgb, var(--color-accent) 5%, transparent);
-  }
-
-  .blog-post-content :global(pre) {
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  .blog-post-content :global(table) {
-    border-radius: 0;
-  }
-
-  .blog-post-content :global(li),
-  .blog-post-content :global(a),
-  .blog-post-content :global(p code),
-  .blog-post-content :global(li code) {
-    overflow-wrap: anywhere;
-  }
-
-  .blog-post-content :global(p code),
-  .blog-post-content :global(li code) {
-    word-break: break-word;
-  }
-
-  .blog-post-footer {
-    width: min(100%, 74ch);
-    margin: clamp(3rem, 6vw, 4.5rem) auto 0;
-  }
-
   @media (min-width: 1024px) {
     /* Align the closing field with the prose column rather than re-centring it
-       in the shell, which left it ~120px left of the article body. Placed after
-       the rules above so it wins on source order, and scoped with :has() so
-       notes without a rail keep the centred treatment. */
+       in the shell, which left it ~120px left of the article body. */
     .blog-post-shell:has(.article-reading-layout--with-toc) .blog-post-footer,
     .blog-post-shell:has(.article-reading-layout--with-toc)
       :global(.blog-post-after .next-best-read),
@@ -882,101 +785,37 @@ const articleSchema = {
   }
 
   @media (max-width: 760px) {
+    .blog-post-page {
+      padding-inline: 0.75rem;
+    }
+
     .blog-post-content {
       font-size: 1.06rem;
       line-height: 1.78;
+    }
+
+    .blog-post-footer > div {
+      align-items: flex-start;
+      flex-direction: column;
     }
   }
 </style>
 
 <script>
-  const LANG_LABELS: Record<string, string> = {
-    ts: 'TypeScript',
-    typescript: 'TypeScript',
-    tsx: 'TSX',
-    js: 'JavaScript',
-    javascript: 'JavaScript',
-    jsx: 'JSX',
-    sh: 'Shell',
-    bash: 'Shell',
-    shell: 'Shell',
-    zsh: 'Shell',
-    yml: 'YAML',
-    yaml: 'YAML',
-    json: 'JSON',
-    css: 'CSS',
-    html: 'HTML',
-    sql: 'SQL',
-    md: 'Markdown',
-    mdx: 'MDX',
-    go: 'Go',
-    py: 'Python',
-    python: 'Python',
-    rs: 'Rust',
-    rust: 'Rust',
-    diff: 'Diff',
-    plaintext: 'Code',
-    text: 'Code',
-  };
-
-  function createSvg(paths: string[], size = 14) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('width', String(size));
-    svg.setAttribute('height', String(size));
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '2');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
-    for (const d of paths) {
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', d);
-      svg.appendChild(path);
-    }
-    return svg;
-  }
-
-  function enhanceArticleReading() {
+  function bindArticleReadingInteractions() {
     const prose = document.querySelector<HTMLElement>('.blog-post-content');
     if (!prose) return;
 
-    // 1. Add language bar + Copy button to fenced code blocks
-    prose.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
-      if (pre.dataset.codeEnhanced === 'true') return;
-      pre.dataset.codeEnhanced = 'true';
+    // 1. Bind Copy button on build-time .code-block wrappers
+    prose.querySelectorAll<HTMLButtonElement>('.code-block__copy').forEach((copyBtn) => {
+      if (copyBtn.dataset.bound === 'true') return;
+      copyBtn.dataset.bound = 'true';
 
-      const rawLang = (pre.dataset.language || 'plaintext').toLowerCase();
-      const langLabel = LANG_LABELS[rawLang] ?? rawLang;
-
-      const wrapper = document.createElement('div');
-      wrapper.className = 'code-block';
-
-      const bar = document.createElement('div');
-      bar.className = 'code-block__bar';
-      bar.setAttribute('data-pagefind-ignore', '');
-
-      const langSpan = document.createElement('span');
-      langSpan.className = 'code-block__lang';
-      langSpan.textContent = langLabel;
-
-      const copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.className = 'code-block__copy';
-      copyBtn.setAttribute('aria-label', `Copy ${langLabel} code`);
-      const copyIcon = createSvg([
-        'M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2',
-        'M10 2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z',
-      ]);
-      const copyLabel = document.createElement('span');
-      copyLabel.textContent = 'Copy';
-      copyBtn.append(copyIcon, copyLabel);
-
-      const status = document.createElement('span');
-      status.className = 'sr-only';
-      status.setAttribute('role', 'status');
-      status.setAttribute('aria-live', 'polite');
+      const wrapper = copyBtn.closest('.code-block');
+      const pre = wrapper?.querySelector<HTMLPreElement>('pre');
+      const copyLabel = copyBtn.querySelector<HTMLElement>('span');
+      const status = wrapper?.querySelector<HTMLElement>('.code-block__bar [role="status"]');
+      if (!pre || !copyLabel) return;
 
       let timer = 0;
       copyBtn.addEventListener('click', async () => {
@@ -986,37 +825,27 @@ const articleSchema = {
           await navigator.clipboard.writeText(text);
           copyBtn.dataset.copied = 'true';
           copyLabel.textContent = 'Copied';
-          status.textContent = 'Code copied to clipboard.';
+          if (status) status.textContent = 'Code copied to clipboard.';
         } catch {
           copyLabel.textContent = 'Copy failed';
-          status.textContent = 'Could not copy code.';
+          if (status) status.textContent = 'Could not copy code.';
         }
         timer = window.setTimeout(() => {
           delete copyBtn.dataset.copied;
           copyLabel.textContent = 'Copy';
-          status.textContent = '';
+          if (status) status.textContent = '';
         }, 2000);
       });
-
-      bar.append(langSpan, copyBtn, status);
-      pre.parentNode?.insertBefore(wrapper, pre);
-      wrapper.append(bar, pre);
     });
 
-    // 2. Add SVG-only permalink anchors to h2/h3 headings (zero text nodes so heading.textContent stays exact)
-    prose.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach((heading) => {
-      if (heading.dataset.anchorEnhanced === 'true') return;
-      heading.dataset.anchorEnhanced = 'true';
+    // 2. Bind click copy/scroll behavior on build-time .heading-anchor links
+    prose.querySelectorAll<HTMLAnchorElement>('.heading-anchor').forEach((anchor) => {
+      if (anchor.dataset.bound === 'true') return;
+      anchor.dataset.bound = 'true';
 
-      const id = heading.id;
-      const headingTitle = heading.textContent?.trim() ?? '';
-      const anchor = document.createElement('a');
-      anchor.className = 'heading-anchor';
-      anchor.href = `#${id}`;
-      anchor.setAttribute('aria-label', `Copy link to ${headingTitle}`);
-      anchor.appendChild(
-        createSvg(['M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71', 'M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'], 16),
-      );
+      const heading = anchor.closest<HTMLElement>('h2[id], h3[id]');
+      const id = heading?.id;
+      if (!heading || !id) return;
 
       let timer = 0;
       anchor.addEventListener('click', (event) => {
@@ -1031,11 +860,9 @@ const articleSchema = {
           delete anchor.dataset.copied;
         }, 1800);
       });
-
-      heading.appendChild(anchor);
     });
   }
 
-  document.addEventListener('astro:page-load', enhanceArticleReading);
-  enhanceArticleReading();
+  document.addEventListener('astro:page-load', bindArticleReadingInteractions);
+  bindArticleReadingInteractions();
 </script>

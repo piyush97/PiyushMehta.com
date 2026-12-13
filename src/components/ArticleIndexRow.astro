@@ -26,6 +26,7 @@ const formatDate = (dateString: string) =>
 <article
   class="editorial-article-row"
   data-post-card
+  data-slug={post.slug}
   data-title={post.title.toLowerCase()}
   data-excerpt={post.excerpt.toLowerCase()}
   data-categories={post.categories.join('|').toLowerCase()}

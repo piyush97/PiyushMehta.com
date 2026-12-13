@@ -33,6 +33,111 @@ test.describe('Frontend & UI/UX overhaul', () => {
     }
   });
 
+  test('command palette hides static links while typing, navigates Pagefind results, and bridges to Ask Piyush', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'desktop command palette keyboard navigation');
+    await page.route('**/pagefind/pagefind-ui.css', (route) =>
+      route.fulfill({ contentType: 'text/css', body: '' }),
+    );
+    await page.route('**/pagefind/pagefind-ui.js', (route) =>
+      route.fulfill({
+        contentType: 'application/javascript',
+        body: `window.PagefindUI = class {
+          constructor(opts) {
+            const mount = document.querySelector(opts.element);
+            const input = document.createElement('input');
+            input.className = 'pagefind-ui__search-input';
+            const results = document.createElement('div');
+            input.addEventListener('input', () => {
+              const q = input.value.trim();
+              results.replaceChildren();
+              if (!q) return;
+              const link = document.createElement('a');
+              link.className = 'pagefind-ui__result-link';
+              link.href = '/blog/rag-vs-long-context';
+              link.textContent = 'RAG vs Long Context';
+              results.appendChild(link);
+            });
+            mount.append(input, results);
+          }
+        };`,
+      }),
+    );
+
+    await page.goto('/');
+    await page.keyboard.press('/');
+    const dialog = page.locator('#command-palette');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('[data-search-quick]')).toBeVisible();
+
+    const input = dialog.locator('#site-search-input');
+    await input.fill('retrieval');
+
+    await expect(dialog.locator('[data-search-quick]')).toBeHidden();
+    const askRow = dialog.locator('[data-search-ask]');
+    await expect(askRow).toBeVisible();
+    await expect(askRow).toHaveAttribute('href', '/ask#q=retrieval');
+
+    // ArrowDown focuses the live Pagefind result first, then the Ask Piyush bridge
+    await page.keyboard.press('ArrowDown');
+    const firstResult = dialog.locator('.pagefind-ui__result-link').first();
+    await expect(firstResult).toBeFocused();
+    await expect(firstResult).toHaveAttribute('aria-selected', 'true');
+
+    await page.keyboard.press('ArrowDown');
+    await expect(askRow).toBeFocused();
+    await expect(askRow).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('article pages render build-time code/anchor chrome without JS and use compact footer', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto('/blog/building-mcp-server-typescript/');
+
+    const firstCodeBlock = page.locator('.blog-post-content .code-block').first();
+    await expect(firstCodeBlock).toBeVisible();
+    await expect(firstCodeBlock.locator('.code-block__lang')).not.toBeEmpty();
+    await expect(firstCodeBlock.locator('.code-block__copy')).toBeVisible();
+
+    const firstAnchor = page.locator('.blog-post-content h2[id] .heading-anchor').first();
+    await expect(firstAnchor).toHaveAttribute('href', /^#.+/);
+    expect(await firstAnchor.textContent()).toBe('');
+
+    await expect(page.locator('footer.site-footer--compact')).toBeVisible();
+    await expect(page.locator('footer.site-footer--compact h2')).toHaveCount(0);
+    await context.close();
+  });
+
+  test('bookmarking a post surfaces the Saved filter chip on /blog', async ({ page }) => {
+    await page.route('**/api/reactions*', async (route) => {
+      const req = route.request();
+      if (req.method() === 'POST') {
+        await route.fulfill({ json: { count: 1 } });
+        return;
+      }
+      await route.fulfill({ json: { like: 0, helpful: 0, insightful: 0, bookmark: 0 } });
+    });
+
+    await page.goto('/blog/rag-vs-long-context/', { waitUntil: 'networkidle' });
+    const bookmarkBtn = page.locator('.post-reactions button[data-reaction="bookmark"]');
+    await bookmarkBtn.click();
+    await expect(bookmarkBtn).toHaveAttribute('aria-pressed', 'true');
+
+    await page.goto('/blog/', { waitUntil: 'networkidle' });
+    const savedChip = page.locator('[data-filter-saved]');
+    await expect(savedChip).toBeVisible();
+    await expect(savedChip).toContainText('1');
+    await savedChip.click();
+    await expect(savedChip).toHaveAttribute('aria-pressed', 'true');
+    const visibleCards = page.locator('[data-post-card]:not([hidden])');
+    await expect(visibleCards).toHaveCount(1);
+    await expect(visibleCards.first()).toHaveAttribute('data-slug', 'rag-vs-long-context');
+  });
+
   test('blog empty state forwards query to /search?q=... and /search hydrates it', async ({ page }) => {
     await page.goto('/blog/');
     await page.locator('#blog-search').fill('zzzz-nonexistent-term');
