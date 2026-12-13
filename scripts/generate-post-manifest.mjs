@@ -94,21 +94,11 @@ const titlesManifest = `${JSON.stringify(
   2,
 )}\n`;
 
-const checkOnly = process.argv.includes('--check');
 const slugsStale = readCurrent(SLUGS_PATH) !== slugsManifest;
 const titlesStale = readCurrent(TITLES_PATH) !== titlesManifest;
 
-if (checkOnly) {
-  if (slugsStale || titlesStale) {
-    console.error('Published post manifest is stale. Run `bun run generate:posts`.');
-    process.exitCode = 1;
-  } else {
-    console.log(`✅ Published post manifest is current (${entries.length} posts)`);
-  }
-} else if (slugsStale || titlesStale) {
-  if (slugsStale) writeAtomically(SLUGS_PATH, slugsManifest);
-  if (titlesStale) writeAtomically(TITLES_PATH, titlesManifest);
-  console.log(`✅ Wrote published post manifest (${entries.length} posts)`);
-} else {
-  console.log(`✅ Published post manifest is current (${entries.length} posts)`);
-}
+if (slugsStale) writeAtomically(SLUGS_PATH, slugsManifest);
+if (titlesStale) writeAtomically(TITLES_PATH, titlesManifest);
+console.log(
+  `✅ ${slugsStale || titlesStale ? 'Wrote' : 'Current'}: published post manifest (${entries.length} posts)`,
+);

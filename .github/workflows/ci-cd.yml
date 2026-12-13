@@ -77,9 +77,6 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Verify post manifest
-        run: bun run check:posts
-
       - name: Build project
         run: bun run build
 

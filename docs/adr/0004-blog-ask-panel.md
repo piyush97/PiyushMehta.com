@@ -46,7 +46,7 @@ Post scope has its own Redis buckets, so it cannot spend the site-scope budget.
 
 - A cached summary costs one Redis read and no model call. A cold fill is one generation per note.
 - The post-sections artifact adds roughly 0.22MB gzipped to the Worker bundle (measured on the generated JSON alone). The design's 194KB figure was a bundle measurement and was not repeated here. `scripts/verify-release.mjs` fails the release when the gzipped server bundle exceeds 2.5MB.
-- `scripts/build.mjs` fails when the committed `post-sections.json` is not byte-identical to what the MDX produces.
+- `post-sections.json` is gitignored and regenerated from the MDX by `scripts/prepare-content.mjs` before every dev server, check, unit test run and build, so it cannot drift. (It was originally committed and byte-checked.)
 - Notes that embed MDX components lose that rendered content in the context, because source text cannot reveal it. Prose, headings and code are preserved.
 - A reader cannot ask about a note that is not published; the slug only selects from the server's own artifacts.
 
