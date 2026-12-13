@@ -26,6 +26,10 @@ describe('llms.txt surface', () => {
     assert.match(route, /generateCanonicalUrl\(path, site\)/);
   });
 
+  it('advertises static Markdown article endpoints', () => {
+    assert.match(route, /Append `\.md` to any `\/blog\/<slug>` URL/);
+  });
+
   it('is advertised from robots.txt', () => {
     assert.match(read('src/pages/robots.txt.js'), /\/llms\.txt/);
   });

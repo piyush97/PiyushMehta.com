@@ -3,8 +3,12 @@
 // so the prerendered pages that embed it stay static.
 import publishedPostTitles from '../data/published-post-titles.json';
 import SectionHeader from './SectionHeader.astro';
-import { WINDOW_DAYS, readPostViewTotals } from '../utils/conversions';
-import { toPublishedPostSlug } from '../utils/published-posts';
+import { WINDOW_DAYS } from '../utils/conversions';
+import {
+  MOST_READ_CACHE_MAX_AGE,
+  loadMostReadPosts,
+  type MostReadCache,
+} from '../utils/most-read';
 import { redis } from '../utils/redis';
 
 interface Props {
@@ -12,29 +16,22 @@ interface Props {
 }
 
 const { limit = 5 } = Astro.props;
+const cache =
+  typeof caches === 'undefined'
+    ? undefined
+    : (caches as unknown as { default: MostReadCache }).default;
 
-let posts: { slug: string; title: string }[] = [];
-if (redis) {
-  try {
-    const totals = await readPostViewTotals(redis);
-    const bySlug = new Map(
-      Object.entries(publishedPostTitles).map(([slug, title]) => [slug, { slug, title }]),
-    );
-    // Stored slugs are raw client strings: normalise, merge variants, drop removed posts.
-    const views = new Map<string, number>();
-    for (const { slug, current } of totals) {
-      const key = toPublishedPostSlug(slug);
-      if (current > 0 && bySlug.has(key)) views.set(key, (views.get(key) ?? 0) + current);
-    }
-    posts = [...views]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, limit)
-      .map(([key]) => bySlug.get(key)!);
-    // Cache only successful reads so a store outage is never pinned at the edge.
-    Astro.response.headers.set('Cache-Control', 'public, max-age=600');
-  } catch (err) {
-    console.error('[most-read] post view read failed:', (err as Error)?.name);
-  }
+const { posts, ok } = await loadMostReadPosts({
+  store: redis,
+  titles: publishedPostTitles,
+  limit,
+  cache,
+  url: Astro.url,
+  locals: Astro.locals,
+});
+if (ok) {
+  // Cache only successful reads so a store outage is never pinned at the edge.
+  Astro.response.headers.set('Cache-Control', `public, max-age=${MOST_READ_CACHE_MAX_AGE}`);
 }
 ---
 

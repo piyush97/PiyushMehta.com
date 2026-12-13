@@ -54,3 +54,8 @@
 /_chat/*
   Cache-Control: public, max-age=300
   X-Robots-Tag: noindex
+
+/blog/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600
+  X-Robots-Tag: noindex

@@ -55,6 +55,7 @@ export async function GET(context: { site?: URL }) {
   const body = [
     `# ${SITE_NAME}`,
     `> ${SUMMARY}`,
+    'Append `.md` to any `/blog/<slug>` URL for clean static Markdown.',
     `## Pages\n\n${pages.map(([path, title, description]) => line(url(path), title, description)).join('\n')}`,
     ...seriesSections,
     `## Posts\n\n${otherPosts.map(postLine).join('\n')}`,

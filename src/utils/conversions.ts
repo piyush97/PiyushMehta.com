@@ -72,9 +72,13 @@ export async function recordPostView(
   if (!store) return;
   try {
     const key = postViewDayKey(slug, now);
-    if ((await store.incr(key)) === 1) await store.expire(key, TTL_SECONDS);
-    await store.sadd(POST_VIEW_SLUGS_KEY, slug);
-    await store.expire(POST_VIEW_SLUGS_KEY, POST_VIEW_REGISTRY_TTL_SECONDS);
+    if ((await store.incr(key)) === 1) {
+      await Promise.all([
+        store.expire(key, TTL_SECONDS),
+        store.sadd(POST_VIEW_SLUGS_KEY, slug),
+        store.expire(POST_VIEW_SLUGS_KEY, POST_VIEW_REGISTRY_TTL_SECONDS),
+      ]);
+    }
   } catch (err) {
     console.warn('[conversions] post view write failed:', (err as Error)?.name);
   }
@@ -113,18 +117,18 @@ export interface PostViewTotals {
   previous: number;
 }
 
-/** Per-post totals for the last WINDOW_DAYS (today included) and the window before it. Throws on store failure. */
+/** Per-post totals for the last WINDOW_DAYS (today included) and optionally the window before it. Throws on store failure. */
 export async function readPostViewTotals(
   store: PostViewStore,
   now = new Date(),
+  options: { includePrevious?: boolean } = {},
 ): Promise<PostViewTotals[]> {
+  const { includePrevious = true } = options;
   const members = (await store.smembers?.(POST_VIEW_SLUGS_KEY)) ?? [];
   const slugs = [...new Set(members.filter((m): m is string => typeof m === 'string'))];
   if (slugs.length === 0) return [];
-  const days = Array.from(
-    { length: WINDOW_DAYS * 2 },
-    (_, i) => new Date(now.getTime() - i * DAY_MS),
-  );
+  const dayCount = includePrevious ? WINDOW_DAYS * 2 : WINDOW_DAYS;
+  const days = Array.from({ length: dayCount }, (_, i) => new Date(now.getTime() - i * DAY_MS));
   const keys = slugs.flatMap((slug) => days.map((d) => postViewDayKey(slug, d)));
   const values = await store.mget(...keys);
   return slugs
@@ -133,7 +137,7 @@ export async function readPostViewTotals(
       return {
         slug,
         current: sum(slice.slice(0, WINDOW_DAYS)),
-        previous: sum(slice.slice(WINDOW_DAYS)),
+        previous: includePrevious ? sum(slice.slice(WINDOW_DAYS)) : 0,
       };
     })
     .sort((a, b) => b.current - a.current || (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));

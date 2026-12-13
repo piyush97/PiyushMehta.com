@@ -79,13 +79,54 @@ describe('conversions', () => {
     assert.equal(postViewDayKey('hello-world', NOW), 'conv:post_view:hello-world:2026-10-28');
   });
 
-  it('records a post view and registers the slug', async () => {
-    const store = memoryStore();
+  it('records a post view and registers the slug only on the first daily increment', async () => {
+    const base = memoryStore();
+    let saddCalls = 0;
+    let expireCalls = 0;
+    const store = {
+      ...base,
+      async sadd(key: string, member: string) {
+        saddCalls++;
+        return base.sadd(key, member);
+      },
+      async expire(key: string, seconds: number) {
+        expireCalls++;
+        return base.expire(key, seconds);
+      },
+    };
     await recordPostView(store, 'hello-world', NOW);
-    assert.equal(store.data.get(postViewDayKey('hello-world', NOW)), 1);
-    assert.equal(store.ttl.get(postViewDayKey('hello-world', NOW)), 60 * 86_400);
-    assert.equal(store.ttl.get(POST_VIEW_SLUGS_KEY), POST_VIEW_REGISTRY_TTL_SECONDS);
-    assert.deepEqual(await store.smembers(POST_VIEW_SLUGS_KEY), ['hello-world']);
+    assert.equal(saddCalls, 1);
+    assert.equal(expireCalls, 2);
+
+    await recordPostView(store, 'hello-world', NOW);
+    assert.equal(base.data.get(postViewDayKey('hello-world', NOW)), 2);
+    assert.equal(saddCalls, 1);
+    assert.equal(expireCalls, 2);
+    assert.equal(base.ttl.get(postViewDayKey('hello-world', NOW)), 60 * 86_400);
+    assert.equal(base.ttl.get(POST_VIEW_SLUGS_KEY), POST_VIEW_REGISTRY_TTL_SECONDS);
+    assert.deepEqual(await base.smembers(POST_VIEW_SLUGS_KEY), ['hello-world']);
+  });
+
+  it('supports querying only the current 28-day window when previous totals are unneeded', async () => {
+    const base = memoryStore();
+    let mgetKeyCount = 0;
+    const store = {
+      ...base,
+      async mget(...keys: string[]) {
+        mgetKeyCount = keys.length;
+        return base.mget(...keys);
+      },
+    };
+    await recordPostView(store, 'hello-world', NOW);
+    await recordPostView(store, 'hello-world', daysAgo(29));
+
+    const currentOnly = await readPostViewTotals(store, NOW, { includePrevious: false });
+    assert.equal(mgetKeyCount, 28);
+    assert.deepEqual(currentOnly, [{ slug: 'hello-world', current: 1, previous: 0 }]);
+
+    const bothWindows = await readPostViewTotals(store, NOW);
+    assert.equal(mgetKeyCount, 56);
+    assert.deepEqual(bothWindows, [{ slug: 'hello-world', current: 1, previous: 1 }]);
   });
 
   it('never throws when the post view store fails or is missing', async () => {

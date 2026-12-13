@@ -8,7 +8,7 @@ import {
 } from '@/utils/conversions';
 import { createRatelimit, getClientIp, limitOrUnavailable, reactionRedis } from '@/utils/redis';
 import { isAllowedFormOrigin } from '@/utils/request-security';
-import { isPublishedPostSlug } from '@/utils/published-posts';
+import { isPublishedPostSlug, toPublishedPostSlug } from '@/utils/published-posts';
 
 export const prerender = false;
 
@@ -50,7 +50,8 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
   const limitError = await limitOrUnavailable(ratelimit, ip);
   if (limitError) return limitError;
 
-  if (isPostView) runInBackground(locals, recordPostView(reactionRedis, post as string));
+  if (isPostView)
+    runInBackground(locals, recordPostView(reactionRedis, toPublishedPostSlug(post as string)));
   else if (isClientEvent(event)) runInBackground(locals, recordConversion(reactionRedis, event));
   return status(204);
 };
