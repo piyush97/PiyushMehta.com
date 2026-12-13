@@ -97,6 +97,9 @@ const sortOptions = [
   <div class="empty-state" data-empty-state hidden>
     <h3>No matching writing found.</h3>
     <p>Try a broader query or reset the filters.</p>
+    <p class="empty-state__actions">
+      <a class="empty-state__search" href="/search" data-fulltext-search>Search inside full article text →</a>
+    </p>
   </div>
 
   <div class="writing-list" data-writing-list>
@@ -123,6 +126,7 @@ const sortOptions = [
       const resultTotal = root.querySelector<HTMLElement>('[data-result-total]');
       const activeFilters = root.querySelector<HTMLElement>('[data-active-filters]');
       const emptyState = root.querySelector<HTMLElement>('[data-empty-state]');
+      const fulltextSearch = root.querySelector<HTMLAnchorElement>('[data-fulltext-search]');
       const loadMore = root.querySelector<HTMLButtonElement>('[data-load-more]');
       const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-post-card]'));
 
@@ -218,6 +222,9 @@ const sortOptions = [
         resultCount.textContent = String(revealedCount);
         if (resultTotal) resultTotal.textContent = String(visibleCount);
         emptyState.hidden = visibleCount > 0;
+        if (fulltextSearch) {
+          fulltextSearch.href = query ? `/search?q=${encodeURIComponent(query)}` : '/search';
+        }
         list.hidden = visibleCount === 0;
         renderActiveFilters(activeFilters, query, selectedCategory);
         reset.hidden = !query && selectedCategory === 'all' && sort.value === DEFAULT_SORT;

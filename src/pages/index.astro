@@ -52,6 +52,7 @@ const portraitSizes =
   preloadImage={speakerPhotoAvif1280.src}
   preloadImageSrcset={portraitAvifSrcset}
   preloadImageSizes={portraitSizes}
+  compactFooter
 >
   <div class="home" data-home-ledger>
     <HomeHeroLedger
@@ -67,7 +68,14 @@ const portraitSizes =
     <HomeRecentWriting posts={latestPosts} />
 
     <div class="most-read-slot">
-      <MostRead server:defer />
+      <MostRead server:defer>
+        <div slot="fallback" class="most-read-fallback" aria-hidden="true">
+          <div class="most-read-fallback__head"></div>
+          <div class="most-read-fallback__rows">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+      </MostRead>
     </div>
 
     <div class="subscribe-band">
@@ -82,6 +90,7 @@ const portraitSizes =
 
 <style>
   .home {
+    --home-shell: min(1120px, calc(100% - clamp(2rem, 5vw, 3rem)));
     --home-paper: var(--color-bg);
     --home-paper-deep: var(--color-surface-raised);
     --home-ink: var(--color-text-primary);
@@ -104,8 +113,32 @@ const portraitSizes =
   /* Same column as .notebook / .contact. Padding and rule sit on the island output so an
      empty island (no Redis, no views) adds no gap. */
   .most-read-slot {
-    width: min(1240px, calc(100% - 3rem));
+    width: var(--home-shell);
     margin-inline: auto;
+  }
+
+  .most-read-fallback {
+    padding-block: clamp(5rem, 9vw, 8rem);
+    border-top: 1px solid var(--home-rule);
+  }
+
+  .most-read-fallback__head {
+    height: clamp(3rem, 5vw, 5rem);
+    margin-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  .most-read-fallback__rows {
+    display: grid;
+    border-block: 1px solid var(--home-rule);
+  }
+
+  .most-read-fallback__rows span {
+    height: 3.5rem;
+    border-top: 1px solid var(--home-rule);
+  }
+
+  .most-read-fallback__rows span:first-child {
+    border-top: 0;
   }
 
   .most-read-slot :global(.most-read) {
@@ -116,7 +149,7 @@ const portraitSizes =
   /* The island ships the shared SectionHeader; lay it out like .section-intro (folio | title). */
   .most-read-slot :global(.section-heading) {
     display: grid;
-    grid-template-columns: 0.65fr 1.5fr 1fr;
+    grid-template-columns: 0.55fr 1.55fr 0.9fr;
     gap: clamp(1.5rem, 4vw, 4rem);
     align-items: start;
     max-width: none;
@@ -136,7 +169,7 @@ const portraitSizes =
   .most-read-slot :global(.section-heading > h2) {
     max-width: none;
     /* Match the sibling section titles, which take the base heading colour. */
-    color: var(--color-light-100);
+    color: var(--home-ink);
     font-family: var(--font-sans);
     font-size: clamp(2.8rem, 5vw, 5rem);
     line-height: 0.98;
@@ -151,7 +184,7 @@ const portraitSizes =
   /* The subscribe band already draws its own top rule; drop the form's boxed rules here so the
      band is not a stack of hairlines with an empty strip before the next section. */
   .subscribe-band {
-    width: min(1240px, calc(100% - clamp(2rem, 5vw, 3rem)));
+    width: var(--home-shell);
     margin-inline: auto;
     padding-block: clamp(3rem, 6vw, 4.5rem);
     border-top: 1px solid var(--home-rule);
@@ -170,10 +203,6 @@ const portraitSizes =
   }
 
   @media (max-width: 640px) {
-    .most-read-slot {
-      width: min(100% - 2rem, 1240px);
-    }
-
     .most-read-slot :global(.section-heading) {
       grid-template-columns: 1fr;
       gap: 1.25rem;

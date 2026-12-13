@@ -112,8 +112,12 @@ export default defineConfig({
       ],
     }),
     shikiConfig: {
-      theme: 'github-dark-dimmed',
-      wrap: true,
+      themes: {
+        light: 'github-light',
+        dark: 'github-dark-dimmed',
+      },
+      defaultColor: 'dark',
+      wrap: false,
     },
   },
   vite: {

@@ -1,5 +1,5 @@
 .notebook {
-  width: min(1240px, calc(100% - 3rem));
+  width: var(--home-shell, min(1120px, calc(100% - clamp(2rem, 5vw, 3rem))));
   margin-inline: auto;
   padding-block: clamp(4.5rem, 9vw, 8.5rem);
   border-top: 1px solid var(--home-rule);
@@ -17,7 +17,7 @@
 
 .section-intro {
   display: grid;
-  grid-template-columns: 0.5fr 1.6fr 0.8fr;
+  grid-template-columns: 0.55fr 1.55fr 0.9fr;
   gap: clamp(2rem, 5vw, 5rem);
   align-items: start;
 }
@@ -139,10 +139,6 @@
 }
 
 @media (max-width: 640px) {
-  .notebook {
-    width: min(100% - 2rem, 1240px);
-  }
-
   .section-intro {
     grid-template-columns: 1fr;
     gap: 1.25rem;

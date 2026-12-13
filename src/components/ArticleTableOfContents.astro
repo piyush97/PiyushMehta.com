@@ -60,12 +60,6 @@ const { headings } = Astro.props;
         target?.scrollIntoView({ block: 'start' });
       };
 
-      link.addEventListener('pointerdown', (event) => {
-        if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-          scrollToTarget();
-        }
-      });
-
       link.addEventListener('click', (event) => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
@@ -73,6 +67,10 @@ const { headings } = Astro.props;
         if (target === null) return;
 
         event.preventDefault();
+        const mobileDetails = link.closest('details[data-article-toc="mobile"]');
+        if (mobileDetails instanceof HTMLDetailsElement) {
+          mobileDetails.open = false;
+        }
         window.history.pushState(null, '', link.hash);
         scrollToTarget();
       });

@@ -267,13 +267,13 @@ const featuredStudies = caseStudies.slice(0, 3);
     border: 1px solid var(--color-card-border);
     background: var(--color-accent);
     padding: clamp(1.5rem, 4vw, 3rem);
-    color: var(--color-darker);
+    color: var(--color-accent-foreground);
   }
 
   .accent-cta h2 {
     max-width: 12ch;
     margin: 0;
-    color: var(--color-darker);
+    color: var(--color-accent-foreground);
     font-size: clamp(2.2rem, 4.5vw, 3.6rem);
     line-height: 1;
   }
@@ -284,13 +284,13 @@ const featuredStudies = caseStudies.slice(0, 3);
   }
 
   .accent-cta .eyebrow {
-    color: var(--color-darker);
+    color: var(--color-accent-foreground);
   }
 
   .writing-list {
     display: grid;
     gap: 0;
-    border-block: 1px solid rgba(0, 0, 0, 0.2);
+    border-block: 1px solid color-mix(in srgb, var(--color-accent-foreground) 25%, transparent);
   }
 
   .writing-list a {
@@ -299,9 +299,9 @@ const featuredStudies = caseStudies.slice(0, 3);
     gap: 0.4rem 1rem;
     align-items: center;
     min-height: 4.5rem;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-accent-foreground) 25%, transparent);
     padding: 0.8rem 0;
-    color: var(--color-darker);
+    color: var(--color-accent-foreground);
     text-decoration: none;
   }
 

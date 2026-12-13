@@ -1,5 +1,6 @@
 ---
 import { videoHighlights, writingHighlights } from '../data/portfolio';
+import PageMasthead from '../components/PageMasthead.astro';
 import Layout from '../layouts/Layout.astro';
 
 export const prerender = true;
@@ -12,16 +13,18 @@ export const prerender = true;
 >
   <section class="page-hero" data-pagefind-body>
     <div class="page-hero__copy">
-      <p class="eyebrow">Videos and workshops</p>
-      <h1 data-pagefind-meta="title">Technical teaching, kept practical.</h1>
-      <p class="lede">
-        A small library from developer education work. Same through-line as portfolio: explain
-        system, show tradeoff, make next step easier to take.
-      </p>
-      <div class="actions">
-        <a class="btn-primary" href="https://youtube.com/@CoderWhoKnows">Open YouTube</a>
-        <a class="btn-secondary" href="/blog">Read writing</a>
-      </div>
+      <PageMasthead
+        class="videos-masthead"
+        eyebrow="Videos and workshops"
+        title="Technical teaching, kept practical."
+        description="A small library from developer education work. Same through-line as portfolio: explain system, show tradeoff, make next step easier to take."
+        pagefindTitle="title"
+      >
+        <div class="actions">
+          <a class="btn-primary" href="https://youtube.com/@CoderWhoKnows">Open YouTube</a>
+          <a class="btn-secondary" href="/blog">Read writing</a>
+        </div>
+      </PageMasthead>
     </div>
 
     <aside class="principle-panel">
@@ -99,17 +102,15 @@ export const prerender = true;
     text-transform: uppercase;
   }
 
-  h1,
+  .page-hero__copy :global(.videos-masthead) {
+    --masthead-title-max: 16ch;
+    --masthead-description-max: 44rem;
+  }
+
   h2 {
     margin: 0;
     color: var(--color-text-primary);
     letter-spacing: 0;
-  }
-
-  h1 {
-    max-width: 10ch;
-    font-size: clamp(3.2rem, 8vw, 5.4rem);
-    line-height: 1.02;
   }
 
   .accent-cta h2 {
@@ -117,18 +118,11 @@ export const prerender = true;
     line-height: 1.05;
   }
 
-  .lede,
   .principle-panel p,
   .video-card p,
   .accent-cta p {
     color: var(--color-text-secondary);
     line-height: 1.75;
-  }
-
-  .lede {
-    max-width: 44rem;
-    margin: 1.35rem 0 0;
-    font-size: 1.15rem;
   }
 
   .actions {
@@ -224,7 +218,7 @@ export const prerender = true;
   .accent-cta p,
   .writing-list a,
   .writing-list span {
-    color: var(--color-darker);
+    color: var(--color-accent-foreground);
   }
 
   .writing-list {
@@ -234,7 +228,7 @@ export const prerender = true;
 
   .writing-list a {
     display: block;
-    border: 1px solid rgba(0, 0, 0, 0.18);
+    border: 1px solid color-mix(in srgb, var(--color-accent-foreground) 25%, transparent);
     padding: 1rem;
     font-weight: 800;
     text-decoration: none;

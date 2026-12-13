@@ -6,8 +6,19 @@ export interface Props {
   date?: Date;
   tags?: string[];
   url?: string;
+  showDate?: boolean;
+  showReadingTime?: boolean;
 }
-const { title, author, readingTime, date, tags = [], url = Astro.url.toString() } = Astro.props;
+const {
+  title,
+  author,
+  readingTime,
+  date,
+  tags = [],
+  url = Astro.url.toString(),
+  showDate = true,
+  showReadingTime = true,
+} = Astro.props;
 const shareLinks = [
   { name: 'LinkedIn', url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
   { name: 'X / Twitter', url: `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}` },
@@ -21,8 +32,8 @@ const shareLinks = [
   <div class="article-meta__line">
     <div class="article-meta__byline">
       {author && <span itemprop="author" itemscope itemtype="https://schema.org/Person"><span itemprop="name">{author}</span></span>}
-      {date && <time itemprop="datePublished" datetime={date.toISOString()}>{date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}</time>}
-      {readingTime && <span>{readingTime} min read</span>}
+      {showDate && date && <time itemprop="datePublished" datetime={date.toISOString()}>{date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}</time>}
+      {showReadingTime && readingTime && <span>{readingTime} min read</span>}
     </div>
     <details class="article-share">
       <summary>Share <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V3m-5 5 5-5 5 5M5 14v6h14v-6" /></svg></summary>

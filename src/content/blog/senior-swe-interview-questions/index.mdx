@@ -120,7 +120,7 @@ HyperLogLog is a probabilistic algorithm, invented by Philippe Flajolet in 2007,
 
 Let that sink in: 1.5 KB can count 1 billion unique items with about 2% error.
 
-<div className="border border-accent/40 my-6 bg-light-700 p-4 rounded-lg">
+<div className="border border-accent/40 my-6 bg-surface-raised p-4 rounded-lg">
   <h4 className="font-bold text-accent">What HyperLogLog gives you:</h4>
   <ul className="mt-2 space-y-1 text-text-secondary">
     <li>Fixed memory: 1.5 KB whether you're counting 1,000 or 1,000,000,000 unique items</li>
@@ -151,7 +151,7 @@ HyperLogLog replaces coin flips with hash functions:
 
 5. Apply the magic constant. Multiply by α_m ≈ 0.7213 / (1 + 1.079 / m), where `m` is the number of registers. This constant, roughly 0.794 for typical register counts, corrects for the bias in using the harmonic mean. This is the "magic" that makes HyperLogLog work.
 
-<div className="bg-light-700 border border-card-border p-4 rounded-lg my-6">
+<div className="bg-surface-raised border border-card-border p-4 rounded-lg my-6">
   <h4 className="font-bold mb-2 text-text-primary">HashSet vs HyperLogLog — Real Numbers</h4>
   <ul className="space-y-1 text-text-secondary">
     <li>HashSet (100M UUIDs): ~3.6 GB per instance, O(n) memory growth</li>

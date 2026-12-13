@@ -8,6 +8,7 @@ import {
   resumeSkillGroups,
 } from '../data/portfolio';
 import AskLink from '../components/AskLink.astro';
+import PageMasthead from '../components/PageMasthead.astro';
 import Layout from '../layouts/Layout.astro';
 
 export const prerender = true;
@@ -20,26 +21,26 @@ export const prerender = true;
 >
   <section class="resume-hero">
     <div class="resume-hero__copy">
-      <p class="eyebrow" data-hero-eyebrow>Resume</p>
-      <h1 data-hero-title>Senior software engineer for AI workflows, web platforms, and durable systems.</h1>
-      <p class="lede">
-        This page is written for engineering leaders doing a quick diligence pass. It keeps the
-        signal high: scope, outcomes, stack judgment, and the kinds of systems I like owning.
-      </p>
-      <div class="resume-actions">
-        <a class="btn-primary" href="/projects">Review case studies</a>
-        <a class="btn-secondary" href="/contact-me">Start a conversation</a>
-        <a
-          class="btn-ghost resume-download"
-          href="/resume.pdf"
-          download="piyush-mehta-resume.pdf"
-          data-conversion="resume_download"
-          aria-label="Download resume as PDF"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download PDF
-        </a>
-      </div>
+      <PageMasthead
+        class="resume-masthead"
+        eyebrow="Resume"
+        title="Senior software engineer for AI workflows, web platforms, and durable systems."
+        description="This page is written for engineering leaders doing a quick diligence pass. It keeps the signal high: scope, outcomes, stack judgment, and the kinds of systems I like owning."
+      >
+        <div class="resume-actions">
+          <a class="btn-primary" href="/projects">Review case studies</a>
+          <a class="btn-secondary" href="/contact-me">Start a conversation</a>
+          <a
+            class="btn-ghost resume-download"
+            href="/resume.pdf"
+            download="piyush-mehta-resume.pdf"
+            data-conversion="resume_download"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download resume as PDF
+          </a>
+        </div>
+      </PageMasthead>
     </div>
 
     <aside class="resume-summary" aria-label="Resume quick facts">
@@ -151,10 +152,9 @@ export const prerender = true;
         href="/resume.pdf"
         download="piyush-mehta-resume.pdf"
         data-conversion="resume_download"
-        aria-label="Download resume as PDF"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Download PDF
+        Download resume as PDF
       </a>
     </div>
   </section>
@@ -186,7 +186,11 @@ export const prerender = true;
     text-transform: uppercase;
   }
 
-  .resume-hero h1,
+  .resume-hero__copy :global(.resume-masthead) {
+    --masthead-title-max: 20ch;
+    --masthead-description-max: 44rem;
+  }
+
   .section-heading h2,
   .resume-cta h2 {
     margin: 0;
@@ -195,26 +199,11 @@ export const prerender = true;
     letter-spacing: 0;
   }
 
-  .resume-hero h1 {
-    /* 11ch was sized for a three-word headline; this one runs 12 words and
-       wrapped to eight lines at 84px. Fit the copy, not the rule. */
-    max-width: 20ch;
-    font-size: clamp(2.5rem, 3.8vw, 3.5rem);
-  }
-
-  .lede,
   .section-heading p,
   .timeline-card__summary,
   .info-card p,
   .resume-cta p + h2 {
     color: var(--color-text-secondary);
-  }
-
-  .lede {
-    max-width: 44rem;
-    margin: 1.35rem 0 0;
-    font-size: 1.15rem;
-    line-height: 1.8;
   }
 
   .resume-actions {

@@ -115,6 +115,66 @@ function Step({
   );
 }
 
+function EvidenceSteps({
+  trace,
+  hasText,
+  isLive,
+}: {
+  trace?: ChatTrace;
+  hasText: boolean;
+  isLive: boolean;
+}) {
+  const refused = trace?.verdict === 'refused';
+  const answeredNow = trace?.verdict === 'answered';
+  return (
+    <>
+      <ol className="ask-steps">
+        <Step
+          state={trace || hasText ? 'done' : 'active'}
+          label="Scope"
+          detail={trace ? SCOPE_LABEL[trace.scope] : undefined}
+        />
+        <Step
+          state={refused ? 'idle' : trace ? 'done' : 'idle'}
+          label="Retrieval"
+          detail={trace ? `${trace.sources} ${trace.sources === 1 ? 'page' : 'pages'}` : undefined}
+        />
+        <Step
+          state={
+            refused ? 'idle' : isLive ? 'active' : answeredNow && trace?.provider ? 'done' : 'idle'
+          }
+          label="Answer"
+          detail={trace?.provider}
+        />
+        <Step
+          state={
+            trace?.guard === 'blocked'
+              ? 'blocked'
+              : trace?.guard === 'passed'
+                ? 'done'
+                : isLive
+                  ? 'active'
+                  : 'idle'
+          }
+          label="Output guard"
+          detail={trace?.guard}
+        />
+      </ol>
+      {trace?.verdict === 'interrupted' && (
+        <p className="ask__rail-note">
+          This answer stopped before it finished, so no sources are cited. Ask again for a complete
+          answer.
+        </p>
+      )}
+      {refused && (
+        <p className="ask__rail-note">
+          The classifier judged this outside what the assistant covers, so no answer was generated.
+        </p>
+      )}
+    </>
+  );
+}
+
 export default function AskPiyush({ siteKey }: { siteKey: string }) {
   const {
     messages,
@@ -163,9 +223,16 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
 
   useEffect(() => {
     const el = logRef.current;
-    if (!el) return;
-    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 160;
-    if (nearBottom || status === 'submitted') el.scrollTo({ top: el.scrollHeight });
+    if (!el || messages.length === 0) return;
+    const rect = el.getBoundingClientRect();
+    const nearBottom = rect.bottom - window.innerHeight < 180;
+    if (nearBottom || status === 'submitted') {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({
+        top: Math.max(0, rect.bottom + window.scrollY - window.innerHeight + 140),
+        behavior: reduced ? 'auto' : 'smooth',
+      });
+    }
   }, [messages, status]);
 
   function submit(text: string) {
@@ -181,8 +248,6 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
   }
 
   const t = activeParts?.trace;
-  const refused = t?.verdict === 'refused';
-  const answeredNow = t?.verdict === 'answered';
 
   return (
     <section className="ask" aria-label="Ask Piyush">
@@ -271,6 +336,26 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
                       </li>
                     ))}
                   </ul>
+                )}
+                {trace && (
+                  <details className="ask__mobile-evidence">
+                    <summary>
+                      <span>Evidence</span>
+                      <span>
+                        {trace.sources > 0
+                          ? `${trace.sources} ${trace.sources === 1 ? 'source' : 'sources'}`
+                          : SCOPE_LABEL[trace.scope]}
+                        {trace.guard ? ` · ${trace.guard}` : ''}
+                      </span>
+                    </summary>
+                    <div className="ask__mobile-evidence__body">
+                      <EvidenceSteps
+                        trace={trace}
+                        hasText={Boolean(text)}
+                        isLive={m.id === liveId}
+                      />
+                    </div>
+                  </details>
                 )}
                 {trace?.verdict === 'answered' && messages[i - 1]?.role === 'user' && (
                   <a
@@ -368,10 +453,6 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
                 {input.length}/{MAX}
               </span>
             </p>
-            <label className="ask__genui" title="Render answers as structured cards (experimental)">
-              <input type="checkbox" checked={genui} onChange={(e) => setGenui(e.target.checked)} />
-              Cards
-            </label>
             <div className="ask__buttons">
               {messages.length > 0 && !busy && (
                 <button
@@ -406,6 +487,13 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
               )}
             </div>
           </div>
+          <details className="ask__prefs">
+            <summary>Display options</summary>
+            <label className="ask__genui" title="Render answers as structured cards (experimental)">
+              <input type="checkbox" checked={genui} onChange={(e) => setGenui(e.target.checked)} />
+              Structured cards (experimental)
+            </label>
+          </details>
         </form>
       </div>
 
@@ -418,56 +506,7 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
           </p>
         ) : (
           <>
-            <ol className="ask-steps">
-              <Step
-                state={t || activeParts?.text ? 'done' : 'active'}
-                label="Scope"
-                detail={t ? SCOPE_LABEL[t.scope] : undefined}
-              />
-              <Step
-                state={refused ? 'idle' : t ? 'done' : 'idle'}
-                label="Retrieval"
-                detail={t ? `${t.sources} ${t.sources === 1 ? 'page' : 'pages'}` : undefined}
-              />
-              <Step
-                state={
-                  refused
-                    ? 'idle'
-                    : activeIsLive
-                      ? 'active'
-                      : answeredNow && t?.provider
-                        ? 'done'
-                        : 'idle'
-                }
-                label="Answer"
-                detail={t?.provider}
-              />
-              <Step
-                state={
-                  t?.guard === 'blocked'
-                    ? 'blocked'
-                    : t?.guard === 'passed'
-                      ? 'done'
-                      : activeIsLive
-                        ? 'active'
-                        : 'idle'
-                }
-                label="Output guard"
-                detail={t?.guard}
-              />
-            </ol>
-            {t?.verdict === 'interrupted' && (
-              <p className="ask__rail-note">
-                This answer stopped before it finished, so no sources are cited. Ask again for a
-                complete answer.
-              </p>
-            )}
-            {refused && (
-              <p className="ask__rail-note">
-                The classifier judged this outside what the assistant covers, so no answer was
-                generated.
-              </p>
-            )}
+            <EvidenceSteps trace={t} hasText={Boolean(activeParts?.text)} isLive={activeIsLive} />
             {activeParts && activeParts.sources.length > 0 && (
               <>
                 <h3>Read the source</h3>
@@ -485,6 +524,12 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
             )}
           </>
         )}
+        <div className="ask__rail-prefs">
+          <label className="ask__genui" title="Render answers as structured cards (experimental)">
+            <input type="checkbox" checked={genui} onChange={(e) => setGenui(e.target.checked)} />
+            Structured cards (experimental)
+          </label>
+        </div>
       </aside>
       <div ref={turnstileHost} className="ask__turnstile" />
     </section>

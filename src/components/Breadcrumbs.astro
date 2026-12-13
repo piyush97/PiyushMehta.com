@@ -48,6 +48,16 @@ breadcrumbItems.push({
   url: url,
 });
 
+const toRelativeHref = (value: string) => {
+  try {
+    const parsed = new URL(value, 'https://piyushmehta.com');
+    const clean = parsed.pathname.replace(/\/+$/, '');
+    return clean === '' ? '/' : clean;
+  } catch {
+    return value;
+  }
+};
+
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -93,7 +103,7 @@ const breadcrumbSchema = {
             </span>
           ) : (
             <a
-              href={item.url}
+              href={toRelativeHref(item.url)}
               class="hover:text-accent transition-colors duration-200"
             >
               {item.name}

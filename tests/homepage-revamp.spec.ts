@@ -113,7 +113,7 @@ test.describe('approved homepage revamp', () => {
         const mobileMetrics = await page.locator('[data-home-section="metrics"]').evaluate(
           (element) => getComputedStyle(element).gridTemplateColumns.split(' ').length
         );
-        expect(mobileMetrics).toBe(3);
+        expect(mobileMetrics).toBe(1);
         const actionWidths = await actions.evaluateAll((elements) =>
           elements.map((element) => Math.round(element.getBoundingClientRect().width))
         );
