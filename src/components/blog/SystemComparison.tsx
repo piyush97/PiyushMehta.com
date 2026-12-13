@@ -107,13 +107,13 @@ const SystemComparison: React.FC<SystemComparisonProps> = ({ macosData, archData
             </div>
             <div className="flex justify-between">
               <span className="text-text-secondary">Software/year</span>
-              <span className="font-mono text-green-600">
+              <span className="font-mono text-success">
                 {formatCurrency(archData.software)} (Free!)
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-text-secondary">Maintenance</span>
-              <span className="font-mono text-green-600">
+              <span className="font-mono text-success">
                 {formatCurrency(archData.maintenance)} (DIY)
               </span>
             </div>
@@ -135,7 +135,7 @@ const SystemComparison: React.FC<SystemComparisonProps> = ({ macosData, archData
       {/* Savings Summary */}
       <div className="bg-gradient-to-r from-green-500/10 to-blue-500/10 border border-green-500/20 rounded-lg p-4">
         <div className="text-center">
-          <div className="text-2xl font-bold text-green-600 mb-1">
+          <div className="text-2xl font-bold text-success mb-1">
             {formatCurrency(savings)} Saved
           </div>
           <div className="text-text-secondary">

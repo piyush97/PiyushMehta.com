@@ -62,8 +62,15 @@
   --color-bg: var(--color-bg);
   --color-bg-secondary: var(--color-bg-secondary);
   --color-accent-darker: var(--color-accent-darker);
-  --color-danger: #ff5252;
+  --color-danger: var(--color-danger);
   --color-success: var(--color-success);
+  --color-info: var(--color-info);
+  --color-success-tint: var(--color-success-tint);
+  --color-danger-tint: var(--color-danger-tint);
+  --color-info-tint: var(--color-info-tint);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-surface-2: var(--color-surface-2);
+  --color-surface-sunken: var(--color-surface-sunken);
   --color-card-border: var(--color-card-border);
   --color-input-border: var(--color-input-border);
   --color-card-border-hover: var(--color-card-border-hover);

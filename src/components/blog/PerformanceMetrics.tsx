@@ -155,9 +155,7 @@ const PerformanceMetrics: React.FC<PerformanceMetricsProps> = ({ data }) => {
             <div
               className={`w-2 h-2 rounded-full ${improvement > 0 ? 'bg-green-500' : 'bg-red-500'}`}
             />
-            <span
-              className={`font-semibold ${improvement > 0 ? 'text-green-600' : 'text-red-600'}`}
-            >
+            <span className={`font-semibold ${improvement > 0 ? 'text-success' : 'text-red-600'}`}>
               {improvement > 0 ? '+' : ''}
               {improvement}% improvement
             </span>
@@ -190,7 +188,7 @@ const PerformanceMetrics: React.FC<PerformanceMetricsProps> = ({ data }) => {
                 <div className="text-sm text-text-secondary mb-1">{metric.label}</div>
                 <div
                   className={`text-lg font-bold ${
-                    metricImprovement > 0 ? 'text-green-600' : 'text-red-600'
+                    metricImprovement > 0 ? 'text-success' : 'text-red-600'
                   }`}
                 >
                   {metricImprovement > 0 ? '+' : ''}

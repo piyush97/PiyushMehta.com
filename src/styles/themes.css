@@ -21,6 +21,10 @@
   --color-accent-rgb: 255, 204, 104;
   --color-success: #a8e6b8;
   --color-success-rgb: 168, 230, 184;
+  --color-danger: #ff6b6b;
+  --color-info: #9cc7ff;
+  --color-surface-2: #2a2f4f;
+  --color-surface-sunken: #0f1221;
   --color-accent-foreground: #171a2f;
   --color-darker: #0f1221;
   --color-darker-rgb: 15, 18, 33;
@@ -50,6 +54,9 @@
   --color-accent-rgb: 141, 61, 31;
   --color-success: #176b3a;
   --color-success-rgb: 23, 107, 58;
+  --color-info: #1f5c99;
+  --color-surface-2: #efe8da;
+  --color-surface-sunken: #efe8da;
   --color-accent-foreground: #fffaf0;
   --color-darker: #fffaf0;
   --color-darker-rgb: 255, 250, 240;
