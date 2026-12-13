@@ -102,6 +102,11 @@ test.describe('astro v6 migration smoke', () => {
 
   test('blog filter reinitializes after client-side navigation', async ({ page }) => {
     const navigateViaNav = async (href: '/' | '/blog/') => {
+      // Home is the brand link; it is no longer a separate primary-nav item.
+      if (href === '/') {
+        await page.locator('.site-nav__brand').click();
+        return;
+      }
       const desktopLink = page.locator(`.site-nav__links a[href="${href}"]:visible`).first();
 
       if (await desktopLink.count()) {
