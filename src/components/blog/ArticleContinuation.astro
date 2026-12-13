@@ -28,7 +28,7 @@ const { currentSlug, title, tags, nextBest } = Astro.props;
 
 <div class="blog-post-after" aria-labelledby="article-continuation-title">
   <header class="article-continuation__header" data-pagefind-ignore>
-    <h2 id="article-continuation-title">After this note</h2>
+    <h2 id="article-continuation-title">Keep reading</h2>
     <a href="/blog" class="article-continuation__all">
       Browse all writing
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -39,29 +39,29 @@ const { currentSlug, title, tags, nextBest } = Astro.props;
 
   {nextBest && <NextBestRead nextRead={nextBest} />}
 
-  <p class="article-ask"><AskLink label="Ask about this post" q={`Summarize the post: ${title}`} /></p>
-
-  <!-- Post Reactions -->
-  <PostReactions
-    postId={currentSlug}
-    title="Was this post helpful?"
-    showCount={true}
-    size="sm"
-    compact={true}
-    orientation="horizontal"
+  <RelatedPosts
+    currentSlug={currentSlug}
+    currentTags={tags}
+    maxPosts={2}
+    excludeSlugs={nextBest ? [nextBest.slug] : []}
   />
+
+  <!-- One quiet row for feedback and questions -->
+  <div class="article-feedback" data-pagefind-ignore>
+    <PostReactions
+      postId={currentSlug}
+      title="Was this post helpful?"
+      showCount={true}
+      size="sm"
+      compact={true}
+      orientation="horizontal"
+    />
+    <p class="article-ask"><AskLink label="Ask about this post" q={`Summarize the post: ${title}`} /></p>
+  </div>
 
   <SubscribeForm />
 
   <ArticleCareerCard />
-
-  <!-- Related Posts -->
-  <RelatedPosts
-    currentSlug={currentSlug}
-    currentTags={tags}
-    maxPosts={3}
-    excludeSlugs={nextBest ? [nextBest.slug] : []}
-  />
 </div>
 
 <style>
@@ -118,16 +118,39 @@ const { currentSlug, title, tags, nextBest } = Astro.props;
   }
 
   .blog-post-after :global(.next-best-read),
-  .blog-post-after :global(.article-ask),
-  .blog-post-after :global(.post-reactions),
+  .blog-post-after :global(.article-feedback),
+  .blog-post-after :global(.subscribe),
   .blog-post-after :global(.article-career),
   .blog-post-after :global(.related-posts-section) {
     width: min(100%, 74ch);
     margin-inline: auto;
   }
 
-  .blog-post-after :global(.article-ask) {
-    margin-block: 0 1.5rem;
+  .article-feedback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    margin-block: clamp(2rem, 4vw, 2.75rem) 0;
+    padding-block: 1rem;
+    border-block: 1px solid var(--color-card-border);
+  }
+
+  /* The reactions widget ships its own card; inside this row it is just a line of controls. */
+  .article-feedback :global(.post-reactions) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .article-feedback .article-ask {
+    margin: 0;
+  }
+
+  .blog-post-after :global(.subscribe) {
+    margin-top: clamp(2rem, 4vw, 2.75rem);
   }
 
   @media (max-width: 760px) {

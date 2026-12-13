@@ -1,6 +1,7 @@
 ---
 import {
   caseStudies,
+  caseStudyHref,
   portfolioMetrics,
   serviceEngagements,
   technologyPrinciples,
@@ -88,7 +89,7 @@ const proofPoints = caseStudies.slice(0, 4);
           <span>{study.eyebrow}</span>
           <h3>{study.title}</h3>
           <p>{study.summary}</p>
-          <a href={`/projects#case-${index + 1}`}>Read case study</a>
+          <a href={caseStudyHref(study)}>Read case study</a>
         </article>
       ))}
     </div>

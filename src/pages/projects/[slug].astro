@@ -1,0 +1,148 @@
+---
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CaseStudyRecord from '../../components/CaseStudyRecord.astro';
+import { caseStudies, caseStudyHref, caseStudySlug, type CaseStudy } from '../../data/portfolio';
+import Layout from '../../layouts/Layout.astro';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return caseStudies.map((study, index) => ({
+    params: { slug: caseStudySlug(study) },
+    props: { study, index },
+  }));
+}
+
+interface Props {
+  study: CaseStudy;
+  index: number;
+}
+
+const { study, index } = Astro.props;
+const previous: CaseStudy | undefined = caseStudies[index - 1];
+const next: CaseStudy | undefined = caseStudies[index + 1];
+const site = Astro.site?.toString() || 'https://piyushmehta.com';
+const canonical = new URL(caseStudyHref(study), site).toString();
+---
+
+<Layout
+  title={`${study.title} case study - Piyush Mehta`}
+  description={study.summary}
+  type="website"
+  canonical={canonical}
+  keywords={[study.title, ...study.stack]}
+>
+  <div class="case-page">
+    <Breadcrumbs
+      title={study.title}
+      url={canonical}
+      segments={[{ name: 'Work', url: 'https://piyushmehta.com/projects' }]}
+    />
+
+    <CaseStudyRecord study={study} index={index} titleLevel="h1" />
+
+    <nav class="case-page__pager" aria-label="More case studies">
+      {previous ? (
+        <a class="case-page__step" href={caseStudyHref(previous)} rel="prev">
+          <span class="case-page__direction">Previous case</span>
+          <span class="case-page__name">{previous.title}</span>
+        </a>
+      ) : <span />}
+      <a class="case-page__all" href="/projects">All {caseStudies.length} case studies</a>
+      {next ? (
+        <a class="case-page__step case-page__step--next" href={caseStudyHref(next)} rel="next">
+          <span class="case-page__direction">Next case</span>
+          <span class="case-page__name">{next.title}</span>
+        </a>
+      ) : <span />}
+    </nav>
+
+    <p class="case-page__cta">
+      Want to talk through a system like this? <a href="/contact-me">Start a conversation</a>
+    </p>
+  </div>
+</Layout>
+
+<style>
+  .case-page {
+    width: min(1120px, calc(100% - 2rem));
+    margin-inline: auto;
+    padding-block: clamp(1.5rem, 4vw, 3rem) clamp(4rem, 8vw, 6rem);
+  }
+
+  .case-page :global(.case-record) {
+    margin-top: 1rem;
+  }
+
+  .case-page__pager {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 1rem 2rem;
+    align-items: center;
+    padding-block: 2rem;
+    border-bottom: 1px solid var(--color-card-border);
+  }
+
+  .case-page__step {
+    display: grid;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+
+  .case-page__step--next {
+    text-align: right;
+  }
+
+  .case-page__direction {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+  }
+
+  .case-page__name {
+    font-size: 1.125rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .case-page__step:hover .case-page__name,
+  .case-page__step:focus-visible .case-page__name {
+    color: var(--color-accent);
+  }
+
+  .case-page__all,
+  .case-page__cta a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--color-accent);
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .case-page__cta {
+    margin: 2rem 0 0;
+    color: var(--color-text-secondary);
+  }
+
+  .case-page a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 640px) {
+    .case-page__pager {
+      grid-template-columns: 1fr;
+    }
+
+    .case-page__step--next {
+      text-align: left;
+    }
+
+    .case-page__all {
+      order: 3;
+    }
+  }
+</style>

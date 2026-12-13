@@ -3,9 +3,7 @@ import { getCollection } from 'astro:content';
 import BlogFilter from '../components/BlogFilter.astro';
 import MostRead from '../components/MostRead.astro';
 import PageMasthead from '../components/PageMasthead.astro';
-import SectionHeader from '../components/SectionHeader.astro';
 import SubscribeForm from '../components/SubscribeForm.astro';
-import { writingHighlights } from '../data/portfolio';
 import Layout from '../layouts/Layout.astro';
 
 export const prerender = true;
@@ -200,93 +198,23 @@ const archiveSpan =
       <a href="/resume">Résumé</a>
     </p>
   </section>
-  <section class="writing-featured" aria-label="Featured writing">
-    <SectionHeader
-      eyebrow="Start Here"
-      title="Representative thinking."
-      description="These pieces are useful signals for how I explain tradeoffs, document decisions, and turn ambiguous technical work into something teams can act on."
-    />
-    <div class="featured-ledger" data-featured-grid>
-      {writingHighlights.map((post, index) => (
-        <article
-          class:list={['featured-record', { 'featured-record--lead': index === 0 }]}
-          data-reveal
-          data-reveal-stagger={String(index * 80)}
-        >
-          <div class="featured-record__meta">
-            <span>{post.theme}</span>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-          </div>
-          <div class="featured-record__body">
-            <h3><a href={post.href}>{post.title}</a></h3>
-            <p>{post.description}</p>
-            <a class="featured-record__link" href={post.href}>
-              Read note
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </a>
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
-
   <section class="reading-paths" aria-labelledby="reading-paths-heading">
-    <SectionHeader
-      eyebrow="Choose your outcome"
-      title="Follow a path through the work."
-      id="reading-paths-heading"
-      description="Pick the problem in front of you, then move through three published field notes in order."
-    />
-    <nav class="reading-paths__index" aria-label="Choose a reading path" data-reading-paths-index>
-      <ol>
-        {readingPaths.map((path, index) => (
-          <li>
-            <a href={`#path-${path.id}`} data-reading-path-index={path.id}>
-              <span class="reading-paths__index-number">{String(index + 1).padStart(2, '0')}</span>
-              <span class="reading-paths__index-copy">
-                <strong>{path.intent}</strong>
-                <span>{path.outcome}</span>
-                <small>
-                  {path.steps.length} steps · {path.steps.reduce((total, step) => total + step.readingTime, 0)} min
-                </small>
-              </span>
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
-
+    <h2 id="reading-paths-heading" class="reading-paths__heading">Not sure where to start? Follow a path.</h2>
     <div class="reading-paths__routes">
-      {readingPaths.map((path, pathIndex) => (
+      {readingPaths.map((path) => (
         <article
           class="reading-path-record"
           id={`path-${path.id}`}
           data-reading-path={path.id}
           aria-labelledby={`reading-path-${path.id}`}
         >
-          <header class="reading-path-record__header">
-            <p class="reading-path-record__label">Route {String(pathIndex + 1).padStart(2, '0')}</p>
-            <h3 id={`reading-path-${path.id}`}>{path.intent}</h3>
-            <p>{path.outcome}</p>
-          </header>
+          <h3 id={`reading-path-${path.id}`}>{path.intent}</h3>
           <ol>
             {path.steps.map((step, index) => (
               <li data-reading-path-step={String(index + 1)}>
-                <p class="reading-path-step__label">
-                  <span>{String(index + 1).padStart(2, '0')}</span>
-                  {step.stepLabel}
-                </p>
-                <h4><a href={step.href} data-conversion="reading_path_click">{step.title}</a></h4>
-                <p class="reading-path-step__description">{step.description}</p>
-                <div class="reading-path-step__meta">
-                  <span>{step.readingTime} min read</span>
-                  {step.tags.slice(0, 3).map((tag) => <span>{tag}</span>)}
-                </div>
+                <span class="reading-path-step__label">{step.stepLabel}</span>
+                <a href={step.href} data-conversion="reading_path_click">{step.title}</a>
+                <span class="reading-path-step__meta">{step.readingTime} min read</span>
               </li>
             ))}
           </ol>
@@ -411,7 +339,6 @@ const archiveSpan =
     color: var(--color-text-primary);
   }
 
-  .writing-featured,
   .reading-paths,
   .writing-index,
   .writing-most-read,
@@ -429,30 +356,9 @@ const archiveSpan =
     scroll-margin-top: 5rem;
   }
 
-  .section-heading h2 {
-    margin: 0;
-    color: var(--color-text-primary);
-    font-size: 4.8rem;
-    line-height: 0.98;
-    letter-spacing: 0;
-  }
 
-  .section-heading p,
-  .featured-grid p {
-    color: var(--color-text-secondary);
-    line-height: 1.75;
-  }
 
-  .eyebrow {
-    margin: 0 0 1rem;
-    color: var(--color-accent);
-    font-size: 0.78rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
 
-  .writing-featured,
   .reading-paths,
   .newsletter {
     padding-block: clamp(2.5rem, 6vw, 5rem);
@@ -464,346 +370,95 @@ const archiveSpan =
     padding-block: 1.25rem clamp(2.5rem, 6vw, 5rem);
   }
 
-  .section-heading {
-    margin-bottom: 2rem;
-  }
 
-  .section-heading h2 {
-    max-width: 12ch;
-    font-size: clamp(2.6rem, 6vw, 4.2rem);
-  }
 
-  .section-heading p {
-    max-width: 44rem;
-    font-size: 1.05rem;
-  }
 
-  .featured-ledger {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 0.825fr));
-    gap: 1px;
-    border-block: 1px solid var(--color-card-border);
-    background: var(--color-card-border);
-  }
-
-  .featured-record {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.1rem;
-    min-width: 0;
-    padding: clamp(1.15rem, 2.6vw, 1.8rem);
-    background: var(--color-bg);
-  }
-
-  .featured-record--lead {
-    grid-row: span 2;
-    padding: clamp(1.5rem, 3.5vw, 2.5rem);
-    background: var(--color-surface-raised);
-  }
-
-  .featured-record__meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.75rem;
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    line-height: 1.4;
-    text-transform: uppercase;
-  }
-
-  .featured-record__meta span:last-child {
-    color: var(--color-text-secondary);
-  }
-
-  .featured-record h3 {
-    max-width: 24ch;
-    margin: 0;
+  .reading-paths__heading {
+    margin: 0 0 1.5rem;
     color: var(--color-text-primary);
-    font-size: clamp(1.4rem, 2.3vw, 2rem);
-    line-height: 1.08;
-  }
-
-  .featured-record--lead h3 {
-    max-width: 17ch;
-    font-size: clamp(2rem, 4vw, 3.2rem);
-  }
-
-  .featured-record h3 a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .featured-record h3 a:hover,
-  .featured-record h3 a:focus-visible {
-    color: var(--color-accent);
-  }
-
-  .featured-record p {
-    max-width: 48rem;
-    margin: 0.75rem 0 0;
-    color: var(--color-text-secondary);
-    line-height: 1.7;
-  }
-
-  .featured-record__link {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    gap: 0.45rem;
-    margin-top: 1.2rem;
-    color: var(--color-accent);
-    font-weight: 800;
-    text-decoration: none;
-  }
-
-  .featured-record__link:hover,
-  .featured-record__link:focus-visible {
-    color: var(--color-text-primary);
-  }
-
-  .featured-record__link svg {
-    width: 1rem;
-    height: 1rem;
-    transition: transform var(--motion-fast, 150ms) ease;
-  }
-
-  .featured-record__link:hover svg,
-  .featured-record__link:focus-visible svg {
-    transform: translateX(0.2rem);
-  }
-
-  .reading-paths__index {
-    margin-top: 2.25rem;
-    border-block: 1px solid var(--color-card-border);
-  }
-
-  .reading-paths__index ol {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
-    margin: 0;
-    padding: 0;
-    background: var(--color-card-border);
-    list-style: none;
-  }
-
-  .reading-paths__index li {
-    min-width: 0;
-    background: var(--color-bg);
-  }
-
-  .reading-paths__index a {
-    display: grid;
-    grid-template-columns: 2.25rem minmax(0, 1fr) 1rem;
-    gap: 0.8rem;
-    align-items: start;
-    min-height: 7.25rem;
-    padding: 1.1rem;
-    color: var(--color-text-primary);
-    text-decoration: none;
-    transition: background 180ms ease, color 180ms ease;
-  }
-
-  .reading-paths__index a:hover,
-  .reading-paths__index a:focus-visible {
-    background: color-mix(in srgb, var(--color-accent) 6%, var(--color-bg));
-    color: var(--color-accent);
-  }
-
-  .reading-paths__index-number {
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    line-height: 1.4;
-  }
-
-  .reading-paths__index-copy {
-    display: grid;
-    min-width: 0;
-    gap: 0.45rem;
-  }
-
-  .reading-paths__index-copy strong {
-    color: var(--color-text-primary);
-    font-size: 1.05rem;
+    font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
     line-height: 1.2;
-  }
-
-  .reading-paths__index-copy > span {
-    color: var(--color-text-secondary);
-    font-size: 0.9rem;
-    line-height: 1.55;
-  }
-
-  .reading-paths__index-copy small {
-    color: var(--color-text-secondary);
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    line-height: 1.4;
-  }
-
-  .reading-paths__index svg {
-    width: 1rem;
-    height: 1rem;
-    margin-top: 0.1rem;
-    transition: transform var(--motion-fast, 150ms) ease;
-  }
-
-  .reading-paths__index a:hover svg,
-  .reading-paths__index a:focus-visible svg {
-    transform: translateX(0.2rem);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
   }
 
   .reading-paths__routes {
     display: grid;
-    gap: 1px;
-    margin-top: 3rem;
-    border-block: 1px solid var(--color-card-border);
-    background: var(--color-card-border);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 2.5rem);
   }
 
   .reading-path-record {
-    display: grid;
-    grid-template-columns: minmax(15rem, 0.3fr) minmax(0, 1fr);
-    min-width: 0;
-    background: var(--color-bg);
+    padding-top: 1rem;
+    border-top: 2px solid var(--color-text-primary);
     scroll-margin-top: 6rem;
   }
 
-  .reading-path-record__header {
-    padding: clamp(1.25rem, 3vw, 2rem);
-    border-right: 1px solid var(--color-card-border);
-  }
-
-  .reading-path-record__label,
-  .reading-path-step__label {
-    color: var(--color-accent);
-    font-size: 0.78rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .reading-path-record__label {
-    margin: 0 0 0.8rem;
-  }
-
   .reading-path-record h3 {
-    max-width: 16ch;
-    margin: 0;
+    margin: 0 0 0.75rem;
     color: var(--color-text-primary);
-    font-size: clamp(1.35rem, 2.5vw, 2rem);
-    line-height: 1.1;
-  }
-
-  .reading-path-record__header > p:last-child {
-    max-width: 38ch;
-    margin: 0.85rem 0 0;
-    color: var(--color-text-secondary);
-    line-height: 1.65;
+    font-size: 1.05rem;
+    line-height: 1.35;
   }
 
   .reading-path-record ol {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
     margin: 0;
     padding: 0;
-    background: var(--color-card-border);
     list-style: none;
+    counter-reset: path-step;
   }
 
   .reading-path-record li {
-    min-width: 0;
-    padding: clamp(1.25rem, 2.5vw, 1.75rem);
-    background: var(--color-bg);
+    display: grid;
+    gap: 0.1rem;
+    padding-block: 0.6rem;
+    border-top: 1px solid var(--color-card-border);
+    counter-increment: path-step;
   }
 
-  .reading-path-step__label {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0 0 0.6rem;
-  }
-
-  .reading-path-step__label span {
-    color: var(--color-text-secondary);
-    font-family: var(--font-mono);
-  }
-
-  .reading-path-record h4 {
-    margin: 0;
-    font-size: 1rem;
-    line-height: 1.35;
-  }
-
-  .reading-path-record h4 a {
-    display: flex;
-    min-height: 44px;
-    align-items: center;
-    color: var(--color-text-primary);
-    text-decoration: none;
-  }
-
-  .reading-path-record h4 a:hover,
-  .reading-path-record h4 a:focus-visible {
-    color: var(--color-accent);
-  }
-
-  .reading-path-step__description {
-    margin: 0.5rem 0 0.8rem;
-    color: var(--color-text-secondary);
-    font-size: 0.95rem;
-    line-height: 1.65;
-  }
-
+  .reading-path-step__label,
   .reading-path-step__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.4;
   }
 
-  .reading-path-step__meta span {
-    border: 1px solid var(--color-card-border);
-    color: var(--color-text-secondary);
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    line-height: 1.2;
-    padding: 0.32rem 0.45rem;
+  .reading-path-step__label::before {
+    content: counter(path-step) '. ';
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reading-path-record li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-text-primary);
+    font-weight: 700;
+    line-height: 1.35;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-text-primary) 25%, transparent);
+    text-underline-offset: 0.2em;
+  }
+
+  .reading-path-record li a:hover {
+    color: var(--color-accent);
+    text-decoration-color: currentColor;
+  }
+
+  .reading-path-record li a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 
   @media (max-width: 860px) {
-    .featured-ledger {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .featured-record--lead {
-      grid-column: 1 / -1;
-      grid-row: auto;
-    }
-
-    .reading-paths__index ol {
+    .reading-paths__routes {
       grid-template-columns: 1fr;
-    }
-
-    .reading-path-record {
-      grid-template-columns: 1fr;
-    }
-
-    .reading-path-record__header {
-      border-right: 0;
-      border-bottom: 1px solid var(--color-card-border);
     }
   }
 
   @media (max-width: 640px) {
     .archive-lead,
-    .writing-featured,
     .reading-paths,
     .writing-index,
     .writing-most-read,
@@ -819,48 +474,20 @@ const archiveSpan =
       margin-top: 1rem;
     }
 
-    /* Keep the first phone screen for the list: Direction and Reset share a row and the
-       filter cells lose some padding. */
     .writing-index :global(.blog-filter .filter-panel > label),
     .writing-index :global(.blog-filter .filter-panel__search) {
       padding: 0.65rem 0.75rem;
     }
 
-    .writing-index :global(.blog-filter .filter-panel button) {
-      grid-column: auto;
-      border-top: 0;
-    }
-
-    .featured-ledger {
-      grid-template-columns: 1fr;
-    }
-
-    .featured-record--lead {
-      grid-column: auto;
-    }
-
-    .reading-paths__routes {
-      margin-top: 2rem;
-    }
-
-    .reading-path-record ol {
-      grid-template-columns: 1fr;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .archive-ask svg,
-    .reading-paths__index a,
-    .reading-paths__index svg,
-    .reading-path-step__label,
-    .reading-path-record h4 a {
+    .archive-ask svg {
       transition: none;
     }
 
     .archive-ask:hover svg,
-    .archive-ask:focus-visible svg,
-    .reading-paths__index a:hover svg,
-    .reading-paths__index a:focus-visible svg {
+    .archive-ask:focus-visible svg {
       transform: none;
     }
   }

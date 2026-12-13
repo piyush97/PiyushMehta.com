@@ -1,9 +1,7 @@
 ---
-import CaseStudyRecord from '../components/CaseStudyRecord.astro';
 import PageMasthead from '../components/PageMasthead.astro';
 import SectionHeader from '../components/SectionHeader.astro';
-import { caseStudies, socialLinks } from '../data/portfolio';
-import UnderstoryFeature from '../components/UnderstoryFeature.astro';
+import { caseStudies, caseStudyHref, socialLinks } from '../data/portfolio';
 import Layout from '../layouts/Layout.astro';
 
 export const prerender = true;
@@ -20,7 +18,7 @@ export const prerender = true;
       eyebrow="Selected work"
       title="Case studies for engineering leaders who care about tradeoffs."
       titleId="work-title"
-      description="Each record covers the problem, constraints, approach, outcomes, and the technical choices behind them."
+      description="Each case study has its own page covering the problem, constraints, approach, outcomes, and the technical choices behind them."
     />
     <p class="work-lead__links">
       <a href="/contact-me">Discuss a system</a>
@@ -34,11 +32,11 @@ export const prerender = true;
       <p class="case-index__count">{caseStudies.length} case records</p>
     </header>
 
-    <nav class="case-index__nav" aria-label="Jump to a case study">
+    <nav class="case-index__nav" aria-label="Case studies">
       <ol>
         {caseStudies.map((study, index) => (
-          <li>
-            <a href={`#case-${index + 1}`}>
+          <li id={`case-${index + 1}`} data-case-href={caseStudyHref(study)}>
+            <a href={caseStudyHref(study)}>
               <span class="case-index__number">{String(index + 1).padStart(2, '0')}</span>
               <span class="case-index__title">{study.title}</span>
               <span class="case-index__outcome">{study.outcomes[0]}</span>
@@ -53,12 +51,6 @@ export const prerender = true;
     </nav>
   </section>
 
-  <section class="case-study-list" aria-label="Case studies" data-work-section="records">
-    {caseStudies.map((study, index) => <CaseStudyRecord study={study} index={index} />)}
-  </section>
-
-  <UnderstoryFeature eyebrow="Currently building" />
-
   <section class="work-footer-cta" data-work-section="next">
     <SectionHeader
       eyebrow="Next step"
@@ -71,10 +63,22 @@ export const prerender = true;
   </section>
 </Layout>
 
+<script>
+  // Case studies used to live on this page as #case-N anchors. Send old links to the case's own page.
+  const forwardLegacyCaseAnchor = () => {
+    const match = /^#case-(\d+)$/.exec(window.location.hash);
+    if (!match) return;
+    const row = document.getElementById(`case-${match[1]}`);
+    const href = row?.dataset.caseHref;
+    if (href) window.location.replace(href);
+  };
+  forwardLegacyCaseAnchor();
+  document.addEventListener('astro:page-load', forwardLegacyCaseAnchor);
+</script>
+
 <style>
   .work-lead,
   .case-index,
-  .case-study-list,
   .work-footer-cta {
     width: min(1120px, calc(100% - 2rem));
     margin-inline: auto;
@@ -236,11 +240,6 @@ export const prerender = true;
     transform: translateX(0.2rem);
   }
 
-  .case-study-list {
-    display: grid;
-    gap: clamp(3rem, 7vw, 6rem);
-    padding-bottom: clamp(4rem, 9vw, 8rem);
-  }
 
   .work-footer-cta {
     padding-block: clamp(4rem, 8vw, 7rem);
@@ -323,7 +322,6 @@ export const prerender = true;
   @media (max-width: 640px) {
     .work-lead,
     .case-index,
-    .case-study-list,
     .work-footer-cta {
       width: min(100% - 1rem, 1120px);
     }

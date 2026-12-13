@@ -84,8 +84,17 @@ test.describe('astro v6 migration smoke', () => {
   test('blog filters hydrate from URL query params', async ({ page }) => {
     await page.goto('/blog/?q=astro&sort=title&order=asc', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#blog-search')).toHaveValue('astro');
-    await expect(page.locator('[data-filter-sort]')).toHaveValue('title');
-    await expect(page.locator('[data-filter-order]')).toHaveValue('asc');
+    await expect(page.locator('[data-filter-sort]')).toHaveValue('title-asc');
+  });
+
+  test('blog theme links from retired tag pages select the matching theme', async ({ page }) => {
+    await page.goto('/blog/?theme=architecture', { waitUntil: 'domcontentloaded' });
+    const chip = page.locator('[data-theme-value="architecture"]');
+    await expect(chip).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-filter-reset]')).toBeVisible();
+    await page.locator('[data-filter-reset]').click();
+    await expect(page.locator('[data-theme-value="all"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL(/\/blog\/?$/);
   });
   test('archive filter keeps a single closing rule and visible focus', async ({ page }) => {
     await page.goto('/blog/?q=astro', { waitUntil: 'domcontentloaded' });

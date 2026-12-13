@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { caseStudies, socialLinks } from '../data/portfolio';
+import { caseStudies, caseStudyHref, socialLinks } from '../data/portfolio';
 import speakerPhotoAvif320 from '../images/responsive/piyush-devfest-320.avif';
 import speakerPhotoAvif640 from '../images/responsive/piyush-devfest-640.avif';
 import speakerPhotoAvif960 from '../images/responsive/piyush-devfest-960.avif';
@@ -25,8 +25,8 @@ const latestPosts = [...published]
 const publishedTitles = new Map(published.map((post) => [toPostSlug(post.id), post.data.title]));
 const homeDemos = labDemos.filter((demo) => publishedTitles.has(demo.postSlug)).slice(0, 3);
 const caseHref = (title: string) => {
-  const index = caseStudies.findIndex((study) => study.title === title);
-  return index >= 0 ? `/projects#case-${index + 1}` : '/projects';
+  const study = caseStudies.find((candidate) => candidate.title === title);
+  return study ? caseStudyHref(study) : '/projects';
 };
 
 const portraitAvifSrcset = `${speakerPhotoAvif320.src} 320w, ${speakerPhotoAvif640.src} 640w, ${speakerPhotoAvif960.src} 960w, ${speakerPhotoAvif1280.src} 1280w`;
@@ -62,7 +62,7 @@ const portraitSizes =
       portraitSizes={portraitSizes}
     />
 
-    <UnderstoryFeature eyebrow="02 / Currently building" />
+    <UnderstoryFeature eyebrow="Currently building" />
 
     <HomeRecentWriting posts={latestPosts} />
 
@@ -76,10 +76,7 @@ const portraitSizes =
 
     <HomeLabStrip demos={homeDemos} />
 
-    <HomeContactBand
-      sectionNumber={homeDemos.length > 0 ? '05' : '04'}
-      socialLinks={socialLinks}
-    />
+    <HomeContactBand socialLinks={socialLinks} />
   </div>
 </Layout>
 

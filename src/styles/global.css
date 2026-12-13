@@ -129,7 +129,7 @@ main {
 
 .blog-filter .filter-panel {
   display: grid;
-  grid-template-columns: minmax(260px, 1.4fr) repeat(3, minmax(150px, 0.7fr)) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem);
   gap: 1px;
   border: 1px solid var(--color-card-border);
   background: var(--color-card-border);
@@ -185,29 +185,115 @@ main {
   color: var(--color-text-secondary);
 }
 
-.blog-filter .filter-panel button {
-  min-height: 100%;
-  border: 0;
-  border-left: 1px solid var(--color-card-border);
+.blog-filter .theme-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.blog-filter .theme-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--color-card-border);
+  border-radius: 999px;
   background: var(--color-bg);
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
   cursor: pointer;
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  padding: 1rem 1.15rem;
-  text-transform: uppercase;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition:
+    border-color 160ms ease-out,
+    background-color 160ms ease-out,
+    color 160ms ease-out;
 }
 
-.blog-filter .filter-panel button:hover,
-.blog-filter .filter-panel button:focus-visible {
-  background: color-mix(in srgb, var(--color-accent) 6%, var(--color-bg));
-  color: var(--color-accent);
+.blog-filter .theme-chip__count {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.blog-filter .filter-panel button:focus-visible {
+.blog-filter .theme-chip:hover {
+  border-color: var(--color-accent);
+}
+
+.blog-filter .theme-chip[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-foreground);
+}
+
+.blog-filter .theme-chip[aria-pressed='true'] .theme-chip__count {
+  color: inherit;
+}
+
+.blog-filter .theme-chip:focus-visible,
+.blog-filter .theme-filter__more summary:focus-visible,
+.blog-filter .filter-clear:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+.blog-filter .theme-filter__more {
+  display: contents;
+}
+
+.blog-filter .theme-filter__more summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  color: var(--color-accent);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  list-style: none;
+}
+
+.blog-filter .theme-filter__more summary::-webkit-details-marker {
+  display: none;
+}
+
+.blog-filter .theme-filter__more[open] summary {
+  flex-basis: 100%;
+}
+
+.blog-filter .theme-filter__more-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.blog-filter .results-bar__active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.blog-filter .filter-clear {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.blog-filter .filter-clear[hidden] {
+  display: none;
 }
 .blog-filter .writing-list__footer a {
   display: inline-flex;
@@ -498,30 +584,31 @@ main {
   transform: translateX(0.2rem);
 }
 
-@media (max-width: 980px) {
-  .blog-filter .filter-panel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .blog-filter .filter-panel__search {
-    grid-column: 1 / -1;
-  }
-}
-
 @media (max-width: 640px) {
   .blog-filter .filter-panel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
 
-  .blog-filter .filter-panel__search,
-  .blog-filter .filter-panel button {
-    grid-column: 1 / -1;
+  /* One swipeable row of themes keeps the first phone screen for the list itself. */
+  .blog-filter .theme-filter {
+    flex-wrap: nowrap;
+    padding-bottom: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
   }
 
-  .blog-filter .filter-panel button {
-    min-height: 3rem;
-    border-top: 1px solid var(--color-card-border);
-    border-left: 0;
+  .blog-filter .theme-chip,
+  .blog-filter .theme-filter__more summary {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .blog-filter .theme-filter__more[open] summary {
+    flex-basis: auto;
+  }
+
+  .blog-filter .theme-filter__more-list {
+    flex-wrap: nowrap;
   }
 
   .blog-filter .writing-list .editorial-article-row {

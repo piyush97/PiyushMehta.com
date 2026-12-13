@@ -36,7 +36,7 @@ test.describe('approved homepage revamp', () => {
     await expect(evidenceRecord.getByText('Outcome — 30% greater workflow efficiency')).toBeVisible();
     await expect(evidenceRecord.getByRole('link', { name: 'View case study' })).toHaveAttribute(
       'href',
-      /^\/projects(#case-\d+)?$/
+      /^\/projects(\/[a-z0-9-]+)?$/
     );
 
     const metrics = page.locator('[data-home-section="metrics"]');

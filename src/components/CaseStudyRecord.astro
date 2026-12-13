@@ -4,9 +4,12 @@ import type { CaseStudy } from '../data/portfolio';
 interface Props {
   study: CaseStudy;
   index: number;
+  /** The case's own page renders the title as the page heading. */
+  titleLevel?: 'h1' | 'h2';
 }
 
-const { study, index } = Astro.props;
+const { study, index, titleLevel = 'h2' } = Astro.props;
+const Title = titleLevel;
 const caseNumber = String(index + 1).padStart(2, '0');
 const followUp = study.next
   ? { id: 'next', label: 'Next', items: study.next }
@@ -24,7 +27,7 @@ const followUp = study.next
 
     <div class="case-record__identity">
       <p class="case-record__eyebrow">{study.eyebrow}</p>
-      <h2>{study.title}</h2>
+      <Title class="case-record__title">{study.title}</Title>
       <p class="case-record__summary">{study.summary}</p>
     </div>
 
@@ -162,7 +165,7 @@ const followUp = study.next
     text-transform: uppercase;
   }
 
-  .case-record h2 {
+  .case-record__title {
     max-width: 14ch;
     margin: 0;
     color: var(--color-text-primary);
@@ -340,7 +343,7 @@ const followUp = study.next
       gap: 1.2rem;
     }
 
-    .case-record h2 {
+    .case-record__title {
       font-size: clamp(2.35rem, 12vw, 3.4rem);
     }
 

@@ -196,6 +196,19 @@ const sectionLabel = `${headings.length} ${headings.length === 1 ? 'section' : '
   .post-ask__trigger[hidden] {
     display: none;
   }
+  /* On phones the labelled pill covers a line of body text; keep a 44px icon target instead.
+     The accessible name comes from aria-label, so the visible label can go. */
+  @media (max-width: 640px) {
+    .post-ask__trigger {
+      justify-content: center;
+      width: 44px;
+      padding: 0;
+      box-shadow: 0 2px 10px color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+    }
+    .post-ask__trigger > span {
+      display: none;
+    }
+  }
 
   /* Panel: bottom sheet by default. */
   .post-ask__panel {

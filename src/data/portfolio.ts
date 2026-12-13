@@ -26,6 +26,16 @@ export interface CaseStudy {
   }[];
 }
 
+/** URL slug for a case study's own page, derived from its title (e.g. `PiyushMehta.com` → `piyushmehta-com`). */
+export const caseStudySlug = (study: Pick<CaseStudy, 'title'>): string =>
+  study.title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+export const caseStudyHref = (study: Pick<CaseStudy, 'title'>): string =>
+  `/projects/${caseStudySlug(study)}`;
+
 export interface WritingHighlight {
   title: string;
   href: string;
