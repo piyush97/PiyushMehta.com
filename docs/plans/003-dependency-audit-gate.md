@@ -61,7 +61,7 @@ Never run `bun audit fix --latest` blindly — it rewrites across major versions
 - `package.json` (add `overrides` only where actually needed)
 - `bun.lock` (via `bun install`, never hand-edited)
 - `.github/workflows/ci-cd.yml` (one step in the Code Quality job)
-- `docs/MAINTAINING.md` or `MAINTAINING.md` (one short paragraph recording the policy and any accepted advisory)
+- `MAINTAINING.md` (one short paragraph recording the policy and any accepted advisory)
 - `docs/plans/README.md` status
 
 **Out of scope**

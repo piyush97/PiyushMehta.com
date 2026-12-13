@@ -116,16 +116,14 @@ bun run check        # Vite+ format, lint, and type checks
 bun run check:release # Verify generated Worker/static release artifacts
 bun run ci           # Read-only Vite+ check for CI
 
-bun run test         # Playwright E2E tests
+bun run test         # Unit tests, then Playwright E2E tests
 bun run test:smoke   # Smoke tests only
 bun run test:headed  # Tests in headed mode
 bun run test:ui      # Playwright UI mode
 
-bun run migrate:images    # Migrate blog images to public/
-bun run generate:posts   # Generate the published-post manifest
-bun run check:posts      # Verify the published-post manifest
+bun run prepare:content  # Regenerate gitignored content artifacts (dev/check/build run it)
+bun run check:images     # Verify blog image references under public/blog/
 bun run generate:social-preview  # Render .github/social-preview.png (repo link preview)
-bun run test-seo          # Validate SEO meta files
 ```
 
 ## Project structure

@@ -21,7 +21,7 @@ Personal portfolio and technical blog built with Astro server output on Cloudfla
 │   └── utils/        # Contact, SEO, social-card logic
 ├── scripts/          # Build, image migration, PDF operations
 ├── tests/            # Playwright E2E and focused unit tests
-└── public/           # Static assets and mirrored blog images
+└── public/           # Static assets and blog images (public/blog/<slug>/)
 ```
 
 ## WHERE TO LOOK
@@ -34,7 +34,8 @@ Personal portfolio and technical blog built with Astro server output on Cloudfla
 | Shared shell and browser lifecycle | `src/layouts/Layout.astro` | Navigation, SEO, theme, ClientRouter |
 | Contact and reactions | `src/pages/api/contact.ts`, `src/pages/api/reactions.ts` | Resend and Redis |
 | Security headers | `src/middleware/security.ts` | Composed by `src/middleware/index.ts` |
-| Build pipeline | `scripts/build.mjs` | Varlock, manifests, images, Astro, Pagefind |
+| Build pipeline | `scripts/build.mjs` | Varlock, content artifacts, image checks, Astro, Pagefind |
+| Content artifacts | `scripts/prepare-content.mjs` | Gitignored `src/data/*.json`, `public/_chat/`, `public/resume.pdf` |
 | Env contract | `.env.schema` | Runtime callsites are authoritative |
 
 ## CODE MAP
@@ -53,12 +54,12 @@ LSP workspace queries were unavailable during guide generation; no reference cou
 - Keep API validation early; return explicit `Response` objects and preserve route-specific failure behavior.
 - Prefer narrow dependency injection (`_fetch: typeof fetch = fetch`) over global containers.
 - `.env.schema` plus runtime callsites define env requirements; examples may be stale.
-- Publish post-local images as `/blog/<slug>/images/...`; `public/blog/**` mirrors source assets.
+- Blog images live only in `public/blog/<slug>/`; MDX references them as `/blog/<slug>/...` (never relative paths). `bun run check:images` verifies.
+- `src/data/{chat-index,post-sections,published-post-*}.json` are generated and gitignored; run `bun run prepare:content` instead of editing or committing them.
 - Regenerate `src/varlock.env.d.ts` through `bun run check` or `bunx varlock codegen`.
 
 ## ANTI-PATTERNS (THIS PROJECT)
 - Do not edit generated/ignored output in `dist/`, `.wrangler/`, `.astro/`, Playwright report/result directories, or `public/resume.pdf`.
-- Do not treat `src/middleware/og-cache.ts` as active; `src/middleware/security.ts` is active.
 - Do not use `bun build` for project scripts; it invokes Bun's bundler. `bun run test:unit` deliberately uses Bun's test runner for the `node:test` files in `tests/*.test.ts`.
 - `bun run test` runs unit tests, then Playwright (`*.spec.ts` only). CI gates on Chromium, WebKit, and mobile Safari.
 
@@ -86,6 +87,5 @@ bun run resume:generate  # after résumé source changes
 
 ## NOTES
 - Package manager is Bun (`bun@1.3.13`); Node compatibility is 22.x.
-- `scripts/build.mjs` can rewrite MDX image paths and copy images into `public/blog/`; inspect source changes after image-related builds.
 - Résumé source is `src/assets/resume.pdf`.
 - `src/pages/blog/[slug].astro` excludes drafts when generating routes; do not claim draft routes are emitted.
