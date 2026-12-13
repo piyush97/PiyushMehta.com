@@ -1,0 +1,93 @@
+/* Prose customization (was in tailwind.config.mjs typography plugin) */
+.prose {
+  --tw-prose-body: var(--color-text-primary);
+  --tw-prose-headings: var(--color-text-primary);
+  --tw-prose-links: var(--color-accent);
+  --tw-prose-bold: var(--color-text-primary);
+  --tw-prose-quotes: var(--color-text-primary);
+  --tw-prose-quote-borders: var(--color-accent);
+  --tw-prose-bullets: var(--color-accent);
+  --tw-prose-counters: var(--color-accent);
+}
+.prose a:hover {
+  opacity: 0.8;
+}
+/* Inline code chip: accent-tinted background, monospace text. Uses a fixed
+   yellow tint that reads as "yellow on dark" (the typical view) and as a
+   faint yellow on light, so the chip is recognizable across themes. Code
+   blocks (`pre code`) override this via the rule below. */
+code {
+  background: rgba(var(--color-accent-rgb), 0.12);
+  color: var(--color-accent);
+  border: 1px solid rgba(var(--color-accent-rgb), 0.3);
+  border-radius: 0.3rem;
+  padding: 0.12rem 0.32rem;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  font-weight: 500;
+}
+/* Tailwind typography injects `code::before { content: "`" }` and the matching
+   `::after` on inline code so the markdown backticks render in prose. For this
+   site's chip-style inline code, suppress them — the chip is the chip. Code
+   blocks already use `pre code` which Tailwind does not augment with
+   pseudo-elements. */
+code::before,
+code::after {
+  content: none;
+}
+pre code {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+/* MDX Content Styling */
+@layer components {
+  /* List styling for MDX content */
+  .mdx-content ul {
+    @apply list-disc pl-8 my-4 space-y-2;
+  }
+
+  .mdx-content ol {
+    @apply list-decimal pl-8 my-4 space-y-2;
+  }
+
+  .mdx-content ul ul {
+    @apply list-circle my-2;
+  }
+
+  .mdx-content ul ul ul {
+    @apply list-square my-2;
+  }
+
+  .mdx-content ol ol {
+    @apply list-[lower-alpha] my-2;
+  }
+
+  .mdx-content ol ol ol {
+    @apply list-[lower-roman] my-2;
+  }
+
+  .mdx-content li > ul,
+  .mdx-content li > ol {
+    @apply my-2;
+  }
+
+  .mdx-content li {
+    @apply mb-1;
+  }
+
+  .mdx-content li::marker {
+    @apply text-accent;
+  }
+
+  .mdx-content li p {
+    @apply inline;
+  }
+
+  .prose.mdx-content pre code {
+    @apply text-text-primary font-mono text-sm;
+  }
+}

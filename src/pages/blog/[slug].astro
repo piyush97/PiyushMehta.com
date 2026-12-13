@@ -1,17 +1,12 @@
 ---
 import { getCollection, render } from 'astro:content';
-import ArticleCareerCard from '../../components/ArticleCareerCard.astro';
-import ArticleMeta from '../../components/ArticleMeta.astro';
+import ArticleContinuation from '../../components/blog/ArticleContinuation.astro';
+import ArticleMasthead from '../../components/blog/ArticleMasthead.astro';
 import ArticleTableOfContents from '../../components/ArticleTableOfContents.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import AskLink from '../../components/AskLink.astro';
-import NextBestRead from '../../components/NextBestRead.astro';
 import OptimizedImage from '../../components/OptimizedImage.astro';
 import PostAskPanel from '../../components/chat/PostAskPanel.astro';
-import PostReactions from '../../components/PostReactions.astro';
-import RelatedPosts from '../../components/RelatedPosts.astro';
 import SeriesRail from '../../components/SeriesRail.astro';
-import SubscribeForm from '../../components/SubscribeForm.astro';
 import Layout from '../../layouts/Layout.astro';
 import { generateCanonicalUrl } from '../../utils/og-generator';
 import { selectBlogRecommendations, toBlogPostSlug } from '../../utils/blog-recommendations';
@@ -155,53 +150,18 @@ const articleSchema = {
       </div>
 
       <article class="blog-post-article" data-pagefind-body data-post-slug={currentSlug}>
-        <!-- Post Header -->
-        <header class="blog-post-header article-masthead" data-article-masthead>
-          <div class="article-masthead__folio" aria-hidden="true" data-pagefind-ignore>
-            <span>Field note</span>
-            <span>{formatArticleDate(displayDate)}</span>
-          </div>
-          <div class="article-masthead__content">
-            <h1
-              class="blog-post-title"
-              transition:name={`post-title-${currentSlug}`}
-              data-pagefind-meta="title"
-            >
-              {title}
-            </h1>
-
-            <!-- Hidden metadata for Pagefind -->
-            <div data-pagefind-meta="description" class="hidden">{description}</div>
-            <div data-pagefind-meta="author" class="hidden">{author || 'Piyush Mehta'}</div>
-            <div data-pagefind-meta="date" class="hidden">{date.toISOString()}</div>
-            <div data-pagefind-meta="type" class="hidden">blog</div>
-            {typedTags.map((tag) => <div data-pagefind-meta="tag" class="hidden">{tag}</div>)}
-
-            <ArticleMeta title={title} author={author} readingTime={readingTime} date={date} tags={typedTags} url={canonicalUrl} />
-          </div>
-
-          <section
-            class="article-orientation"
-            aria-labelledby="article-orientation-title"
-            data-article-orientation
-            data-pagefind-ignore
-          >
-            <div class="article-orientation__summary">
-              <p class="article-orientation__title" id="article-orientation-title">In this note</p>
-              {description && <p class="article-orientation__description" data-orientation-description>{description}</p>}
-            </div>
-            <dl class="article-orientation__facts">
-              <div>
-                <dt>Reading time</dt>
-                <dd data-orientation-reading-time>{readingTime} min read</dd>
-              </div>
-              <div>
-                <dt>Sections</dt>
-                <dd data-orientation-section-count>{tableOfContentsHeadings.length} {tableOfContentsHeadings.length === 1 ? 'section' : 'sections'}</dd>
-              </div>
-            </dl>
-          </section>
-        </header>
+        <ArticleMasthead
+          currentSlug={currentSlug}
+          title={title}
+          description={description}
+          author={author}
+          date={date}
+          displayDateLabel={formatArticleDate(displayDate)}
+          readingTime={readingTime}
+          sectionCount={tableOfContentsHeadings.length}
+          tags={typedTags}
+          canonicalUrl={canonicalUrl}
+        />
 
         {series && <SeriesRail series={series} />}
 
@@ -268,46 +228,12 @@ const articleSchema = {
         </footer>
       </article>
 
-      <div class="blog-post-after" aria-labelledby="article-continuation-title">
-        <header class="article-continuation__header" data-pagefind-ignore>
-          <h2 id="article-continuation-title">After this note</h2>
-          <a href="/blog" class="article-continuation__all">
-            Browse all writing
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </a>
-        </header>
-
-        {nextBest && <NextBestRead nextRead={nextBest} />}
-
-        <p class="article-ask"><AskLink label="Ask about this post" q={`Summarize the post: ${title}`} /></p>
-
-
-        <!-- Post Reactions -->
-        <PostReactions 
-          postId={currentSlug}
-          title="Was this post helpful?"
-          showCount={true}
-          size="sm"
-          compact={true}
-          orientation="horizontal"
-        />
-
-        <SubscribeForm />
-
-        <ArticleCareerCard />
-
-        <!-- Related Posts -->
-        <RelatedPosts 
-          currentSlug={currentSlug}
-          currentTags={typedTags}
-          maxPosts={3}
-          excludeSlugs={nextBest ? [nextBest.slug] : []}
-        />
-
-
-      </div>
+      <ArticleContinuation
+        currentSlug={currentSlug}
+        title={title}
+        tags={typedTags}
+        nextBest={nextBest}
+      />
     </div>
   </div>
 </Layout>
@@ -388,107 +314,6 @@ const articleSchema = {
     width: 1rem;
     height: 1rem;
     flex: 0 0 auto;
-  }
-
-  .blog-post-header {
-    width: min(100%, 48rem);
-    margin: 0 auto 2rem;
-    padding-bottom: clamp(1.75rem, 4vw, 2.75rem);
-    border-bottom: 1px solid color-mix(in srgb, var(--color-card-border) 76%, transparent);
-    text-align: left;
-  }
-
-  .article-masthead {
-    display: grid;
-    grid-template-columns: minmax(7rem, 0.2fr) minmax(0, 1fr);
-    gap: clamp(1.25rem, 3vw, 2.5rem);
-  }
-
-  .article-masthead__folio {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding-top: 0.45rem;
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    line-height: 1.4;
-    text-transform: uppercase;
-  }
-
-  .article-masthead__folio span:last-child {
-    color: var(--color-text-muted);
-  }
-
-  .article-masthead__content {
-    min-width: 0;
-  }
-
-  .blog-post-title {
-    text-align: left;
-    max-width: 26ch;
-    margin: 0 0 1.5rem;
-    color: var(--color-text-primary);
-    font-size: clamp(2rem, 4.2vw, 3.5rem);
-    font-weight: 900;
-    line-height: 1.08;
-    letter-spacing: 0;
-    text-wrap: balance;
-  }
-
-  .article-orientation {
-    margin-top: 1.5rem;
-    padding: 1rem 0 0;
-    border: 0;
-    border-top: 1px solid var(--color-card-border);
-    border-radius: 0;
-    background: transparent;
-  }
-
-  .article-orientation__title {
-    margin: 0 0 0.75rem;
-    color: var(--color-accent);
-    font-size: 0.8rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .article-orientation__description {
-    max-width: 68ch;
-    margin: 0;
-    color: var(--color-text-primary);
-    line-height: 1.65;
-  }
-
-  .article-orientation__facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 2rem;
-    margin: 1rem 0 0;
-  }
-
-  .article-orientation__facts div {
-    display: grid;
-    gap: 0.25rem;
-  }
-
-  .article-orientation__facts dt {
-    color: var(--color-text-muted);
-    font-size: 0.8rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .article-orientation__facts dd {
-    margin: 0;
-    color: var(--color-text-primary);
-    font-family: var(--font-mono);
-    font-size: 1rem;
-    font-weight: 700;
   }
 
   .blog-post-hero-image {
@@ -765,47 +590,9 @@ const articleSchema = {
     gap: 1rem;
   }
 
-  .blog-post-after {
-    width: min(100%, 1120px);
-    margin-top: clamp(3rem, 6vw, 5rem);
-  }
-
   @media (max-width: 720px) {
-    .article-masthead {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
-
-    .article-masthead__folio {
-      flex-direction: row;
-      justify-content: space-between;
-      padding-top: 0;
-    }
-
     .blog-post-page {
       padding-inline: 0.75rem;
-    }
-
-    .blog-post-title {
-      max-width: 100%;
-      font-size: clamp(2.3rem, 10vw, 2.9rem);
-      line-height: 1.04;
-    }
-
-    .blog-post-header {
-      text-align: left;
-    }
-
-    .blog-post-title,
-    .blog-post-meta,
-    .blog-post-tags {
-      justify-content: flex-start;
-      margin-inline: 0;
-    }
-
-    .blog-post-meta {
-      align-items: flex-start;
-      flex-direction: column;
     }
 
     .blog-post-content {
@@ -848,131 +635,6 @@ const articleSchema = {
 
   .blog-post-breadcrumbs :global([aria-current='page']) {
     color: var(--color-text-primary);
-  }
-
-  .blog-post-header {
-    width: 100%;
-    display: grid;
-    grid-template-areas:
-      'folio content'
-      'orientation orientation';
-    grid-template-columns: minmax(9rem, 0.24fr) minmax(0, 1fr);
-    column-gap: clamp(1.5rem, 4vw, 4rem);
-    row-gap: clamp(1.75rem, 4vw, 3rem);
-    margin-bottom: clamp(2rem, 5vw, 3.5rem);
-    padding-bottom: clamp(2rem, 4vw, 3rem);
-  }
-
-  .article-masthead__folio {
-    grid-area: folio;
-    align-self: start;
-    gap: 0.65rem;
-    padding-top: 0.85rem;
-    border-top: 2px solid var(--color-accent);
-    color: var(--color-accent);
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-  }
-
-  .article-masthead__folio span:last-child {
-    color: var(--color-text-secondary);
-    letter-spacing: 0.04em;
-    text-transform: none;
-  }
-
-  .article-masthead__content {
-    grid-area: content;
-  }
-
-  .blog-post-title {
-    max-width: 24ch;
-    margin-bottom: 1.35rem;
-    font-size: clamp(2.6rem, 5.4vw, 4.8rem);
-    font-weight: 900;
-    line-height: 0.98;
-    letter-spacing: -0.03em;
-  }
-
-  .blog-post-header :global(.article-meta) {
-    margin-top: 1.35rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--color-card-border);
-  }
-
-  .blog-post-header :global(.article-meta__line) {
-    align-items: center;
-  }
-
-  .blog-post-header :global(.article-meta__byline) {
-    gap: 0.45rem 1rem;
-    padding-block: 0;
-    color: var(--color-text-secondary);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-  }
-
-  .blog-post-header :global(.article-meta__byline > :first-child) {
-    font-family: var(--font-sans);
-    font-size: 0.95rem;
-  }
-
-  .blog-post-header :global(.article-meta__topics) {
-    gap: 0.35rem 0.85rem;
-    margin-top: 0.7rem;
-  }
-
-  .blog-post-header :global(.article-meta__topics a) {
-    min-height: 2.25rem;
-    color: var(--color-text-secondary);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    text-decoration: none;
-    border-bottom: 1px solid var(--color-card-border);
-  }
-
-  .blog-post-header :global(.article-meta__topics a:hover),
-  .blog-post-header :global(.article-meta__topics a:focus-visible) {
-    color: var(--color-accent);
-    border-bottom-color: var(--color-accent);
-  }
-
-  .article-orientation {
-    grid-area: orientation;
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(12rem, 0.65fr);
-    gap: clamp(1.5rem, 4vw, 4rem);
-    margin: 0;
-    padding: 1.35rem 0 0;
-    border-top: 1px solid var(--color-card-border);
-  }
-
-  .article-orientation__summary {
-    min-width: 0;
-  }
-
-  .article-orientation__title {
-    margin-bottom: 0.65rem;
-  }
-
-  .article-orientation__description {
-    max-width: 62ch;
-    margin: 0;
-    color: var(--color-text-primary);
-    font-size: 1.05rem;
-    line-height: 1.6;
-  }
-
-  .article-orientation__facts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: start;
-    gap: 1rem;
-    margin: 0;
-  }
-
-  .article-orientation__facts div {
-    padding-top: 0.65rem;
-    border-top: 1px solid var(--color-card-border);
   }
 
   .blog-post-hero-image {
@@ -1047,67 +709,6 @@ const articleSchema = {
     margin: clamp(3rem, 6vw, 4.5rem) auto 0;
   }
 
-  .blog-post-after {
-    width: 100%;
-    max-width: 1200px;
-    margin-top: clamp(3.5rem, 7vw, 5.5rem);
-    padding-top: clamp(2rem, 4vw, 3rem);
-    border-top: 1px solid var(--color-card-border);
-  }
-
-  .article-continuation__header {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 1.5rem;
-    width: min(100%, 74ch);
-    margin: 0 auto clamp(1.75rem, 4vw, 2.5rem);
-  }
-
-  .article-continuation__header h2 {
-    margin: 0;
-    color: var(--color-text-primary);
-    font-size: clamp(1.8rem, 3vw, 2.6rem);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-  }
-
-  .article-continuation__all {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    gap: 0.45rem;
-    color: var(--color-accent);
-    font-weight: 800;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .article-continuation__all svg {
-    width: 1rem;
-    height: 1rem;
-    transition: transform var(--motion-fast, 150ms) ease;
-  }
-
-  .article-continuation__all:hover,
-  .article-continuation__all:focus-visible {
-    color: var(--color-text-primary);
-  }
-
-  .article-continuation__all:hover svg,
-  .article-continuation__all:focus-visible svg {
-    transform: translateX(0.2rem);
-  }
-
-  .blog-post-after :global(.next-best-read),
-  .blog-post-after :global(.article-ask),
-  .blog-post-after :global(.post-reactions),
-  .blog-post-after :global(.article-career),
-  .blog-post-after :global(.related-posts-section) {
-    width: min(100%, 74ch);
-    margin-inline: auto;
-  }
-
   @media (min-width: 1024px) {
     /* Align the closing field with the prose column rather than re-centring it
        in the shell, which left it ~120px left of the article body. Placed after
@@ -1115,21 +716,16 @@ const articleSchema = {
        notes without a rail keep the centred treatment. */
     .blog-post-shell:has(.article-reading-layout--with-toc) .blog-post-footer,
     .blog-post-shell:has(.article-reading-layout--with-toc)
-      .blog-post-after
-      :global(.next-best-read),
+      :global(.blog-post-after .next-best-read),
     .blog-post-shell:has(.article-reading-layout--with-toc)
-      .blog-post-after
-      :global(.article-ask),
+      :global(.blog-post-after .article-ask),
     .blog-post-shell:has(.article-reading-layout--with-toc)
-      .blog-post-after
-      :global(.post-reactions),
+      :global(.blog-post-after .post-reactions),
     .blog-post-shell:has(.article-reading-layout--with-toc)
-      .blog-post-after
-      :global(.article-career),
+      :global(.blog-post-after .article-career),
     .blog-post-shell:has(.article-reading-layout--with-toc)
-      .blog-post-after
-      :global(.related-posts-section),
-    .blog-post-shell:has(.article-reading-layout--with-toc) .article-continuation__header {
+      :global(.blog-post-after .related-posts-section),
+    .blog-post-shell:has(.article-reading-layout--with-toc) :global(.article-continuation__header) {
       width: auto;
       max-width: var(--article-evidence);
       margin-inline: 0;
@@ -1138,45 +734,9 @@ const articleSchema = {
   }
 
   @media (max-width: 760px) {
-    .blog-post-header {
-      grid-template-areas:
-        'folio'
-        'content'
-        'orientation';
-      grid-template-columns: 1fr;
-      row-gap: 1.25rem;
-    }
-
-    .article-masthead__folio {
-      flex-direction: row;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .article-orientation {
-      grid-template-columns: 1fr;
-      gap: 1.25rem;
-    }
-
-    .blog-post-title {
-      max-width: 100%;
-      font-size: clamp(2.4rem, 11vw, 3.6rem);
-    }
-
     .blog-post-content {
       font-size: 1.06rem;
       line-height: 1.78;
     }
-
-    .article-continuation__header {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-  }
-
-  .blog-post-after :global(.article-ask) {
-    margin-block: 0 1.5rem;
   }
 </style>

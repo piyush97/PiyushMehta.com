@@ -1,0 +1,53 @@
+---
+import type { LabDemo } from '../../data/lab';
+import { labPath } from '../../data/lab';
+import '../../styles/home-notebook.css';
+
+interface Props {
+  demos: LabDemo[];
+}
+
+const { demos } = Astro.props;
+---
+
+{demos.length > 0 && (
+  <section class="notebook" aria-labelledby="lab-title">
+    <header class="section-intro" data-reveal>
+      <p class="folio">04 / Lab</p>
+      <h2 id="lab-title">Demos you can open on their own</h2>
+      <p>Interactive explainers pulled out of the writing, each with a shareable page.</p>
+    </header>
+    <div class="notebook__grid">
+      {demos.map((demo, index) => (
+        <article class="note" data-reveal data-reveal-stagger={String(index * 70)}>
+          <div class="note__meta">
+            <span>{demo.tags[0] ?? 'Lab'}</span>
+            <span>{String(index + 1).padStart(2, '0')}</span>
+          </div>
+          <h3><a href={labPath(demo.slug)}>{demo.title}</a></h3>
+          <p>{demo.description}</p>
+          <a class="note__link" href={labPath(demo.slug)} aria-label={`Open demo: ${demo.title}`}>
+            Open demo <span aria-hidden="true">↗</span>
+          </a>
+        </article>
+      ))}
+    </div>
+    <p class="lab-strip__more"><a href="/lab">All demos <span aria-hidden="true">↗</span></a></p>
+  </section>
+)}
+
+<style>
+  .lab-strip__more {
+    margin: clamp(1.5rem, 3vw, 2.5rem) 0 0;
+    text-align: right;
+  }
+
+  .lab-strip__more a {
+    color: var(--home-wine);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+</style>
