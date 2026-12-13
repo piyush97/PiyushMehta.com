@@ -92,7 +92,7 @@ const isActive = (href: string) =>
   </div>
 </dialog>
 
-<script is:inline>
+<script>
   (() => {
     if (document.documentElement.dataset.mobileMenuBound === 'true') return;
     document.documentElement.dataset.mobileMenuBound = 'true';
@@ -109,7 +109,7 @@ const isActive = (href: string) =>
     // Exit animation needs `overlay` + discrete display transitions (Chromium only);
     // elsewhere, play the exit via [data-closing] before calling close().
     const nativeExit = () => CSS.supports('overlay', 'auto');
-    const closePanel = async (panel) => {
+    const closePanel = async (panel: HTMLDialogElement) => {
       if (!panel.open) return;
       if (!nativeExit()) {
         panel.setAttribute('data-closing', '');
@@ -126,7 +126,7 @@ const isActive = (href: string) =>
     };
 
     // closedby="any" fallback (Safari): close on a press and release outside the panel.
-    const outside = (event, panel) => {
+    const outside = (event: PointerEvent, panel: HTMLDialogElement) => {
       const rect = panel.getBoundingClientRect();
       return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
     };
@@ -184,7 +184,7 @@ const isActive = (href: string) =>
   })();
 </script>
 
-<script is:inline>
+<script>
   (() => {
     if (document.documentElement.dataset.themeControlsBound === 'true') return;
     document.documentElement.dataset.themeControlsBound = 'true';
@@ -214,7 +214,7 @@ const isActive = (href: string) =>
     document.addEventListener('click', (event) => {
       if (!(event.target instanceof Element)) return;
       const btn = event.target.closest('#theme-toggle-btn, #mobile-theme-toggle-btn');
-      if (!btn) return;
+      if (!(btn instanceof HTMLElement)) return;
 
       const currentlyDark = root.classList.contains('professional-dark');
       root.classList.remove('professional-dark', 'professional-light', 'light', 'dark');

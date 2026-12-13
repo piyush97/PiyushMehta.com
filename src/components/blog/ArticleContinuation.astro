@@ -1,0 +1,140 @@
+---
+import ArticleCareerCard from '../ArticleCareerCard.astro';
+import AskLink from '../AskLink.astro';
+import NextBestRead from '../NextBestRead.astro';
+import PostReactions from '../PostReactions.astro';
+import RelatedPosts from '../RelatedPosts.astro';
+import SubscribeForm from '../SubscribeForm.astro';
+
+interface NextBest {
+  slug: string;
+  title: string;
+  description?: string;
+  date: Date;
+  readingTime: number;
+  matchingTags: string[];
+  similarity: number;
+}
+
+interface Props {
+  currentSlug: string;
+  title: string;
+  tags: string[];
+  nextBest?: NextBest;
+}
+
+const { currentSlug, title, tags, nextBest } = Astro.props;
+---
+
+<div class="blog-post-after" aria-labelledby="article-continuation-title">
+  <header class="article-continuation__header" data-pagefind-ignore>
+    <h2 id="article-continuation-title">After this note</h2>
+    <a href="/blog" class="article-continuation__all">
+      Browse all writing
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+  </header>
+
+  {nextBest && <NextBestRead nextRead={nextBest} />}
+
+  <p class="article-ask"><AskLink label="Ask about this post" q={`Summarize the post: ${title}`} /></p>
+
+  <!-- Post Reactions -->
+  <PostReactions
+    postId={currentSlug}
+    title="Was this post helpful?"
+    showCount={true}
+    size="sm"
+    compact={true}
+    orientation="horizontal"
+  />
+
+  <SubscribeForm />
+
+  <ArticleCareerCard />
+
+  <!-- Related Posts -->
+  <RelatedPosts
+    currentSlug={currentSlug}
+    currentTags={tags}
+    maxPosts={3}
+    excludeSlugs={nextBest ? [nextBest.slug] : []}
+  />
+</div>
+
+<style>
+  .blog-post-after {
+    width: 100%;
+    max-width: 1200px;
+    margin-top: clamp(3.5rem, 7vw, 5.5rem);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--color-card-border);
+  }
+
+  .article-continuation__header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    width: min(100%, 74ch);
+    margin: 0 auto clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  .article-continuation__header h2 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .article-continuation__all {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--color-accent);
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .article-continuation__all svg {
+    width: 1rem;
+    height: 1rem;
+    transition: transform var(--motion-fast, 150ms) ease;
+  }
+
+  .article-continuation__all:hover,
+  .article-continuation__all:focus-visible {
+    color: var(--color-text-primary);
+  }
+
+  .article-continuation__all:hover svg,
+  .article-continuation__all:focus-visible svg {
+    transform: translateX(0.2rem);
+  }
+
+  .blog-post-after :global(.next-best-read),
+  .blog-post-after :global(.article-ask),
+  .blog-post-after :global(.post-reactions),
+  .blog-post-after :global(.article-career),
+  .blog-post-after :global(.related-posts-section) {
+    width: min(100%, 74ch);
+    margin-inline: auto;
+  }
+
+  .blog-post-after :global(.article-ask) {
+    margin-block: 0 1.5rem;
+  }
+
+  @media (max-width: 760px) {
+    .article-continuation__header {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+  }
+</style>

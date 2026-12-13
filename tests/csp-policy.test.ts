@@ -61,11 +61,15 @@ describe('static CSP parity', () => {
     }
   });
 
-  it('reports prerendered pages to the same endpoint with a stricter script-src', () => {
+  it('drops runtime Report-Only headers in favor of Astro security.csp without unsafe-inline', () => {
     const body = blockFor('/*');
-    assert.equal(headerIn(body, 'Reporting-Endpoints'), 'csp="/api/csp-report"');
-    const reportOnly = directives(headerIn(body, 'Content-Security-Policy-Report-Only'));
-    assert.deepEqual(reportOnly['script-src'], ['\'self\'', 'https://challenges.cloudflare.com']);
-    assert.equal(reportOnly['report-uri']?.join(' '), '/api/csp-report');
+    assert.equal(headerIn(body, 'Content-Security-Policy-Report-Only'), '');
+    assert.equal(securityHeaders()['Content-Security-Policy-Report-Only'], undefined);
+
+    const astroConfig = readFileSync(new URL('../astro.config.mjs', import.meta.url), 'utf8');
+    assert.match(astroConfig, /security:\s*\{\s*csp:/);
+    const scriptDirectiveBlock = astroConfig.match(/scriptDirective:\s*\{[\s\S]*?\}/)?.[0] ?? '';
+    assert.ok(scriptDirectiveBlock, 'astro.config.mjs must configure security.csp.scriptDirective');
+    assert.ok(!scriptDirectiveBlock.includes('unsafe-inline'), 'scriptDirective must not allow unsafe-inline');
   });
 });

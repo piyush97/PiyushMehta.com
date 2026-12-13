@@ -1,0 +1,45 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import '../../styles/home-notebook.css';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+
+const { posts } = Astro.props;
+const toPostHref = (id: string) =>
+  `/blog/${id.replace(/\/index$/, '').replace(/\.(md|mdx)$/, '')}`;
+---
+
+<section class="notebook" aria-labelledby="notebook-title">
+  <header class="section-intro" data-reveal>
+    <p class="folio">03 / Latest writing</p>
+    <h2 id="notebook-title">Recent writing</h2>
+    <p>Practical notes on systems, software, and decisions worth making visible.</p>
+  </header>
+
+  {posts.length > 0 && (
+    <div class="notebook__grid">
+      {posts.map((post, index) => (
+        <article class:list={['note', { 'note--lead': index === 0 }]} data-reveal data-reveal-stagger={String(index * 70)}>
+          <div class="note__meta">
+            <span>{post.data.tags?.[0] ?? 'Engineering'}</span>
+            <time datetime={post.data.date.toISOString()}>
+              {post.data.date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                timeZone: 'UTC',
+              })}
+            </time>
+          </div>
+          <h3 data-vt-title={`post-title-${toPostHref(post.id).replace('/blog/', '')}`}><a href={toPostHref(post.id)}>{post.data.title}</a></h3>
+          {post.data.description && <p>{post.data.description}</p>}
+          <a class="note__link" href={toPostHref(post.id)} aria-label={`Read ${post.data.title}`}>
+            Read note <span aria-hidden="true">↗</span>
+          </a>
+        </article>
+      ))}
+    </div>
+  )}
+</section>
