@@ -91,3 +91,13 @@ it('loadIndex caches a loaded index and recovers after a transient fetch failure
     setIndex(new Bm25(chatIndex.docs as Chunk[]));
   }
 });
+
+describe('follow-up retrieval', () => {
+  it('keeps pages for the previous question when the follow-up does not name its subject', () => {
+    const alone = topicGate('What stack did it use?').chunks.map((c) => c.url);
+    const followUp = topicGate('What stack did it use?', undefined, 'Tell me about FocusTube').chunks.map((c) => c.url);
+    assert.ok(!alone.some((u) => u.includes('focustube')), alone.join(', '));
+    assert.ok(followUp.some((u) => u.includes('focustube')), followUp.join(', '));
+    assert.ok(followUp.length <= 5);
+  });
+});

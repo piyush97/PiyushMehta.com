@@ -1,6 +1,7 @@
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import type { ChatUIMessage } from '../../utils/chat/pipeline';
+import { MAX_CONTEXT_ANSWER_CHARS, MAX_CONTEXT_TURNS } from '../../utils/chat/schema';
 import { isAllowedUrl } from '../../utils/chat/guard';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { z } from 'zod';
@@ -28,6 +29,11 @@ const savedMessages = z.array(
             title: z.string().optional(),
           }),
           z.object({
+            type: z.literal('data-turn'),
+            id: z.string().optional(),
+            data: z.object({ sig: z.string().max(200) }),
+          }),
+          z.object({
             type: z.literal('data-trace'),
             id: z.string().optional(),
             data: z.object({
@@ -44,6 +50,31 @@ const savedMessages = z.array(
       .max(100),
   }),
 );
+
+const textOf = (m: ChatUIMessage) =>
+  m.parts
+    .filter((p) => p.type === 'text')
+    .map((p) => (p as { text: string }).text)
+    .join('');
+
+/**
+ * The latest question/answer pairs the server signed, oldest first. The server verifies each
+ * signature and ignores the rest, so a follow-up can say "it" without the client being trusted.
+ */
+export function signedContext(messages: ChatUIMessage[]) {
+  const pairs: { question: string; answer: string; sig: string }[] = [];
+  for (let i = 1; i < messages.length; i++) {
+    const [asked, answered] = [messages[i - 1], messages[i]];
+    if (asked.role !== 'user' || answered.role !== 'assistant') continue;
+    const turn = answered.parts.find((p) => p.type === 'data-turn') as
+      | { data?: { sig?: string } }
+      | undefined;
+    const [question, answer] = [textOf(asked), textOf(answered)];
+    if (turn?.data?.sig && answer.length <= MAX_CONTEXT_ANSWER_CHARS)
+      pairs.push({ question, answer, sig: turn.data.sig });
+  }
+  return pairs.slice(-MAX_CONTEXT_TURNS);
+}
 
 /** Wraps useChat with Turnstile -> session-token handshake. */
 export function useAskPiyush(siteKey: string) {
@@ -126,10 +157,11 @@ export function useAskPiyush(siteKey: string) {
           session.current = null;
           return send();
         },
-        // The server answers each question independently; saved history stays in the browser.
+        // Only the new question plus server-signed earlier pairs are sent; the server verifies them.
         prepareSendMessagesRequest: ({ messages }) => ({
           body: {
             genui: genuiRef.current || undefined,
+            context: signedContext(messages.slice(0, -1)),
             messages: messages.slice(-1).map((m) => ({
               role: m.role,
               parts: m.parts

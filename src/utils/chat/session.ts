@@ -1,5 +1,7 @@
 import { getRateLimitKey } from '../request-security';
 import { captureException } from '@sentry/astro';
+import { sanitizeUserText } from './sanitize';
+import type { ChatMessage, SignedTurn } from './schema';
 
 /** Turnstile verification. Returns true only on an explicit success from Cloudflare. */
 export const TURNSTILE_ACTION = 'chat-session';
@@ -81,4 +83,67 @@ function timingSafeEqual(a: string, b: string): boolean {
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
+}
+
+/**
+ * Follow-up context. The server signs each completed answer together with the question it
+ * answered, so a later request may replay the pair as history. Client-sent turns are otherwise
+ * untrusted: a forged assistant turn could put words in the assistant's mouth. Binding the
+ * signature to the client network (like the session) keeps a stolen pair from being replayed
+ * elsewhere, and the expiry caps how long a pair stays usable.
+ */
+export const TURN_TTL_MS = 2 * 60 * 60 * 1000;
+
+async function turnMac(secret: string, ip: string, exp: number, question: string, answer: string) {
+  const ipKey = getRateLimitKey(ip);
+  return hmac(
+    secret,
+    `turn:v1\n${exp}\n${ipKey}\n${question.length}:${question}\n${answer.length}:${answer}`,
+  );
+}
+
+/** Token format: `<expiryMs>.<sig>`. */
+export async function signTurn(
+  secret: string,
+  ip: string,
+  question: string,
+  answer: string,
+  now = Date.now(),
+): Promise<string> {
+  const exp = now + TURN_TTL_MS;
+  return `${exp}.${await turnMac(secret, ip, exp, question, answer)}`;
+}
+
+export async function verifyTurn(
+  secret: string,
+  token: string,
+  ip: string,
+  question: string,
+  answer: string,
+  now = Date.now(),
+): Promise<boolean> {
+  const [exp, sig, extra] = token.split('.');
+  if (extra !== undefined || !exp || !sig || !/^\d{10,15}$/.test(exp)) return false;
+  if (Number(exp) < now) return false;
+  return timingSafeEqual(sig, await turnMac(secret, ip, Number(exp), question, answer));
+}
+
+/**
+ * History for a follow-up: only pairs this server signed for this client network survive.
+ * Anything unverifiable (forged, edited, expired, or from another network) is dropped, so the
+ * question is still answered, just without that context.
+ */
+export async function verifiedHistory(
+  secret: string,
+  ip: string,
+  turns: SignedTurn[],
+  now = Date.now(),
+): Promise<ChatMessage[]> {
+  const out: ChatMessage[] = [];
+  for (const turn of turns) {
+    const question = sanitizeUserText(turn.question);
+    if (await verifyTurn(secret, turn.sig, ip, question, turn.answer, now))
+      out.push({ role: 'user', text: question }, { role: 'assistant', text: turn.answer });
+  }
+  return out;
 }

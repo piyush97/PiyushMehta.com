@@ -11,11 +11,13 @@ import {
 import { createStreamGuard } from './guard';
 import { NO_THINKING, chatModels, classifyScope, isFallbackError } from './models';
 import { genuiSystemPrompt } from './openui';
+import { langToMarkdown } from './openui-text';
 import {
   POST_UNAVAILABLE,
   REFUSAL,
   UNAVAILABLE,
   buildMessages,
+  classifierInput,
   newCanary,
   postAskSystemPrompt,
   postClassifierInput,
@@ -51,7 +53,11 @@ export interface ChatTrace {
   guard?: 'passed' | 'blocked';
   genui?: boolean;
 }
-export type ChatUIMessage = UIMessage<unknown, { trace: ChatTrace }>;
+/** Server signature over a completed answer and its question; lets a follow-up replay the pair. */
+export interface ChatTurn {
+  sig: string;
+}
+export type ChatUIMessage = UIMessage<unknown, { trace: ChatTrace; turn: ChatTurn }>;
 
 const MAX_OUTPUT_TOKENS = 400;
 // Lang programs carry component scaffolding around the same facts, so they need headroom.
@@ -88,6 +94,8 @@ interface AnswerPlan {
   maxOutputTokens?: number;
   /** Called with the guarded text of a completed, unblocked answer (summary memoization). */
   onAnswered?: (text: string) => Promise<void>;
+  /** Signs the exact text of a completed, unblocked answer so a follow-up can cite it. */
+  signAnswer?: (text: string) => Promise<string>;
 }
 
 function streamAnswer(
@@ -196,8 +204,15 @@ function streamAnswer(
           onEvent?.('answered', { provider: name, chunks: chunks.length });
           // Only a complete answer may be memoized: an aborted, timed-out, truncated or blank
           // stream would otherwise be replayed to every reader until the cache expires.
-          if (!guard.tripped && finishReason === 'stop' && shown.trim())
+          if (!guard.tripped && finishReason === 'stop' && shown.trim()) {
             await plan.onAnswered?.(shown);
+            if (plan.signAnswer)
+              writer.write({
+                type: 'data-turn',
+                id: 'turn',
+                data: { sig: await plan.signAnswer(shown) },
+              });
+          }
           return;
         } catch (err) {
           onEvent?.('provider_error', {
@@ -228,6 +243,8 @@ function streamAnswer(
 export interface RunChatOptions {
   /** Cards mode: answer as one OpenUI Lang program instead of Markdown (ADR-0005). */
   genui?: boolean;
+  /** Signs a completed answer (see `signTurn`); without it no follow-up context is offered. */
+  signAnswer?: (answer: string) => Promise<string>;
 }
 
 export async function runChat(
@@ -235,9 +252,15 @@ export async function runChat(
   history: ChatMessage[],
   deps: PipelineDeps,
   abortSignal?: AbortSignal,
-  { genui = false }: RunChatOptions = {},
+  { genui = false, signAnswer }: RunChatOptions = {},
 ): Promise<Response> {
   const { models, onEvent } = deps;
+  // `history` holds only server-signed pairs. A Cards answer is a Lang program; give the model the
+  // readable text so a Markdown follow-up is not nudged into Lang syntax.
+  const turns = history.map((m) =>
+    m.role === 'assistant' ? { ...m, text: langToMarkdown(m.text) } : m,
+  );
+  const previousQuestion = turns.findLast((m) => m.role === 'user')?.text;
   if (models.length === 0)
     return textResponse(UNAVAILABLE, 'unavailable', {
       scope: 'unavailable',
@@ -246,12 +269,14 @@ export async function runChat(
     });
 
   // 1. Greetings pass; every other question needs an explicit YES from the classifier.
-  const gate = topicGate(question, deps.index);
+  const gate = topicGate(question, deps.index, previousQuestion);
   if (gate.kind === 'classify') {
+    const titles = gate.chunks.map((c) => c.title);
     const verdict = await classifyScope(
       models,
       question,
-      gate.chunks.map((c) => c.title),
+      titles,
+      previousQuestion ? classifierInput(question, titles, previousQuestion) : undefined,
     );
     if (verdict !== 'yes') {
       onEvent?.(verdict === 'no' ? 'refused' : 'classifier_error', { stage: 'classifier' });
@@ -271,10 +296,11 @@ export async function runChat(
       system: genui ? genuiSystemPrompt : systemPrompt,
       genui,
       maxOutputTokens: genui ? MAX_GENUI_OUTPUT_TOKENS : undefined,
-      messages: buildMessages(history, question, chunks),
+      messages: buildMessages(turns, question, chunks),
       sources: chunks,
       refusal: REFUSAL,
       unavailable: UNAVAILABLE,
+      signAnswer,
     },
     models,
     deps,

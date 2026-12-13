@@ -1,8 +1,13 @@
 import { z } from 'zod';
 import { MAX_MESSAGE_CHARS } from './sanitize';
 
-export const MAX_BODY_BYTES = 16 * 1024;
+// Room for two signed question/answer pairs of follow-up context.
+export const MAX_BODY_BYTES = 32 * 1024;
 export const MAX_HISTORY_TURNS = 6;
+/** Signed question/answer pairs a follow-up may carry (see `signTurn`). */
+export const MAX_CONTEXT_TURNS = 2;
+/** Answers are capped at 800 output tokens; anything longer was not produced by this server. */
+export const MAX_CONTEXT_ANSWER_CHARS = 6_000;
 
 const textPart = z.object({ type: z.literal('text'), text: z.string().max(4_000) }).strict();
 
@@ -19,7 +24,25 @@ export const chatRequestSchema = z.object({
   messageId: z.string().max(100).optional(),
   turnstileToken: z.string().max(4_096).optional(),
   genui: z.boolean().optional(),
+  context: z
+    .array(
+      z
+        .object({
+          question: z
+            .string()
+            .min(1)
+            .max(MAX_MESSAGE_CHARS * 2),
+          answer: z.string().min(1).max(MAX_CONTEXT_ANSWER_CHARS),
+          sig: z.string().max(200),
+        })
+        .strict(),
+    )
+    .max(MAX_CONTEXT_TURNS)
+    .optional(),
 });
+
+/** An earlier exchange the client claims happened; trusted only after `verifyTurn`. */
+export type SignedTurn = { question: string; answer: string; sig: string };
 
 export type ChatMessage = { role: 'user' | 'assistant'; text: string };
 
@@ -34,6 +57,7 @@ export function parseChatRequest(raw: unknown):
       question: string;
       turnstileToken?: string;
       genui?: boolean;
+      context: SignedTurn[];
     }
   | { ok: false; reason: string } {
   const parsed = chatRequestSchema.safeParse(raw);
@@ -55,6 +79,7 @@ export function parseChatRequest(raw: unknown):
     question: last.text,
     turnstileToken: parsed.data.turnstileToken,
     genui: parsed.data.genui,
+    context: parsed.data.context ?? [],
   };
 }
 
