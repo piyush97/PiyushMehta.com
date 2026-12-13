@@ -33,13 +33,19 @@ test.describe('Post reactions', () => {
     const helpfulButton = page.locator('.post-reactions button[data-reaction="helpful"]');
     await expect(helpfulButton).toHaveAttribute('aria-pressed', 'false');
 
+    const savedReaction = page.waitForResponse(
+      (response) =>
+        response.url().includes('/api/reactions') && response.request().method() === 'POST',
+    );
     await helpfulButton.click();
 
     await expect(helpfulButton).toHaveAttribute('aria-pressed', 'true');
     await expect(helpfulButton.locator('.reaction-count')).toHaveText('1');
+    expect((await savedReaction).ok()).toBe(true);
 
     await page.reload({ waitUntil: 'networkidle' });
 
+    await helpfulButton.scrollIntoViewIfNeeded();
     await expect(helpfulButton).toHaveAttribute('aria-pressed', 'true');
     await expect(helpfulButton.locator('.reaction-count')).toHaveText('1');
   });
