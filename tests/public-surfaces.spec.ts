@@ -18,22 +18,29 @@ test.describe('redesigned public surfaces', () => {
     });
   }
 
-  test('projects exposes a scannable case index before complete records', async ({ page }) => {
+  test('projects is a scannable case index that links to one page per case study', async ({ page }) => {
     await page.goto('/projects/', { waitUntil: 'networkidle' });
 
     const index = page.locator('[data-work-section="index"]');
-    const records = page.locator('[data-case-record]');
     await expect(index.locator('a')).toHaveCount(12);
-    await expect(records).toHaveCount(12);
-    // The Understory band is fetched live and absent when that service is unreachable.
-    await expect(page.locator('main h2:not(.understory-band h2)')).toHaveCount(14);
+    await expect(page.locator('[data-case-record]')).toHaveCount(0);
+    await expect(index.locator('a').first()).toHaveAttribute('href', '/projects/indian-food-recommends');
 
-    const firstRecord = records.first();
-    await expect(firstRecord.getByRole('heading', { name: 'Indian Food Recommends' })).toBeVisible();
-    await expect(firstRecord.getByRole('heading', { name: 'Problem' })).toBeVisible();
-    await expect(firstRecord.getByRole('heading', { name: 'Approach' })).toBeVisible();
-    await expect(firstRecord.getByRole('heading', { name: 'Outcomes' })).toBeVisible();
-    await expect(firstRecord.getByRole('heading', { name: 'Stack' })).toBeVisible();
+    await index.locator('a').first().click();
+    await expect(page).toHaveURL(/\/projects\/indian-food-recommends\/?$/);
+    const record = page.locator('[data-case-record]');
+    await expect(record).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1, name: 'Indian Food Recommends' })).toBeVisible();
+    await expect(record.getByRole('heading', { name: 'Problem' })).toBeVisible();
+    await expect(record.getByRole('heading', { name: 'Approach' })).toBeVisible();
+    await expect(record.getByRole('heading', { name: 'Outcomes' })).toBeVisible();
+    await expect(record.getByRole('heading', { name: 'Stack' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'More case studies' }).getByRole('link', { name: /Understory/ })).toHaveAttribute('href', '/projects/understory');
+  });
+
+  test('legacy #case-N links forward to the case study page', async ({ page }) => {
+    await page.goto('/projects/#case-5');
+    await expect(page).toHaveURL(/\/projects\/focustube\/?$/);
   });
 
   test('about composes practice, evidence, proof, and writing in order', async ({ page }) => {

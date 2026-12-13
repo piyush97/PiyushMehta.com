@@ -5,15 +5,14 @@ interface SocialLink {
 }
 
 interface Props {
-  sectionNumber: string;
   socialLinks: readonly SocialLink[];
 }
 
-const { sectionNumber, socialLinks } = Astro.props;
+const { socialLinks } = Astro.props;
 ---
 
 <section class="contact" data-reveal aria-labelledby="contact-title">
-  <p class="folio">{sectionNumber} / Next chapter</p>
+  <p class="folio">Next chapter</p>
   <div>
     <h2 id="contact-title">Good systems begin with a precise conversation.</h2>
     <p>

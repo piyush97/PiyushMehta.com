@@ -35,7 +35,7 @@ const {
 
   <div class="ledger__stage">
     <div class="ledger__intro" data-home-section="intro" data-reveal data-reveal-delay="40">
-      <p class="ledger__kicker"><span>01</span><span>The Systems Ledger</span></p>
+      <p class="ledger__kicker"><span>The Systems Ledger</span></p>
       <h1 id="home-title" data-hero-title>
         Software that holds up<br class="hero-break" />{' '}after the demo<span aria-hidden="true">.</span>
       </h1>
@@ -114,7 +114,6 @@ const {
 
   <div class="ledger__metrics" data-home-section="metrics" aria-label="Selected impact" data-reveal>
     <article data-reveal data-reveal-stagger="0">
-      <span class="ledger__metric-index">01</span>
       <strong data-count-up>30%</strong>
       <h2>workflow efficiency</h2>
       <p>Enterprise AI workflow delivery</p>
@@ -123,22 +122,20 @@ const {
       </p>
     </article>
     <article data-reveal data-reveal-stagger="60">
-      <span class="ledger__metric-index">02</span>
       <strong data-count-up>35–40%</strong>
       <h2>fewer vulnerabilities</h2>
       <p>Secure engineering and review programs</p>
       <p class="ledger__metric-source">
-        <a href={enterpriseAiHref}>Enterprise AI Workflows</a> (35%) and
+        <a href={enterpriseAiHref}>Enterprise AI Workflows</a> (35%) and{' '}
         <a href={scalablePlatformHref}>Scalable Product Platform</a> (40%)
       </p>
     </article>
     <article data-reveal data-reveal-stagger="120">
-      <span class="ledger__metric-index">03</span>
       <strong data-count-up>1,500+</strong>
       <h2>developers mentored</h2>
       <p>Workshops, community, and technical education</p>
       <p class="ledger__metric-source">
-        <a href={devEducationHref}>Developer education case study</a> and
+        <a href={devEducationHref}>Developer education case study</a> and{' '}
         <a href="/resume">résumé</a>
       </p>
     </article>
@@ -185,8 +182,7 @@ const {
 
   .ledger__edition,
   .ledger__kicker,
-  .ledger__evidence h2,
-  .ledger__metric-index {
+  .ledger__evidence h2 {
     text-transform: uppercase;
     letter-spacing: 0.16em;
     font-family: var(--font-mono);
@@ -237,7 +233,7 @@ const {
     gap: 1rem;
   }
 
-  .ledger__kicker span:first-child::after {
+  .ledger__kicker span:first-child::before {
     content: '';
     width: 3.25rem;
     height: 1px;
@@ -351,8 +347,8 @@ const {
     grid-column: 6 / 12;
     grid-row: 1 / 3;
     align-self: end;
+    /* Ends at the metric rule: bleeding under the figures put photo detail behind "1,500+". */
     margin: 0;
-    margin-bottom: -4.7rem;
     height: clamp(31rem, 62vh, 38rem);
     pointer-events: none;
   }
@@ -481,19 +477,7 @@ const {
     content: '';
   }
 
-  .ledger__metric-index {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    color: var(--home-ink);
-  }
 
-  .ledger__metric-index::after {
-    width: 2.6rem;
-    height: 1px;
-    background: var(--home-muted);
-    content: '';
-  }
 
   .ledger__metrics strong {
     display: block;
@@ -824,7 +808,7 @@ const {
       gap: 0.75rem;
     }
 
-    .ledger__kicker span:first-child::after {
+    .ledger__kicker span:first-child::before {
       width: 2.4rem;
     }
   }

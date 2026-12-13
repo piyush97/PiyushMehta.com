@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import { labDemos, labPath } from '../data/lab';
+import { caseStudies, caseStudyHref } from '../data/portfolio';
 import { generateCanonicalUrl } from '../utils/og-generator';
 import { toPostSlug } from '../utils/social-card-manifest';
 import { escapeXml } from '../utils/xml';
@@ -31,6 +32,7 @@ export async function GET(context) {
   // Request/build time is not evidence of an editorial change. Omit unknown dates.
   const entries = [
     ...staticPages.map((pathname) => ({ url: generateCanonicalUrl(pathname, site) })),
+    ...caseStudies.map((study) => ({ url: generateCanonicalUrl(caseStudyHref(study), site) })),
     ...labPages.map((pathname) => ({ url: generateCanonicalUrl(pathname, site) })),
     ...posts.map((post) => ({
       url: generateCanonicalUrl(`/blog/${toPostSlug(post.id)}`, site),

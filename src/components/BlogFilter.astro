@@ -17,7 +17,26 @@ interface Props {
 }
 
 const { posts = [], class: className = '' } = Astro.props;
-const categories = ['all', ...Array.from(new Set(posts.flatMap((post) => post.categories))).sort()];
+// Themes ordered by how many notes use them; the most common stay visible, the rest sit behind a disclosure.
+const themeCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const theme of post.categories) themeCounts.set(theme, (themeCounts.get(theme) ?? 0) + 1);
+}
+const themes = [...themeCounts.entries()]
+  .sort(([aName, aCount], [bName, bCount]) => bCount - aCount || aName.localeCompare(bName))
+  .map(([name, count]) => ({ name, count }));
+const PRIMARY_THEME_COUNT = 8;
+const primaryThemes = themes.slice(0, PRIMARY_THEME_COUNT);
+const moreThemes = themes.slice(PRIMARY_THEME_COUNT).sort((a, b) => a.name.localeCompare(b.name));
+
+// One sort control: field and direction travel together as `field-direction`.
+const sortOptions = [
+  { value: 'date-desc', label: 'Newest first' },
+  { value: 'date-asc', label: 'Oldest first' },
+  { value: 'readingTime-desc', label: 'Longest read' },
+  { value: 'readingTime-asc', label: 'Shortest read' },
+  { value: 'title-asc', label: 'Title A–Z' },
+];
 
 ---
 
@@ -34,35 +53,33 @@ const categories = ['all', ...Array.from(new Set(posts.flatMap((post) => post.ca
       />
     </div>
 
-    <label for="blog-filter-category">
-      Theme
-      <select id="blog-filter-category" data-filter-category>
-        {categories.map((category) => (
-          <option value={category}>
-            {category === 'all' ? 'All themes' : category}
-          </option>
-        ))}
-      </select>
-    </label>
-
-    <label for="blog-filter-sort">
+    <label class="filter-panel__sort" for="blog-filter-sort">
       Sort
       <select id="blog-filter-sort" data-filter-sort>
-        <option value="date">Date</option>
-        <option value="title">Title</option>
-        <option value="readingTime">Read time</option>
+        {sortOptions.map((option) => <option value={option.value}>{option.label}</option>)}
       </select>
     </label>
+  </div>
 
-    <label for="blog-filter-order">
-      Direction
-      <select id="blog-filter-order" data-filter-order>
-        <option value="desc">Newest first</option>
-        <option value="asc">Oldest first</option>
-      </select>
-    </label>
-
-    <button type="button" data-filter-reset>Reset</button>
+  <div class="theme-filter" role="group" aria-label="Filter by theme" data-filter-themes>
+    <button type="button" class="theme-chip" data-theme-value="all" aria-pressed="true">All themes</button>
+    {primaryThemes.map((theme) => (
+      <button type="button" class="theme-chip" data-theme-value={theme.name} aria-pressed="false">
+        {theme.name} <span class="theme-chip__count" aria-hidden="true">{theme.count}</span>
+      </button>
+    ))}
+    {moreThemes.length > 0 && (
+      <details class="theme-filter__more">
+        <summary>{moreThemes.length} more themes</summary>
+        <div class="theme-filter__more-list">
+          {moreThemes.map((theme) => (
+            <button type="button" class="theme-chip" data-theme-value={theme.name} aria-pressed="false">
+              {theme.name} <span class="theme-chip__count" aria-hidden="true">{theme.count}</span>
+            </button>
+          ))}
+        </div>
+      </details>
+    )}
   </div>
 
   <div class="results-bar" aria-live="polite">
@@ -71,7 +88,10 @@ const categories = ['all', ...Array.from(new Set(posts.flatMap((post) => post.ca
         data-result-total>{posts.length}</strong
       > pieces
     </p>
-    <div data-active-filters hidden></div>
+    <div class="results-bar__active">
+      <div data-active-filters hidden></div>
+      <button type="button" class="filter-clear" data-filter-reset hidden>Clear filters</button>
+    </div>
   </div>
 
   <div class="empty-state" data-empty-state hidden>
@@ -95,9 +115,8 @@ const categories = ['all', ...Array.from(new Set(posts.flatMap((post) => post.ca
     for (const root of roots) {
       if (root.dataset.blogFilterInitialized === 'true') continue;
       const search = root.querySelector<HTMLInputElement>('[data-filter-search]');
-      const category = root.querySelector<HTMLSelectElement>('[data-filter-category]');
+      const themeButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-theme-value]'));
       const sort = root.querySelector<HTMLSelectElement>('[data-filter-sort]');
-      const order = root.querySelector<HTMLSelectElement>('[data-filter-order]');
       const reset = root.querySelector<HTMLButtonElement>('[data-filter-reset]');
       const list = root.querySelector<HTMLElement>('[data-writing-list]');
       const resultCount = root.querySelector<HTMLElement>('[data-result-count]');
@@ -107,40 +126,56 @@ const categories = ['all', ...Array.from(new Set(posts.flatMap((post) => post.ca
       const loadMore = root.querySelector<HTMLButtonElement>('[data-load-more]');
       const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-post-card]'));
 
-      if (!search || !category || !sort || !order || !reset || !list || !resultCount || !activeFilters || !emptyState) {
+      if (!search || !sort || !reset || !list || !resultCount || !activeFilters || !emptyState) {
         continue;
       }
 
       const PAGE_SIZE = 12;
+      const DEFAULT_SORT = 'date-desc';
       let pageSize = PAGE_SIZE;
+      let selectedCategory = 'all';
 
       const hasOption = (select: HTMLSelectElement, value: string) =>
         Array.from(select.options).some((option) => option.value === value);
 
+      const setTheme = (value: string) => {
+        const exists = themeButtons.some((button) => button.dataset.themeValue === value);
+        selectedCategory = exists ? value : 'all';
+        for (const button of themeButtons) {
+          const pressed = button.dataset.themeValue === selectedCategory;
+          button.setAttribute('aria-pressed', String(pressed));
+          // A theme picked from the disclosure stays reachable: open the disclosure that holds it.
+          if (pressed) {
+            const disclosure = button.closest('details');
+            if (disclosure) disclosure.open = true;
+          }
+        }
+      };
+
+      // Old links carry ?sort=<field>&order=<asc|desc>; both still hydrate the single control.
       const queryParams = new URLSearchParams(window.location.search);
       const initialQuery = queryParams.get('q');
       const initialCategory = queryParams.get('theme');
-      const initialSort = queryParams.get('sort');
-      const initialOrder = queryParams.get('order');
+      const initialSortField = queryParams.get('sort');
+      const initialOrder = queryParams.get('order') === 'asc' ? 'asc' : queryParams.get('order') === 'desc' ? 'desc' : null;
 
       if (initialQuery) {
         search.value = initialQuery;
       }
-      if (initialCategory && hasOption(category, initialCategory)) {
-        category.value = initialCategory;
+      if (initialCategory) {
+        setTheme(initialCategory);
       }
-      if (initialSort && hasOption(sort, initialSort)) {
-        sort.value = initialSort;
-      }
-      if (initialOrder && hasOption(order, initialOrder)) {
-        order.value = initialOrder;
+      if (initialSortField || initialOrder) {
+        const field = initialSortField ?? 'date';
+        const fallbackOrder = field === 'title' ? 'asc' : 'desc';
+        const candidate = `${field}-${initialOrder ?? fallbackOrder}`;
+        if (hasOption(sort, candidate)) sort.value = candidate;
       }
 
       const applyFilters = () => {
         const query = search.value.trim().toLowerCase();
-        const selectedCategory = category.value;
-        const sortKey = sort.value;
-        const direction = order.value === 'asc' ? 1 : -1;
+        const [sortKey = 'date', sortOrder = 'desc'] = sort.value.split('-');
+        const direction = sortOrder === 'asc' ? 1 : -1;
 
         const sortedCards = [...cards].sort((a, b) => {
           const aValue = getSortValue(a, sortKey);
@@ -185,7 +220,8 @@ const categories = ['all', ...Array.from(new Set(posts.flatMap((post) => post.ca
         emptyState.hidden = visibleCount > 0;
         list.hidden = visibleCount === 0;
         renderActiveFilters(activeFilters, query, selectedCategory);
-        syncFiltersToUrl(query, selectedCategory, sortKey, order.value);
+        reset.hidden = !query && selectedCategory === 'all' && sort.value === DEFAULT_SORT;
+        syncFiltersToUrl(query, selectedCategory, sortKey, sortOrder);
       };
 
       const resetPage = () => {
@@ -196,15 +232,16 @@ const categories = ['all', ...Array.from(new Set(posts.flatMap((post) => post.ca
         resetPage();
         applyFilters();
       });
-      category.addEventListener('change', () => {
-        resetPage();
-        applyFilters();
-      });
+      for (const button of themeButtons) {
+        button.addEventListener('click', () => {
+          const value = button.dataset.themeValue ?? 'all';
+          // Pressing the active theme again clears it.
+          setTheme(value === selectedCategory ? 'all' : value);
+          resetPage();
+          applyFilters();
+        });
+      }
       sort.addEventListener('change', () => {
-        resetPage();
-        applyFilters();
-      });
-      order.addEventListener('change', () => {
         resetPage();
         applyFilters();
       });
@@ -216,9 +253,8 @@ const categories = ['all', ...Array.from(new Set(posts.flatMap((post) => post.ca
       });
       reset.addEventListener('click', () => {
         search.value = '';
-        category.value = 'all';
-        sort.value = 'date';
-        order.value = 'desc';
+        setTheme('all');
+        sort.value = DEFAULT_SORT;
         resetPage();
         applyFilters();
         search.focus();
@@ -271,16 +307,13 @@ initializeBlogFilters();
       params.delete('theme');
     }
 
-    if (sort !== 'date') {
-      params.set('sort', sort);
-    } else {
+    const isDefaultSort = sort === 'date' && order === 'desc';
+    if (isDefaultSort) {
       params.delete('sort');
-    }
-
-    if (order !== 'desc') {
-      params.set('order', order);
-    } else {
       params.delete('order');
+    } else {
+      params.set('sort', sort);
+      params.set('order', order);
     }
 
     const queryString = params.toString();

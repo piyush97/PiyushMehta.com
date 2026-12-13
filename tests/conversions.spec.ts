@@ -19,11 +19,10 @@ test.describe('conversion beacons', () => {
     await expect.poll(() => events).toEqual(['resume_download']);
   });
 
-  test('reading-path step reports, the in-page index does not', async ({ page }) => {
+  test('reading-path step reports a conversion', async ({ page }) => {
     const events = await captureBeacons(page);
     await page.goto('/blog/');
     await page.waitForLoadState('load');
-    await page.locator('[data-reading-path-index]').first().click();
     await page.locator('[data-conversion="reading_path_click"]').first().click();
     await expect(page).toHaveURL(/\/blog\/[a-z0-9-]+\/?$/);
     await expect.poll(() => events).toEqual(['reading_path_click']);

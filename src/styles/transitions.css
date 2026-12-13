@@ -1,12 +1,14 @@
 /* Content is visible before JavaScript and when scripts fail or are disabled.
-   Motion only opts offscreen elements into a reveal after the observer is ready. */
+   Motion only opts offscreen elements into a reveal after the observer is ready.
+   The pending state never drops below a readable opacity: full-page captures, fast scrolls,
+   anchor jumps, find-in-page and print can all land on content the observer has not seen. */
 [data-reveal] {
   opacity: 1;
   transform: none;
 }
 
 [data-reveal].reveal-pending:not(.is-visible) {
-  opacity: 0;
+  opacity: 0.55;
   transform: translate3d(0, 0.6rem, 0) scale(0.992);
   transition:
     opacity var(--motion-base, 240ms) var(--motion-ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
@@ -193,5 +195,12 @@ html {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none;
+  }
+}
+
+@media print {
+  [data-reveal].reveal-pending:not(.is-visible) {
+    opacity: 1;
+    transform: none;
   }
 }

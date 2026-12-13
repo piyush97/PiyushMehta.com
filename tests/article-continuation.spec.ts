@@ -17,7 +17,7 @@ const fixtureEntry = (id: string, date: string, tags: readonly string[]): Fixtur
 });
 
 test.describe('article continuation', () => {
-  test('renders one truthful next read before every existing engagement surface', async ({ page }) => {
+  test('renders one truthful next read, then related notes, then feedback and one sign-up', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(articlePath, { waitUntil: 'domcontentloaded' });
 
@@ -48,9 +48,10 @@ test.describe('article continuation', () => {
     const order = await page.locator('.blog-post-after').evaluate((container) => {
       const selectors = [
         '[data-next-best-read]',
-        '.post-reactions',
-        '.article-career',
         '.related-posts-section',
+        '.article-feedback',
+        '.subscribe',
+        '.article-career',
       ];
       return selectors.map((selector) => {
         const element = container.querySelector(selector);
@@ -64,7 +65,7 @@ test.describe('article continuation', () => {
       links.map((relatedLink) => relatedLink.getAttribute('href')),
     );
     expect(relatedLinks.length).toBeGreaterThanOrEqual(1);
-    expect(relatedLinks.length).toBeLessThanOrEqual(3);
+    expect(relatedLinks.length).toBeLessThanOrEqual(2);
     expect(new Set(relatedLinks).size).toBe(relatedLinks.length);
     expect(relatedLinks).not.toContain(href);
     expect(relatedLinks).not.toContain(articlePath);

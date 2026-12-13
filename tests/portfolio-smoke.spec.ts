@@ -121,7 +121,7 @@ test.describe('portfolio smoke', () => {
   });
 
   test('FocusTube appears as a project and links to its technical article', async ({ page }) => {
-    await page.goto('/projects/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/projects/focustube', { waitUntil: 'domcontentloaded' });
 
     const focusTube = page.locator('article').filter({
       has: page.getByRole('heading', { name: 'FocusTube' }),
@@ -154,8 +154,8 @@ test.describe('portfolio smoke', () => {
     await expect(
       page.getByRole('heading', { name: /Case studies for engineering leaders/i })
     ).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Enterprise AI Workflows' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Scalable Product Platform' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Enterprise AI Workflows/ })).toHaveAttribute('href', '/projects/enterprise-ai-workflows');
+    await expect(page.getByRole('link', { name: /Scalable Product Platform/ })).toHaveAttribute('href', '/projects/scalable-product-platform');
     await expect(page.getByText('Want the short version?')).toBeVisible();
     expect(consoleErrors).toEqual([]);
   });
