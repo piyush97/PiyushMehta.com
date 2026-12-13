@@ -123,28 +123,41 @@ export default function CacheChannelSimulator() {
   const repoSeconds = (10 * 1024 * 1024 * 8) / goodput;
 
   return (
-    <figure className="my-8 rounded-xl border border-card-border bg-surface-100 p-5 sm:p-6">
+    <figure className="my-8 rounded-xl border border-card-border bg-surface-raised p-5 sm:p-6">
       <figcaption className="mb-4 text-sm text-text-secondary">
         Timing-channel model. Latencies are measured (15&nbsp;ns hit, 111&nbsp;ns miss); the bit
         rate stops are published cross-VM figures; everything else is arithmetic you can break.
       </figcaption>
 
       <div className="mb-4 flex flex-wrap gap-2">
-        {PRESETS.map((preset) => (
-          <button
-            key={preset.label}
-            type="button"
-            onClick={() => {
-              setRateIndex(preset.rateIndex);
-              setJitter(preset.jitter);
-              setSamples(preset.samples);
-              setRepetition(preset.repetition);
-            }}
-            className="inline-flex min-h-11 items-center rounded-md border border-card-border bg-card-bg px-3 py-2 text-xs font-medium text-text-secondary transition-colors hover:border-accent hover:text-text-primary"
-          >
-            {preset.label}
-          </button>
-        ))}
+        {PRESETS.map((preset) => {
+          // A preset reads as pressed while the controls still match its values.
+          const active =
+            rateIndex === preset.rateIndex &&
+            jitter === preset.jitter &&
+            samples === preset.samples &&
+            repetition === preset.repetition;
+          return (
+            <button
+              key={preset.label}
+              type="button"
+              aria-pressed={active}
+              onClick={() => {
+                setRateIndex(preset.rateIndex);
+                setJitter(preset.jitter);
+                setSamples(preset.samples);
+                setRepetition(preset.repetition);
+              }}
+              className={`inline-flex min-h-11 items-center rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                active
+                  ? 'border-accent bg-accent/10 text-accent'
+                  : 'border-card-border bg-surface-2 text-text-secondary hover:border-accent hover:text-text-primary'
+              }`}
+            >
+              {preset.label}
+            </button>
+          );
+        })}
         <button
           type="button"
           onClick={() => setSeed((s) => s + 1)}
@@ -226,8 +239,8 @@ export default function CacheChannelSimulator() {
         </label>
       </div>
 
-      <div className="mb-2 font-mono text-[11px] uppercase tracking-widest text-text-secondary">
-        Decoded payload · red = wrong bit
+      <div className="mb-2 font-mono text-xs uppercase tracking-widest text-text-secondary">
+        Decoded payload · crossed red cell = wrong bit
       </div>
       <div
         className="mb-4 grid grid-cols-8 gap-1 sm:grid-cols-[repeat(16,minmax(0,1fr))]"
@@ -239,38 +252,54 @@ export default function CacheChannelSimulator() {
           return (
             <div
               key={i}
-              className={`flex h-7 items-center justify-center rounded border font-mono text-[11px] ${
+              className={`flex h-7 items-center justify-center gap-0.5 rounded border font-mono text-xs ${
                 wrong
-                  ? 'border-red-400/70 bg-red-500/15 text-red-300'
-                  : 'border-card-border bg-card-bg text-text-secondary'
+                  ? 'border-danger/45 bg-danger-tint font-bold text-text-primary'
+                  : 'border-card-border bg-surface-2 text-text-secondary'
               }`}
             >
               {bit}
+              {wrong && (
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  width="10"
+                  height="10"
+                  viewBox="0 0 10 10"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  className="shrink-0 text-danger"
+                >
+                  <path d="M2 2l6 6M8 2L2 8" />
+                </svg>
+              )}
             </div>
           );
         })}
       </div>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-lg border border-card-border bg-card-bg p-3">
+        <div className="rounded-lg border border-card-border bg-surface-2 p-3">
           <dt className="text-xs uppercase tracking-wide text-text-secondary">Bit errors</dt>
           <dd className="font-mono text-lg text-text-primary">
             {run.errors}/{PAYLOAD_BITS}
             <span className="ml-1 text-xs text-text-secondary">({(ber * 100).toFixed(1)}%)</span>
           </dd>
         </div>
-        <div className="rounded-lg border border-card-border bg-card-bg p-3">
+        <div className="rounded-lg border border-card-border bg-surface-2 p-3">
           <dt className="text-xs uppercase tracking-wide text-text-secondary">Goodput</dt>
           <dd className="font-mono text-lg text-text-primary">
             {goodput >= 1000 ? `${(goodput / 1000).toFixed(1)}k` : goodput.toFixed(0)}{' '}
             <span className="text-xs text-text-secondary">bit/s</span>
           </dd>
         </div>
-        <div className="rounded-lg border border-card-border bg-card-bg p-3">
+        <div className="rounded-lg border border-card-border bg-surface-2 p-3">
           <dt className="text-xs uppercase tracking-wide text-text-secondary">32-byte key</dt>
           <dd className="font-mono text-lg text-text-primary">{formatDuration(keySeconds)}</dd>
         </div>
-        <div className="rounded-lg border border-card-border bg-card-bg p-3">
+        <div className="rounded-lg border border-card-border bg-surface-2 p-3">
           <dt className="text-xs uppercase tracking-wide text-text-secondary">10 MB repo</dt>
           <dd className="font-mono text-lg text-text-primary">{formatDuration(repoSeconds)}</dd>
         </div>
