@@ -70,3 +70,13 @@ test('important landing content stays visible without JavaScript', async ({ brow
   }
   await context.close();
 });
+
+test('published blog posts expose static Markdown representations', async ({ request }) => {
+  const md = await request.get(`${preview}/blog/testing-ai-agent-actions.md`);
+  expect(md.ok()).toBeTruthy();
+  expect(md.headers()['content-type']).toContain('text/markdown');
+  const body = await md.text();
+  expect(body).toContain('# ');
+  expect(body).toContain('- Canonical: https://piyushmehta.com/blog/testing-ai-agent-actions');
+  expect(body).not.toMatch(/^import\s+/m);
+});
