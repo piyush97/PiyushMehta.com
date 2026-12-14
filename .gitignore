@@ -78,5 +78,13 @@ env.d.ts
 !docs/architecture/*.md
 !docs/adr/*.md
 
-# Feature design documents
-!docs/plans/*.md
+
+# Agent/tool session residue (local state, never part of the site)
+.impeccable/
+.scratch/
+brag-output/
+.github/hooks/
+scripts/check-dist.mjs
+
+# Root-level PDF exports (reports, not site assets)
+/*.pdf
