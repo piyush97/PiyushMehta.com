@@ -129,7 +129,10 @@ export default function AssignHeadersGate() {
         })}
       </div>
 
-      <pre className="mb-4 overflow-x-auto rounded-md border border-card-border bg-surface-sunken p-3 text-[11px] leading-relaxed text-text-primary sm:text-xs">
+      <pre
+        tabIndex={0}
+        className="mb-4 overflow-x-auto rounded-md border border-card-border bg-surface-sunken p-3 text-[11px] leading-relaxed text-text-primary sm:text-xs"
+      >
         <code>
           <span className="text-text-secondary">
             {'/* runs only when every condition above holds */\n'}
