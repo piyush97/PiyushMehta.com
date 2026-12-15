@@ -1091,6 +1091,7 @@ void readingTime;
       document.documentElement.dataset.postAsk = 'open';
       void panel.offsetHeight; // commit the closed state so the slide runs
       requestAnimationFrame(() => {
+        if (!isOpen) return;
         panel.dataset.open = '';
         panel.focus({ preventScroll: true });
       });

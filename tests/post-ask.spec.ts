@@ -141,6 +141,18 @@ test.describe('Ask this note', () => {
     await expect(trigger(page)).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('Escape before the opening frame runs keeps focus on the trigger', async ({ page }) => {
+    await stubChat(page);
+    await page.goto(POST);
+    await ready(page);
+    await page.evaluate(() => {
+      document.querySelector<HTMLAnchorElement>('[data-post-ask-trigger]')!.click();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    await expect(panel(page)).toBeHidden();
+    await expect(trigger(page)).toBeFocused();
+  });
+
   test('a 429 shows the rate-limit copy, not a stack trace', async ({ page }) => {
     await stubChat(page, { status: 429 });
     await page.goto(POST);
