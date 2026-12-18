@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 const SCRIPTS = dirname(fileURLToPath(import.meta.url));
 const STEPS = [
   'generate-post-manifest.mjs',
+  'build-system-manifest.mjs',
   'build-chat-index.mjs',
   'build-post-sections.mjs',
   'build-chat-assets.mjs',

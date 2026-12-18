@@ -13,10 +13,23 @@ import speakerPhotoJpg320 from '../../images/responsive/piyush-devfest-320.jpg';
 import speakerPhotoJpg640 from '../../images/responsive/piyush-devfest-640.jpg';
 import speakerPhotoJpg960 from '../../images/responsive/piyush-devfest-960.jpg';
 
+export interface HeroProofItem {
+  id: string;
+  indexLabel: string;
+  tabLabel: string;
+  title: string;
+  constraint: string;
+  decision: string;
+  outcome: string;
+  caseHref: string;
+  externalLinks?: { label: string; href: string }[];
+}
+
 interface Props {
   enterpriseAiHref: string;
   scalablePlatformHref: string;
   devEducationHref: string;
+  proofItems: HeroProofItem[];
   portraitAvifSrcset?: string;
   portraitSizes: string;
 }
@@ -25,13 +38,21 @@ const {
   enterpriseAiHref,
   scalablePlatformHref,
   devEducationHref,
+  proofItems,
   portraitAvifSrcset = `${speakerPhotoAvif320.src} 320w, ${speakerPhotoAvif640.src} 640w, ${speakerPhotoAvif960.src} 960w, ${speakerPhotoAvif1280.src} 1280w`,
   portraitSizes,
 } = Astro.props;
 ---
 
 <section class="ledger" aria-labelledby="home-title">
-  <p class="ledger__edition">Piyush Mehta / Engineer’s Portfolio / 2026</p>
+  <p class="ledger__edition">
+    <span class="ledger__edition-full">
+      Piyush Mehta / Ontario, CA / Open to Senior–Staff &amp; Advisory / 2026
+    </span>
+    <span class="ledger__edition-compact" aria-hidden="true">
+      Ontario, CA · Open to Senior–Staff &amp; Advisory
+    </span>
+  </p>
 
   <div class="ledger__stage">
     <div class="ledger__intro" data-home-section="intro" data-reveal data-reveal-delay="40">
@@ -80,20 +101,88 @@ const {
       </picture>
     </figure>
 
-    <article class="ledger__evidence" data-home-section="evidence" data-reveal data-reveal-delay="160">
+    <article
+      class="ledger__evidence"
+      data-home-section="evidence"
+      data-proof-switcher
+      data-reveal
+      data-reveal-delay="160"
+    >
       <span class="ledger__signal" aria-hidden="true"></span>
-      <h2>Enterprise AI Workflows</h2>
-      <div class="ledger__evidence-body">
-        <p><strong>Constraint</strong> — fragmented manual processes</p>
-        <p><strong>Decision</strong> — workflow-first AI with security guardrails</p>
-        <p><strong>Outcome</strong> — 30% greater workflow efficiency</p>
+      <div
+        class="ledger__tabs"
+        role="tablist"
+        focusgroup="tablist nomemory"
+        aria-label="Shipped engineering proof"
+      >
+        {
+          proofItems.map((item, index) => (
+            <button
+              type="button"
+              role="tab"
+              id={`proof-tab-${item.id}`}
+              class="ledger__tab"
+              aria-selected={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? 0 : -1}
+              focusgroupstart={index === 0 ? '' : undefined}
+              data-proof-tab={String(index)}
+            >
+              <span class="ledger__tab-num">{item.indexLabel}</span>
+              <span>{item.tabLabel}</span>
+            </button>
+          ))
+        }
       </div>
-      <a href={enterpriseAiHref}>
-        View case study
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
-          <path d="M5 12h14M13 6l6 6-6 6"></path>
-        </svg>
-      </a>
+
+      <div class="ledger__panels">
+        {
+          proofItems.map((item, index) => (
+            <div
+              class="ledger__panel"
+              role="tabpanel"
+              id={`proof-panel-${item.id}`}
+              aria-labelledby={`proof-tab-${item.id}`}
+              tabindex={index === 0 ? 0 : undefined}
+              hidden={index === 0 ? undefined : 'until-found'}
+              data-proof-panel={String(index)}
+            >
+              <div class="ledger__panel-inner">
+                <h2>{item.title}</h2>
+                <div class="ledger__evidence-body">
+                  <p>
+                    <strong>Constraint</strong> — {item.constraint}
+                  </p>
+                  <p>
+                    <strong>Decision</strong> — {item.decision}
+                  </p>
+                  <p>
+                    <strong>Outcome</strong> — {item.outcome}
+                  </p>
+                </div>
+                <div class="ledger__evidence-links">
+                  <a class="ledger__evidence-primary" href={item.caseHref}>
+                    View case study
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </a>
+                  {item.externalLinks?.map((link) => (
+                    <a
+                      class="ledger__evidence-ext"
+                      href={link.href}
+                      target={link.href.startsWith('http') ? '_blank' : undefined}
+                      rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    >
+                      {link.label}
+                      {link.href.startsWith('http') && <span aria-hidden="true">↗</span>}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
     </article>
 
     <div class="ledger__actions" data-home-section="actions" aria-label="Primary actions">
@@ -142,6 +231,64 @@ const {
   </div>
 </section>
 
+<script>
+  const initProofSwitcher = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-proof-switcher]')) {
+      if (root.dataset.proofSwitcherBound === 'true') continue;
+      root.dataset.proofSwitcherBound = 'true';
+
+      const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-proof-tab]'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-proof-panel]'));
+      if (!tabs.length || tabs.length !== panels.length) continue;
+
+      const selectIndex = (nextIndex: number, { focusTab = false } = {}) => {
+        const bounded = ((nextIndex % tabs.length) + tabs.length) % tabs.length;
+        tabs.forEach((tab, i) => {
+          const active = i === bounded;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+          tab.toggleAttribute('focusgroupstart', active);
+          if (active) {
+            tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            if (focusTab) tab.focus();
+          }
+        });
+        panels.forEach((panel, i) => {
+          const active = i === bounded;
+          if (active) {
+            panel.removeAttribute('hidden');
+            panel.tabIndex = 0;
+          } else {
+            panel.setAttribute('hidden', 'until-found');
+            panel.removeAttribute('tabindex');
+          }
+        });
+      };
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => selectIndex(index));
+        tab.addEventListener('keydown', (event) => {
+          let targetIndex: number | null = null;
+          if (event.key === 'ArrowRight') targetIndex = index + 1;
+          else if (event.key === 'ArrowLeft') targetIndex = index - 1;
+          else if (event.key === 'Home') targetIndex = 0;
+          else if (event.key === 'End') targetIndex = tabs.length - 1;
+          if (targetIndex === null) return;
+          event.preventDefault();
+          selectIndex(targetIndex, { focusTab: true });
+        });
+      });
+
+      panels.forEach((panel, index) => {
+        panel.addEventListener('beforematch', () => selectIndex(index));
+      });
+    }
+  };
+
+  initProofSwitcher();
+  document.addEventListener('astro:page-load', initProofSwitcher);
+</script>
+
 <style>
   /* Secondary doorway row. Lives inside .ledger__actions, whose `a` rules style every link as a
      large button (padding, min-height, width:100% on mobile), so reset them for these text links. */
@@ -189,26 +336,30 @@ const {
     text-align: right;
   }
 
+  .ledger__edition-compact {
+    display: none;
+  }
+
   .ledger__stage {
     position: relative;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(0.75rem, 1.4vw, 1.5rem);
     min-height: clamp(35rem, 66vh, 40rem);
   }
 
   .ledger__intro {
     z-index: 3;
-    grid-column: 1 / 9;
+    grid-column: 1 / 7;
     grid-row: 1;
     align-self: center;
-    padding-block: 4.5rem 3.8rem;
+    padding-block: 3.5rem 2rem;
   }
 
   .ledger__actions {
     grid-column: 1 / 7;
     grid-row: 2;
     align-self: start;
-    margin-top: -1rem;
   }
 
   .ledger__kicker {
@@ -237,10 +388,10 @@ const {
     font-family: var(--font-sans);
     margin: 0;
     color: var(--home-ink);
-    font-size: clamp(4.5rem, 6vw, 6rem);
+    font-size: clamp(2.85rem, 3.9vw, 4.6rem);
     font-weight: 800;
-    letter-spacing: -0.055em;
-    line-height: 0.87;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
   }
 
   /* The forced break only reads well on wide screens; on phones it orphaned "up". */
@@ -258,7 +409,7 @@ const {
   }
 
   .ledger__lede {
-    max-width: 40rem;
+    max-width: 34rem;
     margin: 2.25rem 0 0;
     color: var(--home-muted);
     font-size: var(--text-xl);
@@ -270,12 +421,12 @@ const {
     display: flex;
     flex-wrap: wrap;
     gap: 1.8rem;
-    margin-top: 2rem;
+    margin-top: 0;
     animation: home-fade-up var(--home-motion-enter) var(--motion-ease-out) 300ms both;
   }
 
   .ledger__actions a,
-  .ledger__evidence a {
+  .ledger__evidence-primary {
     display: inline-flex;
     min-height: 4rem;
     align-items: center;
@@ -298,12 +449,12 @@ const {
   }
 
   .ledger__actions a:is(:hover, :focus-visible) svg,
-  .ledger__evidence a:is(:hover, :focus-visible) svg {
+  .ledger__evidence-primary:is(:hover, :focus-visible) svg {
     transform: translateX(var(--home-motion-nudge));
   }
 
   .ledger__actions svg,
-  .ledger__evidence svg {
+  .ledger__evidence-primary svg {
     fill: none;
     stroke: currentColor;
     stroke-linecap: round;
@@ -337,12 +488,13 @@ const {
   .ledger__portrait {
     position: relative;
     z-index: 2;
-    grid-column: 6 / 12;
+    grid-column: 7 / 10;
     grid-row: 1 / 3;
     align-self: end;
     /* Ends at the metric rule: bleeding under the figures put photo detail behind "1,500+". */
     margin: 0;
-    height: clamp(31rem, 62vh, 38rem);
+    height: clamp(29rem, 58vh, 36rem);
+    overflow: hidden;
     pointer-events: none;
   }
 
@@ -353,16 +505,16 @@ const {
       linear-gradient(
         180deg,
         var(--home-paper) 0,
-        transparent 14%,
-        transparent 52%,
+        transparent 10%,
+        transparent 72%,
         var(--home-paper) 100%
       ),
       linear-gradient(
         90deg,
         var(--home-paper) 0,
-        transparent 38%,
-        transparent 62%,
-        var(--home-paper) 92%
+        transparent 16%,
+        transparent 84%,
+        var(--home-paper) 100%
       );
     content: '';
   }
@@ -379,51 +531,117 @@ const {
     height: 100%;
     border-radius: 0;
     object-fit: cover;
-    object-position: center;
-    transform: scale(1.15);
+    object-position: 50% 20%;
+    transform: none;
     -webkit-mask-image: radial-gradient(
-      ellipse 63% 76% at 55% 54%,
-      #000 42%,
-      transparent 88%
+      ellipse 76% 84% at 50% 45%,
+      #000 56%,
+      transparent 96%
     );
-    mask-image: radial-gradient(ellipse 63% 76% at 55% 54%, #000 42%, transparent 88%);
+    mask-image: radial-gradient(ellipse 76% 84% at 50% 45%, #000 56%, transparent 96%);
   }
 
   .ledger__evidence {
     z-index: 4;
-    grid-column: 11 / -1;
+    grid-column: 10 / -1;
     grid-row: 1 / 3;
     align-self: start;
-    margin: 2.5rem 0 0;
-    padding: 1rem 0 0;
+    margin: 2rem 0 0;
+    padding: 0.75rem 0 0;
   }
 
   .ledger__signal {
     display: block;
     width: 1.75rem;
     height: 0.25rem;
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.75rem;
     background: var(--home-wine);
     transform-origin: left center;
     animation: home-signal-in var(--home-motion-rule) var(--motion-ease-out) 300ms both;
   }
 
+  .ledger__tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--home-rule);
+    margin-bottom: 0.85rem;
+    gap: 0.25rem;
+  }
+
+  .ledger__tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ledger__tab {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    padding: 0.45rem 0.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--home-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--motion-fast) var(--motion-ease-out);
+  }
+
+  .ledger__tab-num {
+    opacity: 0.7;
+  }
+
+  .ledger__tab:hover {
+    color: var(--home-ink);
+  }
+
+  .ledger__tab[aria-selected='true'] {
+    color: var(--home-wine);
+  }
+
+  .ledger__tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 2px solid var(--home-wine);
+  }
+
+  .ledger__panels {
+    display: grid;
+    min-height: 15.5rem;
+  }
+
+  .ledger__panel {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .ledger__panel[hidden] {
+    visibility: hidden;
+  }
+
   .ledger__evidence h2 {
     margin: 0;
-    padding-bottom: 1rem;
+    padding-bottom: 0.85rem;
     border-bottom: 1px solid var(--home-rule);
     color: var(--home-ink);
     animation: home-fade-up var(--home-motion-enter) var(--motion-ease-out) 340ms both;
   }
 
   .ledger__evidence-body {
-    padding-block: 0.9rem 0.35rem;
+    padding-block: 0.85rem 0.25rem;
     border-bottom: 1px solid var(--home-rule);
     animation: home-fade-up var(--home-motion-enter) var(--motion-ease-out) 400ms both;
   }
 
   .ledger__evidence p {
-    margin: 0 0 0.7rem;
+    margin: 0 0 0.65rem;
     color: var(--home-muted);
     font-size: var(--text-base);
     line-height: 1.45;
@@ -433,13 +651,39 @@ const {
     color: var(--home-ink);
   }
 
-  .ledger__evidence a {
+  .ledger__evidence-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    animation: home-fade-up var(--home-motion-enter) var(--motion-ease-out) 460ms both;
+  }
+
+  .ledger__evidence-primary {
     min-height: 2.75rem;
     justify-content: flex-start;
-    padding: 0.6rem 0;
+    padding: 0.5rem 0;
     color: var(--home-wine);
     font-size: var(--text-base);
-    animation: home-fade-up var(--home-motion-enter) var(--motion-ease-out) 460ms both;
+  }
+
+  .ledger__evidence-ext {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+    color: var(--home-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-underline-offset: 0.2em;
+  }
+
+  .ledger__evidence-ext:hover,
+  .ledger__evidence-ext:focus-visible {
+    color: var(--home-ink);
+    text-decoration: underline;
   }
 
   .ledger__metrics {
@@ -469,8 +713,6 @@ const {
     background: var(--home-wine);
     content: '';
   }
-
-
 
   .ledger__metrics strong {
     display: block;
@@ -538,20 +780,39 @@ const {
       width: min(100% - 3rem, 1240px);
     }
 
+    .ledger__stage {
+      min-height: auto;
+      row-gap: 1.75rem;
+    }
+
     .ledger h1 {
-      font-size: clamp(4rem, 7vw, 5.35rem);
+      font-size: clamp(2.85rem, 4.7vw, 3.85rem);
     }
 
     .ledger__intro {
-      grid-column: 1 / 9;
+      grid-column: 1 / 8;
+      grid-row: 1;
+      padding-block: 2.5rem 0;
     }
 
     .ledger__portrait {
-      grid-column: 7 / 11;
+      grid-column: 8 / -1;
+      grid-row: 1;
+      align-self: end;
+      height: clamp(22rem, 42vh, 28rem);
+    }
+
+    .ledger__actions {
+      grid-column: 1 / 7;
+      grid-row: 2;
+      margin-top: 0;
     }
 
     .ledger__evidence {
-      grid-column: 10 / -1;
+      grid-column: 7 / -1;
+      grid-row: 2;
+      margin: 0;
+      padding-top: 0.25rem;
     }
   }
 
@@ -606,9 +867,13 @@ const {
 
     .ledger__evidence {
       order: 4;
-      width: min(100%, 34rem);
+      width: min(100%, 36rem);
       margin: 0 0 3rem;
       padding-top: 0;
+    }
+
+    .ledger__panels {
+      min-height: 14rem;
     }
 
     .ledger__evidence p {
@@ -635,7 +900,17 @@ const {
 
   @media (max-width: 640px) {
     .ledger__edition {
+      text-align: left;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+    }
+
+    .ledger__edition-full {
       display: none;
+    }
+
+    .ledger__edition-compact {
+      display: inline;
     }
 
     .ledger__stage {
@@ -687,6 +962,10 @@ const {
       margin: 0;
       padding: 0;
       background: none;
+    }
+
+    .ledger__panels {
+      min-height: 0;
     }
 
     .ledger__evidence p {
@@ -773,13 +1052,13 @@ const {
     .ledger__signal,
     .ledger__evidence h2,
     .ledger__evidence-body,
-    .ledger__evidence a,
+    .ledger__evidence-links,
     .ledger__metrics strong {
       animation: none;
     }
 
     .ledger__actions svg,
-    .ledger__evidence svg {
+    .ledger__evidence-primary svg {
       transition: none;
     }
   }

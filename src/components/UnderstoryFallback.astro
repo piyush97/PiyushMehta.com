@@ -1,0 +1,112 @@
+---
+import { UNDERSTORY_HOME } from '../utils/understory';
+
+interface Props {
+  eyebrow?: string;
+}
+
+const { eyebrow = 'Currently building' } = Astro.props;
+---
+
+<section class="understory-band" aria-labelledby="understory-band-fallback-title">
+  <div class="understory-band__inner">
+    <header class="understory-band__head">
+      <p class="understory-band__folio">{eyebrow}</p>
+      <div class="understory-band__intro">
+        <h2 id="understory-band-fallback-title">Understory</h2>
+        <p>
+          Engineering blogs, explained. Reviewed explainers with context, mechanism, diagrams,
+          trade-offs, and a source behind every claim.
+        </p>
+      </div>
+      <div class="understory-band__aside">
+        <div class="understory-band__links">
+          <a class="understory-band__cta" href={UNDERSTORY_HOME}>
+            Open Understory <span aria-hidden="true">↗</span>
+          </a>
+          <a class="understory-band__case" href="/projects/understory">
+            Architecture case study
+          </a>
+        </div>
+      </div>
+    </header>
+  </div>
+</section>
+
+<style>
+  .understory-band {
+    --band-ink: var(--home-ink, var(--color-text-primary));
+    --band-muted: var(--home-muted, var(--color-text-secondary));
+    --band-rule: var(--home-rule, var(--color-card-border));
+    --band-accent: var(--home-wine, var(--color-accent));
+    width: var(--home-shell, min(1120px, calc(100% - clamp(2rem, 5vw, 3rem))));
+    margin-inline: auto;
+    padding-block: clamp(3.25rem, 6vw, 5.25rem);
+    border-top: 1px solid var(--band-rule);
+    color: var(--band-ink);
+  }
+
+  .understory-band__head {
+    display: grid;
+    grid-template-columns: 0.55fr 1.55fr 0.9fr;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  .understory-band__folio {
+    margin: 0;
+    color: var(--band-accent);
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-xs, 0.75rem);
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .understory-band h2 {
+    margin: 0;
+    font-size: clamp(2rem, 3.4vw, 3.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+  }
+
+  .understory-band__intro p {
+    max-width: 34rem;
+    margin: 0.75rem 0 0;
+    color: var(--band-muted);
+    line-height: 1.7;
+  }
+
+  .understory-band__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    align-items: center;
+  }
+
+  .understory-band__cta,
+  .understory-band__case {
+    display: inline-flex;
+    min-height: 2.75rem;
+    gap: 0.45rem;
+    align-items: center;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .understory-band__cta {
+    color: var(--band-accent);
+    border-bottom: 1px solid currentColor;
+  }
+
+  .understory-band__case {
+    color: var(--band-muted);
+    font-size: 0.88rem;
+  }
+
+  @media (max-width: 900px) {
+    .understory-band__head {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

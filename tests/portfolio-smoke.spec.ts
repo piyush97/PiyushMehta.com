@@ -71,7 +71,7 @@ test.describe('portfolio smoke', () => {
 
     await expect(page.getByRole('heading', { name: /holds up after the demo/i })).toBeVisible();
     await expect(
-      page.getByRole('heading', { level: 2, name: 'Enterprise AI Workflows' })
+      page.locator('[data-home-section="evidence"]').getByRole('heading', { level: 2, name: 'Understory' })
     ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Recent writing' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Selected systems' })).toHaveCount(0);

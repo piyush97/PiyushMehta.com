@@ -1,5 +1,6 @@
 ---
 import { socialLinks } from '../data/portfolio';
+import SystemLedger from './SystemLedger.astro';
 
 interface Props {
   compact?: boolean;
@@ -15,7 +16,10 @@ const links = [
   { href: '/search', label: 'Search' },
   { href: '/about', label: 'About' },
   { href: '/resume', label: 'Resume' },
+  { href: '/services', label: 'Services' },
+  { href: '/videos', label: 'Videos' },
   { href: '/uses', label: 'Uses' },
+  { href: '/colophon', label: 'Colophon' },
   { href: '/contact-me', label: 'Contact' },
   { href: 'https://understory.piyushmehta.com/', label: 'Understory ↗' },
 ];
@@ -23,7 +27,7 @@ const links = [
 const social = [...socialLinks, { href: '/rss.xml', label: 'RSS' }];
 ---
 
-<footer class:list={['site-footer', { 'site-footer--compact': compact }]} data-reveal>
+<footer class:list={['site-footer', { 'site-footer--compact': compact }]}>
   {
     !compact && (
       <div>
@@ -42,7 +46,8 @@ const social = [...socialLinks, { href: '/rss.xml', label: 'RSS' }];
 
   <div class="site-footer__bottom">
     <span>&copy; {year} Piyush Mehta.</span>
-    <div>
+    <div class="site-footer__meta">
+      <SystemLedger />
       {compact ? <a href="/rss.xml">RSS</a> : social.map((link) => <a href={link.href}>{link.label}</a>)}
     </div>
   </div>

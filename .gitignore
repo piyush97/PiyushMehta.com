@@ -7,6 +7,7 @@ src/data/chat-index.json
 src/data/post-sections.json
 src/data/published-post-slugs.json
 src/data/published-post-titles.json
+src/data/system-manifest.json
 *.tsbuildinfo
 .DS_Store
 .netlify

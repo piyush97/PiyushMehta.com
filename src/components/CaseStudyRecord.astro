@@ -1,5 +1,10 @@
 ---
-import type { CaseStudy } from '../data/portfolio';
+import { getLabDemo } from '../data/lab';
+import { type CaseStudy, caseStudySlug } from '../data/portfolio';
+import CaseStudyDiagram from './CaseStudyDiagram.astro';
+import AgentGateSimulator from './blog/AgentGateSimulator.astro';
+import RoastTubePipeline from './blog/RoastTubePipeline.astro';
+import LabDemo from './lab/LabDemo.astro';
 
 interface Props {
   study: CaseStudy;
@@ -10,7 +15,11 @@ interface Props {
 
 const { study, index, titleLevel = 'h2' } = Astro.props;
 const Title = titleLevel;
+const SectionHeading = titleLevel === 'h1' ? 'h2' : 'h3';
 const caseNumber = String(index + 1).padStart(2, '0');
+const idPrefix = `case-${index + 1}`;
+const labDemo = study.labSlug ? getLabDemo(study.labSlug) : undefined;
+const slug = caseStudySlug(study);
 const followUp = study.next
   ? { id: 'next', label: 'Next', items: study.next }
   : study.knownLimits
@@ -18,7 +27,7 @@ const followUp = study.next
     : undefined;
 ---
 
-<article class="case-record" id={`case-${index + 1}`} data-case-record>
+<article class="case-record" id={idPrefix} data-case-record data-case-slug={slug}>
   <header class="case-record__masthead">
     <div class="case-record__folio" aria-label={`Case study ${index + 1}`}>
       <span>CASE {caseNumber}</span>
@@ -44,28 +53,72 @@ const followUp = study.next
   </header>
 
   <div class="case-record__body">
-    <section class="case-record__statement" aria-labelledby={`case-${index + 1}-problem`}>
-      <h3 id={`case-${index + 1}-problem`}>Problem</h3>
+    <section class="case-record__statement" aria-labelledby={`${idPrefix}-problem`}>
+      <SectionHeading id={`${idPrefix}-problem`}>Problem</SectionHeading>
       <p>{study.problem}</p>
     </section>
 
     {study.architecture && (
-      <section class="case-record__statement" aria-labelledby={`case-${index + 1}-architecture`}>
-        <h3 id={`case-${index + 1}-architecture`}>Architecture</h3>
+      <section class="case-record__statement" aria-labelledby={`${idPrefix}-architecture`}>
+        <SectionHeading id={`${idPrefix}-architecture`}>Architecture</SectionHeading>
         <p>{study.architecture}</p>
       </section>
     )}
 
+    {study.diagram && (
+      <CaseStudyDiagram
+        diagram={study.diagram}
+        headingLevel={SectionHeading}
+        idPrefix={idPrefix}
+      />
+    )}
+
+    {study.diagramComponent === 'RoastTubePipeline' && (
+      <div class="case-record__pipeline">
+        <RoastTubePipeline />
+      </div>
+    )}
+
+    {study.media && study.media.length > 0 && (
+      <section class="case-record__media-section" aria-labelledby={`${idPrefix}-visuals`}>
+        <SectionHeading id={`${idPrefix}-visuals`}>System Artifacts</SectionHeading>
+        <div class="case-record__media-grid">
+          {study.media.map((item) => (
+            <figure class="case-record__figure">
+              <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
+              {item.caption && <figcaption>{item.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {labDemo && (
+      <section class="case-record__lab" aria-labelledby={`${idPrefix}-simulator`}>
+        <div class="case-record__lab-head">
+          <SectionHeading id={`${idPrefix}-simulator`}>Interactive Simulator</SectionHeading>
+          <a href={`/lab/${labDemo.slug}`}>
+            Open standalone in Lab <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        {labDemo.component === 'AgentGateSimulator' ? (
+          <AgentGateSimulator showPresets />
+        ) : (
+          <LabDemo name={labDemo.component} />
+        )}
+      </section>
+    )}
+
     <div class="case-record__columns">
-      <section aria-labelledby={`case-${index + 1}-approach`}>
-        <h3 id={`case-${index + 1}-approach`}>Approach</h3>
+      <section aria-labelledby={`${idPrefix}-approach`}>
+        <SectionHeading id={`${idPrefix}-approach`}>Approach</SectionHeading>
         <ul>
           {study.approach.map((item) => <li>{item}</li>)}
         </ul>
       </section>
 
-      <section aria-labelledby={`case-${index + 1}-outcomes`}>
-        <h3 id={`case-${index + 1}-outcomes`}>Outcomes</h3>
+      <section aria-labelledby={`${idPrefix}-outcomes`}>
+        <SectionHeading id={`${idPrefix}-outcomes`}>Outcomes</SectionHeading>
         <ul>
           {study.outcomes.map((item) => <li>{item}</li>)}
         </ul>
@@ -75,16 +128,16 @@ const followUp = study.next
     {(study.tradeoffs || followUp) && (
       <div class="case-record__columns">
         {study.tradeoffs && (
-          <section aria-labelledby={`case-${index + 1}-tradeoffs`}>
-            <h3 id={`case-${index + 1}-tradeoffs`}>Tradeoffs</h3>
+          <section aria-labelledby={`${idPrefix}-tradeoffs`}>
+            <SectionHeading id={`${idPrefix}-tradeoffs`}>Tradeoffs</SectionHeading>
             <ul>
               {study.tradeoffs.map((item) => <li>{item}</li>)}
             </ul>
           </section>
         )}
         {followUp && (
-          <section aria-labelledby={`case-${index + 1}-${followUp.id}`}>
-            <h3 id={`case-${index + 1}-${followUp.id}`}>{followUp.label}</h3>
+          <section aria-labelledby={`${idPrefix}-${followUp.id}`}>
+            <SectionHeading id={`${idPrefix}-${followUp.id}`}>{followUp.label}</SectionHeading>
             <ul>
               {followUp.items.map((item) => <li>{item}</li>)}
             </ul>
@@ -94,19 +147,23 @@ const followUp = study.next
     )}
 
     <footer class="case-record__footer">
-      <section aria-labelledby={`case-${index + 1}-stack`}>
-        <h3 id={`case-${index + 1}-stack`}>Stack</h3>
+      <section aria-labelledby={`${idPrefix}-stack`}>
+        <SectionHeading id={`${idPrefix}-stack`}>Stack</SectionHeading>
         <div class="case-record__tags">
           {study.stack.map((item) => <span>{item}</span>)}
         </div>
       </section>
       {
         study.links && (
-          <section aria-labelledby={`case-${index + 1}-links`}>
-            <h3 id={`case-${index + 1}-links`}>Links</h3>
+          <section aria-labelledby={`${idPrefix}-links`}>
+            <SectionHeading id={`${idPrefix}-links`}>Links</SectionHeading>
             <div class="case-record__links">
               {study.links.map((link) => (
-                <a href={link.href}>
+                <a
+                  href={link.href}
+                  target={link.href.startsWith('http') ? '_blank' : undefined}
+                  rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                >
                   {link.label}
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
@@ -197,6 +254,7 @@ const followUp = study.next
   }
 
   .case-record__meta dt,
+  .case-record h2:not(.case-record__title),
   .case-record h3 {
     color: var(--color-text-secondary);
     font-size: 0.72rem;
@@ -225,6 +283,7 @@ const followUp = study.next
     padding-top: 1rem;
   }
 
+  .case-record h2:not(.case-record__title),
   .case-record h3 {
     margin: 0 0 0.7rem;
   }
@@ -241,6 +300,77 @@ const followUp = study.next
     margin: 0;
     font-size: clamp(1.08rem, 1.3vw, 1.22rem);
     line-height: 1.68;
+  }
+
+  .case-record__pipeline :global(.pipe) {
+    margin: 0;
+  }
+
+  .case-record__media-section,
+  .case-record__lab {
+    border-top: 1px solid var(--color-card-border);
+    padding-top: 1rem;
+  }
+
+  .case-record__media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1rem;
+  }
+
+  .case-record__figure {
+    margin: 0;
+    border: 1px solid var(--color-card-border);
+    border-radius: 8px;
+    background: var(--color-surface-raised);
+    overflow: hidden;
+  }
+
+  .case-record__figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--color-bg);
+  }
+
+  .case-record__figure figcaption {
+    padding: 0.75rem 0.9rem;
+    border-top: 1px solid var(--color-card-border);
+    color: var(--color-text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .case-record__lab-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .case-record__lab-head a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .case-record__lab-head a:hover,
+  .case-record__lab-head a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .case-record__lab :global(.gate-sim) {
+    margin-block: 0.5rem 0;
   }
 
   .case-record__columns {
@@ -284,11 +414,13 @@ const followUp = study.next
 
   .case-record__tags span {
     border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-sm, 6px);
     color: var(--color-text-primary);
-    font-size: 0.78rem;
-    font-weight: 800;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
     line-height: 1.2;
-    padding: 0.42rem 0.58rem;
+    padding: 0.36rem 0.58rem;
   }
 
   .case-record__links {

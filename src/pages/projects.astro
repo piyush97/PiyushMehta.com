@@ -1,10 +1,23 @@
 ---
 import PageMasthead from '../components/PageMasthead.astro';
 import SectionHeader from '../components/SectionHeader.astro';
-import { caseStudies, caseStudyHref, socialLinks } from '../data/portfolio';
+import {
+  caseStudies,
+  caseStudyHref,
+  getCaseStudyProofBadges,
+  socialLinks,
+} from '../data/portfolio';
 import Layout from '../layouts/Layout.astro';
 
 export const prerender = true;
+
+const categories = [
+  { id: 'all', label: 'All' },
+  { id: 'ai', label: 'AI & Agents' },
+  { id: 'oss', label: 'Open Source & Tooling' },
+  { id: 'apps', label: 'Live Apps' },
+  { id: 'enterprise', label: 'Enterprise' },
+] as const;
 ---
 
 <Layout
@@ -29,24 +42,57 @@ export const prerender = true;
   <section class="case-index" aria-labelledby="case-index-heading" data-work-section="index">
     <header class="case-index__head">
       <h2 id="case-index-heading">Case index</h2>
-      <p class="case-index__count">{caseStudies.length} case records</p>
+      <p class="case-index__count" aria-live="polite">
+        <span data-case-count>{caseStudies.length}</span> case records
+      </p>
     </header>
+
+    <div class="case-index__filters" role="group" aria-label="Filter case studies by category">
+      {
+        categories.map((cat, idx) => (
+          <button
+            type="button"
+            class="case-index__filter"
+            data-case-category={cat.id}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            {cat.label}
+          </button>
+        ))
+      }
+    </div>
 
     <nav class="case-index__nav" aria-label="Case studies">
       <ol>
-        {caseStudies.map((study, index) => (
-          <li id={`case-${index + 1}`} data-case-href={caseStudyHref(study)}>
-            <a href={caseStudyHref(study)}>
-              <span class="case-index__number">{String(index + 1).padStart(2, '0')}</span>
-              <span class="case-index__title">{study.title}</span>
-              <span class="case-index__outcome">{study.outcomes[0]}</span>
-              <span class="case-index__timeframe">{study.timeframe}</span>
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </a>
-          </li>
-        ))}
+        {caseStudies.map((study, index) => {
+          const badges = getCaseStudyProofBadges(study);
+          return (
+            <li
+              id={`case-${index + 1}`}
+              data-case-href={caseStudyHref(study)}
+              data-case-categories={study.categories.join('|')}
+            >
+              <a href={caseStudyHref(study)}>
+                <span class="case-index__number">{String(index + 1).padStart(2, '0')}</span>
+                <span class="case-index__title-wrap">
+                  <span class="case-index__title">{study.title}</span>
+                  {badges.length > 0 && (
+                    <span class="case-index__badges">
+                      {badges.map((badge) => (
+                        <span class="case-index__badge">{badge}</span>
+                      ))}
+                    </span>
+                  )}
+                </span>
+                <span class="case-index__outcome">{study.outcomes[0]}</span>
+                <span class="case-index__timeframe">{study.timeframe}</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </li>
+          );
+        })}
       </ol>
     </nav>
   </section>
@@ -72,8 +118,61 @@ export const prerender = true;
     const href = row?.dataset.caseHref;
     if (href) window.location.replace(href);
   };
+
+  const initProjectFilters = () => {
+    const root = document.querySelector<HTMLElement>('[data-work-section="index"]');
+    if (!root || root.dataset.caseFilterBound === 'true') return;
+    root.dataset.caseFilterBound = 'true';
+
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-case-category]'));
+    const rows = Array.from(root.querySelectorAll<HTMLLIElement>('[data-case-categories]'));
+    const countEl = root.querySelector<HTMLElement>('[data-case-count]');
+    if (!buttons.length || !rows.length) return;
+
+    const applyCategory = (category: string, { syncUrl = true } = {}) => {
+      const valid = buttons.some((b) => b.dataset.caseCategory === category) ? category : 'all';
+      for (const btn of buttons) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.caseCategory === valid));
+      }
+      let visible = 0;
+      for (const row of rows) {
+        const cats = (row.dataset.caseCategories ?? '').split('|').filter(Boolean);
+        const show = valid === 'all' || cats.includes(valid);
+        row.hidden = !show;
+        if (show) visible += 1;
+      }
+      if (countEl) countEl.textContent = String(visible);
+      if (syncUrl) {
+        const params = new URLSearchParams(window.location.search);
+        if (valid === 'all') params.delete('category');
+        else params.set('category', valid);
+        const qs = params.toString();
+        window.history.replaceState(
+          {},
+          '',
+          `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`,
+        );
+      }
+    };
+
+    const initialCategory = new URLSearchParams(window.location.search).get('category') ?? 'all';
+    applyCategory(initialCategory, { syncUrl: false });
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const chosen = btn.dataset.caseCategory ?? 'all';
+        const isActive = btn.getAttribute('aria-pressed') === 'true' && chosen !== 'all';
+        applyCategory(isActive ? 'all' : chosen);
+      });
+    }
+  };
+
   forwardLegacyCaseAnchor();
-  document.addEventListener('astro:page-load', forwardLegacyCaseAnchor);
+  initProjectFilters();
+  document.addEventListener('astro:page-load', () => {
+    forwardLegacyCaseAnchor();
+    initProjectFilters();
+  });
 </script>
 
 <style>
@@ -152,6 +251,43 @@ export const prerender = true;
     text-transform: uppercase;
   }
 
+  .case-index__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .case-index__filter {
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 999px;
+    background: var(--color-bg);
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+  }
+
+  .case-index__filter:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text-primary);
+  }
+
+  .case-index__filter[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: rgba(var(--color-accent-rgb), 0.14);
+    color: var(--color-accent);
+  }
+
+  .case-index__filter:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
   .case-index__nav {
     border-block: 1px solid var(--color-card-border);
   }
@@ -168,17 +304,21 @@ export const prerender = true;
     border-top: 1px solid var(--color-card-border);
   }
 
+  .case-index__nav li[hidden] {
+    display: none;
+  }
+
   .case-index__nav li:first-child {
     border-top: 0;
   }
 
   .case-index__nav a {
     display: grid;
-    grid-template-columns: 2.5rem minmax(11rem, 0.9fr) minmax(0, 1.8fr) 6.5rem 1rem;
+    grid-template-columns: 2.5rem minmax(12rem, 1fr) minmax(0, 1.7fr) 6.5rem 1rem;
     gap: 1rem;
-    min-height: 3.5rem;
+    min-height: 3.75rem;
     align-items: center;
-    padding: 0.7rem 0.5rem;
+    padding: 0.8rem 0.5rem;
     color: var(--color-text-primary);
     text-decoration: none;
     transition: background 180ms ease, color 180ms ease;
@@ -208,12 +348,38 @@ export const prerender = true;
     text-transform: uppercase;
   }
 
+  .case-index__title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
   .case-index__title {
     min-width: 0;
     font-size: 1rem;
     font-weight: 800;
     line-height: 1.3;
     overflow-wrap: anywhere;
+  }
+
+  .case-index__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .case-index__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.42rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-sm, 6px);
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.2;
   }
 
   /* One line of outcome, taken from the case's first recorded outcome; two lines at most. */
@@ -239,7 +405,6 @@ export const prerender = true;
   .case-index__nav a:focus-visible svg {
     transform: translateX(0.2rem);
   }
-
 
   .work-footer-cta {
     padding-block: clamp(4rem, 8vw, 7rem);
@@ -289,8 +454,8 @@ export const prerender = true;
       grid-template-areas:
         'number title timeframe arrow'
         'number outcome outcome arrow';
-      gap: 0.2rem 0.75rem;
-      padding-block: 0.75rem;
+      gap: 0.35rem 0.75rem;
+      padding-block: 0.8rem;
     }
 
     .case-index__number {
@@ -299,7 +464,7 @@ export const prerender = true;
       padding-top: 0.2rem;
     }
 
-    .case-index__title {
+    .case-index__title-wrap {
       grid-area: title;
     }
 

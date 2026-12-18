@@ -1,0 +1,90 @@
+---
+import publishedPostTitles from '../data/published-post-titles.json';
+import { loadMostReadPosts, type MostReadCache } from '../utils/most-read';
+import { redis } from '../utils/redis';
+
+interface CloudflareRequestProperties {
+  colo?: string;
+  httpProtocol?: string;
+  tlsVersion?: string;
+}
+
+const cf = (Astro.request as Request & { cf?: CloudflareRequestProperties }).cf;
+const cache =
+  typeof caches === 'undefined'
+    ? undefined
+    : (caches as unknown as { default: MostReadCache }).default;
+
+const { posts, ok } = await loadMostReadPosts({
+  store: redis,
+  titles: publishedPostTitles,
+  limit: 5,
+  cache,
+  url: Astro.url,
+  locals: Astro.locals,
+});
+---
+
+<dl class="runtime-grid" aria-label="Live runtime telemetry">
+  <div>
+    <dt>Edge colo</dt>
+    <dd>{cf?.colo ?? 'local'}</dd>
+  </div>
+  <div>
+    <dt>Runtime</dt>
+    <dd>{cf ? 'Cloudflare Workers' : 'Local Dev'}</dd>
+  </div>
+  <div>
+    <dt>Protocol</dt>
+    <dd>{cf?.httpProtocol ?? 'http'}{cf?.tlsVersion ? ` · ${cf.tlsVersion}` : ''}</dd>
+  </div>
+  <div>
+    <dt>Public telemetry</dt>
+    <dd>{ok ? `Most Read active (${posts.length} ranked)` : 'Fallback mode (no Redis)'}</dd>
+  </div>
+</dl>
+
+<style>
+  .runtime-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    border: 1px solid var(--color-card-border);
+    background: var(--color-card-border);
+  }
+
+  .runtime-grid div {
+    padding: 1rem 1.15rem;
+    background: var(--color-surface-raised);
+  }
+
+  .runtime-grid dt {
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .runtime-grid dd {
+    margin: 0.45rem 0 0;
+    color: var(--color-text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  @media (max-width: 820px) {
+    .runtime-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 480px) {
+    .runtime-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -22,6 +22,7 @@ export async function GET(context) {
     '/videos',
     '/uses',
     '/lab',
+    '/colophon',
   ];
 
   const publishedSlugs = new Set(posts.map((post) => toPostSlug(post.id)));
