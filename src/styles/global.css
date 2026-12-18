@@ -15,21 +15,8 @@
 
 body {
   min-width: 320px;
-  background:
-    linear-gradient(180deg, rgba(var(--color-accent-rgb), 0.05), transparent 26rem), var(--color-bg);
+  background: var(--color-bg);
   color: var(--color-text-primary);
-}
-
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  background-image:
-    radial-gradient(circle at 12% 20%, rgba(var(--color-accent-rgb), 0.12), transparent 32%),
-    radial-gradient(circle at 84% 14%, rgba(var(--color-accent-rgb), 0.08), transparent 34%),
-    radial-gradient(circle at 48% 78%, rgba(var(--color-accent-rgb), 0.06), transparent 36%);
 }
 
 main {
@@ -828,15 +815,9 @@ main {
 @layer components {
   /* Card Component */
   .card {
-    background: linear-gradient(
-      340deg,
-      var(--color-card-gradient-light) 0%,
-      var(--color-card-gradient-dark) 100%
-    );
-    @apply border border-card-border rounded-lg p-6 shadow-card;
-    transition:
-      transform 200ms ease,
-      box-shadow 200ms ease;
+    background: var(--color-surface-raised);
+    @apply border border-card-border rounded-lg p-6;
+    transition: border-color 200ms ease;
   }
   .card:hover {
     @apply border-card-border-hover;
@@ -871,13 +852,6 @@ main {
   .page-container {
     min-height: 100vh;
     padding: 4rem 1rem;
-  }
-
-  /* Enhanced Navigation */
-  .navbar {
-    background-color: var(--color-navbar-bg);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--color-card-border);
   }
 
   /* Keyboard shortcuts styling */
@@ -973,15 +947,7 @@ main {
   }
 
   .bg-gradient-card {
-    background: linear-gradient(
-      340deg,
-      var(--color-card-gradient-light) 0%,
-      var(--color-card-gradient-dark) 100%
-    );
-  }
-
-  .backdrop-blur-navbar {
-    backdrop-filter: blur(8px);
+    background: var(--color-surface-raised);
   }
 
   /* Enhanced responsive utilities */

@@ -27,7 +27,7 @@ Status values: `TODO` | `IN PROGRESS` | `DONE` | `BLOCKED (reason)` | `REJECTED 
 
 ## Why these four
 
-Findings came from a `standard`-depth audit of routes, middleware, utils, build scripts, tests and CI. Ranked by leverage (impact ÷ effort, discounted by confidence):
+Findings came from a `standard`-depth audit of routes, middleware, utils, build scripts, tests and CI. Ranked by payoff (impact ÷ effort, discounted by confidence):
 
 1. The strict report-only CSP posts to `/api/csp-report`, which does not exist — so the site's own CSP-tightening backlog has no data. **HIGH confidence.**
 2. Two enforced CSP definitions (code + `public/_headers`) have already drifted; `unsafe-eval` appears only in the static one. **MED confidence** on which one production serves — plan 002 verifies before editing.

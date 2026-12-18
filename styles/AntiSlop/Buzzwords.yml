@@ -1,0 +1,18 @@
+extends: existence
+message: "Avoid banned filler word '%s'."
+level: error
+ignorecase: true
+tokens:
+  - comprehensive
+  - seamless
+  - robust
+  - cutting-edge
+  - delve
+  - leverage
+  - empower
+  - supercharge
+  - revolutionize
+  - elevate
+  - game-changer
+  - effortless
+  - unlock

@@ -264,23 +264,23 @@ pacman -S bluez bluez-utils`,
 
       {/* Configuration Tips */}
       <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
-          <h5 className="font-medium text-blue-600 mb-2">💡 Configuration Tips</h5>
+        <div className="bg-surface-raised border border-card-border rounded-lg p-4">
+          <h5 className="font-medium text-text-primary mb-2">Configuration Tips</h5>
           <ul className="text-sm text-text-secondary space-y-1">
-            <li>• Start with Omarchy defaults, then customize</li>
-            <li>• Keep configurations in version control</li>
-            <li>• Test changes in a separate config first</li>
-            <li>• Document your customizations</li>
+            <li>Start with Omarchy defaults, then customize</li>
+            <li>Keep configurations in version control</li>
+            <li>Test changes in a separate config first</li>
+            <li>Document your customizations</li>
           </ul>
         </div>
 
-        <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-4">
-          <h5 className="font-medium text-success mb-2">🔧 Best Practices</h5>
+        <div className="bg-surface-raised border border-card-border rounded-lg p-4">
+          <h5 className="font-medium text-accent mb-2">Best Practices</h5>
           <ul className="text-sm text-text-secondary space-y-1">
-            <li>• Use meaningful keybinding mnemonics</li>
-            <li>• Backup configs before major changes</li>
-            <li>• Learn one tool at a time thoroughly</li>
-            <li>• Join the Omarchy community for help</li>
+            <li>Use meaningful keybinding mnemonics</li>
+            <li>Backup configs before major changes</li>
+            <li>Learn one tool at a time thoroughly</li>
+            <li>Join the Omarchy community for help</li>
           </ul>
         </div>
       </div>

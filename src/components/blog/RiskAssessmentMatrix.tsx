@@ -57,7 +57,7 @@ const risks: Risk[] = [
     impact: 'high',
     category: 'technical',
     mitigation: [
-      'Implement comprehensive data validation scripts',
+      'Implement row-count and checksum validation scripts',
       'Perform checksums on critical tables',
       'Run parallel consistency checks during replication',
       'Maintain detailed audit logs of all changes',
