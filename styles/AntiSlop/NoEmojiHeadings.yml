@@ -1,0 +1,7 @@
+extends: existence
+message: "Do not use emojis in Markdown headings: '%s'."
+level: error
+scope: raw
+nonword: true
+tokens:
+  - '(?m)^#{1,6}\s+[^\n]*[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]'

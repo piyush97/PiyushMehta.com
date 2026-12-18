@@ -86,6 +86,23 @@ bun run resume:generate  # after résumé source changes
 ```
 
 ## NOTES
-- Package manager is Bun (`bun@1.3.13`); Node compatibility is 22.x.
+- Package manager is Bun (`bun@1.4.0`); Node engine requirement is `>=26.8.1`.
 - Résumé source is `src/assets/resume.pdf`.
 - `src/pages/blog/[slug].astro` excludes drafts when generating routes; do not claim draft routes are emitted.
+
+## Anti-Slop Rules
+
+Follow `DESIGN.md` for all UI work and `bun run lint:docs` (configured via `.vale.ini` and `styles/AntiSlop/`) for documentation.
+
+### Banned UI Patterns
+- **No decorative gradients:** No purple/indigo or ambient `linear-gradient` / `radial-gradient` page or card washes, and no `background-clip: text` gradient headings.
+- **No glowing borders or heavy shadows:** Use flat surfaces with `1px solid var(--color-card-border)` hairlines, never `box-shadow` glows.
+- **No unnecessary glassmorphism:** Do not add `backdrop-filter` / `backdrop-blur` to cards, navbars, or overlays.
+- **No SaaS boilerplate layouts:** Never use centered marketing heroes over 3-column icon-in-tinted-circle feature grids or uniform rounded marketing cards.
+- **No decorative emojis or raw palette colors:** Do not put emojis in buttons, headings, or nav labels; use semantic tokens from `src/styles/themes.css` and monochrome SVGs only where they aid scanning.
+- **Direct copy:** State what a control or panel does; avoid hype.
+
+### Banned README & Docs Patterns
+- **No emoji headings or decorative badges:** Keep `#` headings emoji-free and limit `README.md` to at most 2 functional badges (CI/release).
+- **No boilerplate sections or filler lists:** Do not add generic bold-lead feature lists or solo-repo `Contributing`, `Roadmap`, or `Acknowledgments` sections.
+- **No banned LLM filler words:** `scripts/lint-docs.mjs` and `styles/AntiSlop/Buzzwords.yml` reject `comprehensive`, `seamless`, `robust`, `cutting-edge`, `delve`, `leverage`, `empower`, `supercharge`, `revolutionize`, `elevate`, `game-changer`, `effortless`, and `unlock`.

@@ -100,7 +100,7 @@ const MigrationTimeline: React.FC = () => {
       status: 'completed',
       details: [
         'Disabled logical replication subscription',
-        'Ran comprehensive data validation script',
+        'Ran row-count and checksum validation script',
         'Enabled maintenance mode for write operations',
         'Notified stakeholders of cutover start',
         'Verified all monitoring systems operational',

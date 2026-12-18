@@ -15,6 +15,7 @@
     "generate:posts": "node scripts/generate-post-manifest.mjs",
     "generate:social-preview": "node scripts/generate-repo-social-preview.mjs",
     "lint": "vp lint",
+    "lint:docs": "node scripts/lint-docs.mjs",
     "lint:fix": "vp lint --fix",
     "format": "vp fmt . --write",
     "format:write": "vp fmt . --write",

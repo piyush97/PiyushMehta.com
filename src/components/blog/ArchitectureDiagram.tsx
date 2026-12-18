@@ -249,7 +249,7 @@ const componentDetails: Record<string, { title: string; description: string; spe
   },
   monitoring: {
     title: 'Monitoring System',
-    description: 'Comprehensive monitoring and alerting infrastructure',
+    description: 'Prometheus, Grafana, and Sentry monitoring and alerting',
     specs: ['Prometheus metrics', 'Grafana dashboards', 'Sentry error tracking'],
   },
   backup: {

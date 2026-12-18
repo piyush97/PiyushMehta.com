@@ -94,9 +94,8 @@
   --max-width-container-base: 784px;
   --max-width-container-lg: 1200px;
   --spacing-container-padding: 1rem;
-  --shadow-glow: var(--shadow-glow);
   --shadow-soft: 0 2px 6px 0 rgba(0, 0, 0, 0.1);
-  --shadow-card: 5px 5px 15px rgba(0, 0, 0, 0.12);
+  --shadow-card: none;
   --animate-star-move: star-move 500ms infinite alternate-reverse;
   --transition-duration-base: 200ms;
   --transition-timing-function-base: ease-in-out;

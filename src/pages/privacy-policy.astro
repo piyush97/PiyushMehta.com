@@ -272,7 +272,7 @@ import Layout from '../layouts/Layout.astro';
     .policy-section {
       padding: 1.5rem;
       border-radius: 0.5rem;
-      background-color: rgba(var(--color-bg-rgb), 0.5);
+      background-color: var(--color-surface-raised);
       border: 1px solid var(--color-card-border);
     }
 
@@ -280,12 +280,6 @@ import Layout from '../layouts/Layout.astro';
       .policy-section {
         padding: 1rem;
       }
-    }
-
-    .policy-section:hover {
-      border-color: var(--color-accent);
-      box-shadow: 0 4px 20px rgba(var(--color-accent-rgb), 0.1);
-      transition: all 0.3s ease;
     }
   </style>
 </Layout>

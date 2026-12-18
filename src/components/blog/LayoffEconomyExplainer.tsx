@@ -289,14 +289,11 @@ const LayoffEconomyExplainer: React.FC = () => {
           display: grid;
           gap: 1rem;
           margin: 2.5rem 0 3rem;
-          border: 1px solid color-mix(in srgb, var(--color-card-border) 84%, transparent);
+          border: 1px solid var(--color-card-border);
           border-radius: 8px;
-          background:
-            linear-gradient(135deg, rgba(var(--color-accent-rgb), 0.12), transparent 42%),
-            color-mix(in srgb, var(--color-surface-raised, var(--color-light-900)) 84%, var(--color-darker) 16%);
+          background: var(--color-surface-raised);
           padding: clamp(1rem, 3vw, 1.5rem);
           color: var(--color-text);
-          box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18);
         }
 
         .layoff-economy * {
@@ -576,7 +573,7 @@ const LayoffEconomyExplainer: React.FC = () => {
           align-items: start;
           justify-items: center;
           border-radius: 7px 7px 3px 3px;
-          background: linear-gradient(180deg, var(--color-accent), var(--color-danger));
+          background: var(--color-accent);
           transform-origin: bottom;
           animation: layoff-bar-rise 640ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
         }
