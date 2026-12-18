@@ -28,6 +28,17 @@ test.describe('approved homepage revamp', () => {
     ).toHaveCount(0);
 
     const evidenceRecord = page.locator('[data-home-section="evidence"]');
+    await expect(evidenceRecord.getByRole('tab', { name: /01 Understory/ })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    await expect(evidenceRecord.getByRole('heading', { name: 'Understory' })).toBeVisible();
+    await expect(evidenceRecord.getByRole('link', { name: 'View case study' })).toHaveAttribute(
+      'href',
+      '/projects/understory'
+    );
+
+    await evidenceRecord.getByRole('tab', { name: /03 Enterprise AI/ }).click();
     await expect(evidenceRecord.getByRole('heading', { name: 'Enterprise AI Workflows' })).toBeVisible();
     await expect(evidenceRecord.getByText('Constraint — fragmented manual processes')).toBeVisible();
     await expect(
@@ -36,7 +47,7 @@ test.describe('approved homepage revamp', () => {
     await expect(evidenceRecord.getByText('Outcome — 30% greater workflow efficiency')).toBeVisible();
     await expect(evidenceRecord.getByRole('link', { name: 'View case study' })).toHaveAttribute(
       'href',
-      /^\/projects(\/[a-z0-9-]+)?$/
+      '/projects/enterprise-ai-workflows'
     );
 
     const metrics = page.locator('[data-home-section="metrics"]');

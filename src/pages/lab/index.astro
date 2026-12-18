@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { labDemos, labOgImage, labPath } from '../../data/lab';
+import LabSchematic from '../../components/lab/LabSchematic.astro';
 import SubscribeForm from '../../components/SubscribeForm.astro';
 import Layout from '../../layouts/Layout.astro';
 import { toPostSlug } from '../../utils/social-card-manifest';
@@ -10,6 +11,34 @@ export const prerender = true;
 const posts = await getCollection('blog', ({ data }) => !data.draft);
 const postTitles = new Map(posts.map((post) => [toPostSlug(post.id), post.data.title]));
 const demos = labDemos.filter((demo) => postTitles.has(demo.postSlug));
+
+const topicBuckets = [
+  { id: 'all', label: 'All' },
+  { id: 'security', label: 'Security' },
+  { id: 'ai', label: 'AI & Agents' },
+  { id: 'algorithms', label: 'Algorithms' },
+  { id: 'databases', label: 'Databases' },
+] as const;
+
+type TopicBucketId = (typeof topicBuckets)[number]['id'];
+
+function topicsForTags(tags: string[]): Exclude<TopicBucketId, 'all'>[] {
+  const normalized = tags.map((tag) => tag.toLowerCase());
+  const matches = new Set<Exclude<TopicBucketId, 'all'>>();
+  if (normalized.some((t) => ['security', 'sandboxing', 'cpu cache', 'openssh', 'musl', 'ci', 'application security'].includes(t))) {
+    matches.add('security');
+  }
+  if (normalized.some((t) => ['ai agents', 'ai', 'routing', 'thresholds', 'inference', 'memory bandwidth'].includes(t))) {
+    matches.add('ai');
+  }
+  if (normalized.some((t) => ['algorithms', 'data structures', 'quiz'].includes(t))) {
+    matches.add('algorithms');
+  }
+  if (normalized.some((t) => ['databases', 'migration', 'risk'].includes(t))) {
+    matches.add('databases');
+  }
+  return [...matches];
+}
 ---
 
 <Layout
@@ -28,7 +57,29 @@ const demos = labDemos.filter((demo) => postTitles.has(demo.postSlug));
     </p>
   </header>
 
-  <section class="lab-index__list" aria-label="Demos">
+  <section class="lab-index__list" aria-label="Demos" data-lab-filter-root>
+    {
+      demos.length > 0 && (
+        <div class="lab-index__controls">
+          <div class="lab-index__filters" role="group" aria-label="Filter simulators by topic">
+            {topicBuckets.map((bucket, idx) => (
+              <button
+                type="button"
+                class="lab-index__filter"
+                data-lab-topic={bucket.id}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                {bucket.label}
+              </button>
+            ))}
+          </div>
+          <p class="lab-index__count" aria-live="polite">
+            Showing <strong data-lab-count>{demos.length}</strong> of {demos.length} simulators
+          </p>
+        </div>
+      )
+    }
+
     {
       demos.length === 0 ? (
         <p class="lab-index__empty" data-lab-empty>
@@ -36,24 +87,32 @@ const demos = labDemos.filter((demo) => postTitles.has(demo.postSlug));
         </p>
       ) : (
         <ol data-lab-list>
-          {demos.map((demo) => (
-            <li class="lab-index__item" data-lab-item={demo.slug}>
-              <div class="lab-index__body">
-                <h2>
-                  <a href={labPath(demo.slug)}>{demo.title}</a>
-                </h2>
-                <p>{demo.description}</p>
-                <p class="lab-index__meta">
-                  From <a href={`/blog/${demo.postSlug}`}>{postTitles.get(demo.postSlug)}</a>
-                </p>
-              </div>
-              <ul class="lab-index__tags" aria-label="Topics">
-                {demo.tags.map((tag) => (
-                  <li>{tag}</li>
-                ))}
-              </ul>
-            </li>
-          ))}
+          {demos.map((demo) => {
+            const topics = topicsForTags(demo.tags);
+            return (
+              <li
+                class="lab-index__item"
+                data-lab-item={demo.slug}
+                data-lab-topics={topics.join('|')}
+              >
+                <LabSchematic slug={demo.slug} />
+                <div class="lab-index__body">
+                  <h2>
+                    <a href={labPath(demo.slug)}>{demo.title}</a>
+                  </h2>
+                  <p>{demo.description}</p>
+                  <p class="lab-index__meta">
+                    From <a href={`/blog/${demo.postSlug}`}>{postTitles.get(demo.postSlug)}</a>
+                  </p>
+                </div>
+                <ul class="lab-index__tags" aria-label="Topics">
+                  {demo.tags.map((tag) => (
+                    <li>{tag}</li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
         </ol>
       )
     }
@@ -63,6 +122,55 @@ const demos = labDemos.filter((demo) => postTitles.has(demo.postSlug));
     <SubscribeForm />
   </div>
 </Layout>
+
+<script>
+  const initLabFilters = () => {
+    const root = document.querySelector<HTMLElement>('[data-lab-filter-root]');
+    if (!root || root.dataset.labFilterBound === 'true') return;
+    root.dataset.labFilterBound = 'true';
+
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lab-topic]'));
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-lab-item]'));
+    const countEl = root.querySelector<HTMLElement>('[data-lab-count]');
+    if (!buttons.length || !items.length) return;
+
+    const applyTopic = (topic: string, { syncUrl = true } = {}) => {
+      const valid = buttons.some((b) => b.dataset.labTopic === topic) ? topic : 'all';
+      for (const btn of buttons) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.labTopic === valid));
+      }
+      let visible = 0;
+      for (const item of items) {
+        const topics = (item.dataset.labTopics ?? '').split('|').filter(Boolean);
+        const show = valid === 'all' || topics.includes(valid);
+        item.hidden = !show;
+        if (show) visible += 1;
+      }
+      if (countEl) countEl.textContent = String(visible);
+      if (syncUrl) {
+        const params = new URLSearchParams(window.location.search);
+        if (valid === 'all') params.delete('topic');
+        else params.set('topic', valid);
+        const qs = params.toString();
+        window.history.replaceState({}, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
+      }
+    };
+
+    const initialTopic = new URLSearchParams(window.location.search).get('topic') ?? 'all';
+    applyTopic(initialTopic, { syncUrl: false });
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const chosen = btn.dataset.labTopic ?? 'all';
+        const isAlreadyActive = btn.getAttribute('aria-pressed') === 'true' && chosen !== 'all';
+        applyTopic(isAlreadyActive ? 'all' : chosen);
+      });
+    }
+  };
+
+  initLabFilters();
+  document.addEventListener('astro:page-load', initLabFilters);
+</script>
 
 <style>
   .lab-index__header,
@@ -106,6 +214,59 @@ const demos = labDemos.filter((demo) => postTitles.has(demo.postSlug));
     line-height: 1.7;
   }
 
+  .lab-index__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .lab-index__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .lab-index__filter {
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 999px;
+    background: var(--color-bg);
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+  }
+
+  .lab-index__filter:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text-primary);
+  }
+
+  .lab-index__filter[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: rgba(var(--color-accent-rgb), 0.14);
+    color: var(--color-accent);
+  }
+
+  .lab-index__filter:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .lab-index__count {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+  }
+
   .lab-index__list {
     padding-bottom: clamp(3rem, 8vw, 6rem);
   }
@@ -119,10 +280,15 @@ const demos = labDemos.filter((demo) => postTitles.has(demo.postSlug));
 
   .lab-index__item {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 14rem);
-    gap: 1rem 2rem;
+    grid-template-columns: 120px minmax(0, 1fr) minmax(0, 13rem);
+    gap: 1rem 1.75rem;
+    align-items: start;
     padding-block: 1.6rem;
     border-bottom: 1px solid var(--color-card-border);
+  }
+
+  .lab-index__item[hidden] {
+    display: none;
   }
 
   h2 {
@@ -173,11 +339,13 @@ const demos = labDemos.filter((demo) => postTitles.has(demo.postSlug));
   }
 
   .lab-index__tags li {
-    padding: 0.2rem 0.6rem;
+    padding: 0.28rem 0.55rem;
     border: 1px solid var(--color-card-border);
-    border-radius: 999px;
+    border-radius: var(--radius-sm, 6px);
     color: var(--color-text-secondary);
-    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
   }
 
   .lab-index__empty {
@@ -190,12 +358,24 @@ const demos = labDemos.filter((demo) => postTitles.has(demo.postSlug));
     text-decoration: underline;
   }
 
+  @media (max-width: 820px) {
+    .lab-index__item {
+      grid-template-columns: 120px minmax(0, 1fr);
+    }
+
+    .lab-index__tags {
+      grid-column: 2;
+      justify-content: flex-start;
+    }
+  }
+
   @media (max-width: 640px) {
     .lab-index__item {
       grid-template-columns: minmax(0, 1fr);
     }
 
     .lab-index__tags {
+      grid-column: auto;
       justify-content: flex-start;
     }
   }

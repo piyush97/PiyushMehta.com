@@ -1,22 +1,38 @@
 ---
 import type { LabDemo } from '../../data/lab';
 import { labPath } from '../../data/lab';
+import AgentGateSimulator from '../blog/AgentGateSimulator.astro';
 import '../../styles/home-notebook.css';
 
 interface Props {
   demos: LabDemo[];
+  totalCount: number;
 }
 
-const { demos } = Astro.props;
+const { demos, totalCount } = Astro.props;
 ---
 
-{demos.length > 0 && (
-  <section class="notebook" aria-labelledby="lab-title">
-    <header class="section-intro" data-reveal>
-      <p class="folio">Lab</p>
-      <h2 id="lab-title">Demos you can open on their own</h2>
-      <p>Interactive explainers pulled out of the writing, each with a shareable page.</p>
-    </header>
+<section class="notebook" aria-labelledby="lab-title" data-home-section="lab">
+  <header class="section-intro" data-reveal>
+    <p class="folio">Lab</p>
+    <h2 id="lab-title">Interactive systems, live in the browser</h2>
+    <p>
+      Test an AI PR security gate directly below, or open any of the {totalCount} standalone
+      simulators to inspect cache timing channels, musl bypasses, and inference memory budgets.
+    </p>
+  </header>
+
+  <div class="lab-sandbox" data-home-lab-sandbox>
+    <div class="lab-sandbox__bar">
+      <span class="lab-sandbox__meta">Live sandbox · 0 KB React · try toggling CI checks</span>
+      <a class="lab-sandbox__standalone" href="/lab/agent-gate">
+        Open standalone in Lab <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <AgentGateSimulator showPresets />
+  </div>
+
+  {demos.length > 0 && (
     <div class="lab-strip__grid">
       {demos.map((demo, index) => (
         <article class="lab-strip__card" data-reveal data-reveal-stagger={String(index * 70)}>
@@ -32,15 +48,72 @@ const { demos } = Astro.props;
         </article>
       ))}
     </div>
-    <p class="lab-strip__more"><a href="/lab">All demos <span aria-hidden="true">↗</span></a></p>
-  </section>
-)}
+  )}
+  <p class="lab-strip__more">
+    <a href="/lab">Open all {totalCount} simulators <span aria-hidden="true">↗</span></a>
+  </p>
+</section>
 
 <style>
+  .lab-sandbox {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    border: 1px solid var(--home-rule);
+    border-radius: 12px;
+    background: var(--home-paper-deep);
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+  }
+
+  .lab-sandbox__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--home-rule);
+  }
+
+  .lab-sandbox__meta {
+    color: var(--home-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .lab-sandbox__standalone {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--home-wine);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .lab-sandbox__standalone:hover,
+  .lab-sandbox__standalone:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .lab-sandbox :global(.gate-sim) {
+    margin-block: 1rem 0;
+    border: 0;
+    border-radius: 0;
+    padding: 0.5rem 0 0;
+    background: transparent;
+  }
+
   .lab-strip__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: clamp(2rem, 4vw, 3rem);
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
     border-top: 1px solid var(--home-rule);
     border-bottom: 1px solid var(--home-rule);
   }
@@ -94,8 +167,12 @@ const { demos } = Astro.props;
   }
 
   .lab-strip__more a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.35rem;
     color: var(--home-wine);
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-decoration: none;

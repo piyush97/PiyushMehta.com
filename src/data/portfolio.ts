@@ -4,11 +4,35 @@ export interface PortfolioMetric {
   detail: string;
 }
 
+export type CaseStudyCategory = 'ai' | 'oss' | 'apps' | 'enterprise';
+
+export interface CaseStudyMedia {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+export interface CaseStudyDiagramNode {
+  id: string;
+  label: string;
+  role: string;
+  mechanism: string;
+  tradeoff: string;
+}
+
+export interface CaseStudyDiagram {
+  title: string;
+  subtitle?: string;
+  nodes: CaseStudyDiagramNode[];
+}
+
 export interface CaseStudy {
   title: string;
   eyebrow: string;
   role: string;
   timeframe: string;
+  categories: CaseStudyCategory[];
+  badges?: string[];
   summary: string;
   problem: string;
   architecture?: string;
@@ -19,11 +43,35 @@ export interface CaseStudy {
   next?: string[];
   /** Documented limits, shown when the project docs record no plan. */
   knownLimits?: string[];
+  media?: CaseStudyMedia[];
+  diagram?: CaseStudyDiagram;
+  diagramComponent?: 'RoastTubePipeline';
+  labSlug?: string;
   stack: string[];
   links?: {
     label: string;
     href: string;
   }[];
+}
+
+export function getCaseStudyProofBadges(study: CaseStudy): string[] {
+  const badges: string[] = [];
+  if (study.links?.some((link) => link.label.toLowerCase().includes('live'))) {
+    badges.push('Live ↗');
+  }
+  if (study.labSlug) {
+    badges.push('Interactive Demo');
+  }
+  for (const badge of study.badges ?? []) {
+    if (!badges.includes(badge)) badges.push(badge);
+  }
+  if (study.links?.some((link) => link.label.toLowerCase().includes('article'))) {
+    badges.push('Article');
+  }
+  if (study.diagram || study.diagramComponent) {
+    badges.push('Diagram');
+  }
+  return badges.slice(0, 3);
 }
 
 /** URL slug for a case study's own page, derived from its title (e.g. `PiyushMehta.com` → `piyushmehta-com`). */
@@ -131,10 +179,14 @@ export const caseStudies: CaseStudy[] = [
     eyebrow: 'Next.js, Postgres, open source',
     role: 'Product Engineer',
     timeframe: '2026',
+    categories: ['ai', 'oss', 'apps'],
+    badges: ['MIT', 'PostGIS'],
     summary:
       'Built a site that ranks where Indian food vloggers say to eat by how many different creators picked each place, with the exact video moment behind every pick.',
     problem:
       'After living in Canada since 2021, a trip back to India left me unsure where to eat after five years away. Google reviews felt unreliable, some biased, some paid. Food creators already film honest visits, but their picks are scattered across hours of video.',
+    architecture:
+      'A Next.js application backed by Postgres, PostGIS, and Drizzle ORM serves city, dish, neighbourhood, food-walk, and MapLibre map pages on Vercel. A separate ingest worker pulls creator uploads, runs an evidence-gated LLM extraction pass, geocodes places through OpenStreetMap Nominatim, deduplicates venues, and records every job in worker_runs.',
     approach: [
       'An ingest worker pulls creator uploads, uses an LLM to extract place and dish picks, and only publishes a pick when the video text supports it; unsupported picks are rejected with a recorded reason.',
       'Ranking counts distinct creators per place with documented tie-breaks, never payment or anonymous ratings.',
@@ -146,6 +198,51 @@ export const caseStudies: CaseStudy[] = [
       'CI proves every pull request migrates an empty database and blocks unsafe migrations.',
       'Published the code under MIT with a creator opt-out path.',
     ],
+    tradeoffs: [
+      'Evidence gating drops ambiguous mentions instead of guessing, trading recall for zero fabricated picks.',
+      'Ranking counts distinct creators rather than sentiment intensity, so a single viral video cannot outweigh multiple independent visits.',
+      'Stale worker_runs expire after two hours so crashed runs fail closed without blocking subsequent ingest batches.',
+    ],
+    diagram: {
+      title: 'Evidence-Gated Ingest & Ranking Pipeline',
+      subtitle: 'Schematic · click a node to inspect tradeoffs',
+      nodes: [
+        {
+          id: 'ingest',
+          label: 'Creator Ingest',
+          role: 'Pulls creator uploads and video transcripts into tracked worker_runs rows.',
+          mechanism:
+            'Each worker run records start/finish state and closes stuck runs after two hours.',
+          tradeoff: 'Batch ingest avoids live API throttling at the cost of non-instant updates.',
+        },
+        {
+          id: 'extract',
+          label: 'Evidence-Gated LLM',
+          role: 'Extracts place and dish mentions strictly grounded in transcript text.',
+          mechanism:
+            'Rejects any pick lacking supporting video text with an explicit rejection reason.',
+          tradeoff: 'Sacrifices recall on casual mentions to prevent hallucinated recommendations.',
+        },
+        {
+          id: 'geocode',
+          label: 'PostGIS + Nominatim',
+          role: 'Geocodes, normalizes, and deduplicates places across creators.',
+          mechanism:
+            'Resolves coordinates via OpenStreetMap Nominatim and spatial queries in PostGIS.',
+          tradeoff:
+            'Automated matching requires occasional manual cleanup for similarly named stalls.',
+        },
+        {
+          id: 'serve',
+          label: 'Next.js + MapLibre',
+          role: 'Ranks places by distinct creator count with timestamped video evidence.',
+          mechanism:
+            'Serves city, dish, neighbourhood, food-walk, and typo-tolerant search routes.',
+          tradeoff:
+            'Deterministic tie-break rules prioritize transparency over personalized feeds.',
+        },
+      ],
+    },
     stack: ['Next.js', 'TypeScript', 'Postgres', 'PostGIS', 'Drizzle', 'MapLibre', 'Vercel'],
     links: [
       { label: 'Live site', href: 'https://indian-food-recommends.vercel.app' },
@@ -157,6 +254,8 @@ export const caseStudies: CaseStudy[] = [
     eyebrow: 'Cloudflare Workers, Workers AI, open source',
     role: 'Product Engineer',
     timeframe: '2026',
+    categories: ['ai', 'oss', 'apps'],
+    badges: ['MIT', 'Cloudflare Free Tier'],
     summary:
       'Built a reading layer that turns new engineering blog posts into reviewed explainers with context, mechanism, a diagram, an ELI5, trade-offs, and a source behind every claim.',
     problem:
@@ -184,6 +283,54 @@ export const caseStudies: CaseStudy[] = [
       'Decide what happens to already published explainers whose sources now score low: noindex, unpublish, and regeneration are each a separate owner decision.',
       'Define a retention policy for private snapshots. Today the storage audits only report candidates; any deletion needs owner approval, a separately reviewed implementation, and a D1 backup and recovery check.',
     ],
+    media: [
+      {
+        src: '/blog/understory-engineering-blogs-explained/images/architecture.png',
+        alt: 'Understory two-Worker architecture sharing one Cloudflare D1 database',
+        caption: 'Two Workers (understory-web and understory-pipeline) sharing one D1 database.',
+      },
+      {
+        src: '/blog/understory-engineering-blogs-explained/images/explainer.png',
+        alt: 'Understory explainer page showing TL;DR, mechanism, and source-backed claims',
+        caption: 'Published explainer view rendered from an approved immutable D1 revision.',
+      },
+    ],
+    diagram: {
+      title: 'Two-Worker Editorial & Inference Split',
+      subtitle: 'Schematic · click a node to inspect tradeoffs',
+      nodes: [
+        {
+          id: 'cron',
+          label: 'Cron + Queues',
+          role: 'Discovers posts every 15 minutes and leases extraction/generation jobs.',
+          mechanism: 'HTMLRewriter extracts readable blocks into content-hashed snapshots.',
+          tradeoff: 'Leased queue jobs isolate failures in D1 without blocking the public site.',
+        },
+        {
+          id: 'budget',
+          label: 'Workers AI + Zod',
+          role: 'Generates strict JSON drafts within the 9,000 daily neuron cap.',
+          mechanism:
+            'Conditional SQL reserves ~500 neurons per attempt and validates every citation.',
+          tradeoff: 'Defers overflow jobs to the next UTC day instead of exceeding the free tier.',
+        },
+        {
+          id: 'desk',
+          label: 'D1 Editorial Desk',
+          role: 'Holds immutable draft revisions and publication version pointers.',
+          mechanism: 'Deterministic graph rendering turns validated edges into clean diagrams.',
+          tradeoff:
+            'Automated schema checks verify structure, not factual truth without human review.',
+        },
+        {
+          id: 'web',
+          label: 'understory-web',
+          role: 'Serves SSR pages, FTS5 search, JSON API, RSS, and sitemap.',
+          mechanism: 'Edge cache keys rotate via publication version on approval.',
+          tradeoff: 'Readers never hit inference latency, keeping p99 reads fast and predictable.',
+        },
+      ],
+    },
     stack: ['Cloudflare Workers', 'Workers AI', 'D1', 'Queues', 'Hono', 'TypeScript'],
     links: [
       { label: 'Live site', href: 'https://understory.piyushmehta.com/' },
@@ -196,6 +343,8 @@ export const caseStudies: CaseStudy[] = [
     eyebrow: 'GitHub Action, CLI, CI security, open source',
     role: 'Author and maintainer',
     timeframe: '2026',
+    categories: ['ai', 'oss'],
+    badges: ['MIT', 'Zero deps'],
     summary:
       'Built a zero-dependency GitHub Action and CLI that fails a pull request when an AI coding agent weakens tests, edits guardrail files, or escalates CI permissions.',
     problem:
@@ -225,6 +374,49 @@ export const caseStudies: CaseStudy[] = [
       'Publish a demo repository with three agent-style PRs (a skipped test, a CODEOWNERS edit, a pull_request_target trigger), each blocked.',
       'Add rules for go.mod and Cargo.toml dependencies, lockfile-only changes, and monitoring-config deletions once there is real false-positive data.',
     ],
+    labSlug: 'agent-gate',
+    media: [
+      {
+        src: '/blog/agentgate-block-agent-prs-that-weaken-tests/images/override-flow.svg',
+        alt: 'agentgate override flow showing base commit config, five rules, and human-only label override',
+        caption: 'Base-commit policy evaluation and human-only approval label override.',
+      },
+    ],
+    diagram: {
+      title: 'Zero-Dependency PR Policy Engine',
+      subtitle: 'Schematic · click a node to inspect tradeoffs',
+      nodes: [
+        {
+          id: 'base-config',
+          label: 'Base Config',
+          role: 'Loads .agentgate.json from the PR base commit rather than the PR head.',
+          mechanism: 'Append-only protectedPaths prevents a PR from disabling rules it violates.',
+          tradeoff: 'Requires fetch-depth: 0; shallow clones fail closed with exit code 2.',
+        },
+        {
+          id: 'hunk-parser',
+          label: 'Diff Hunk Parser',
+          role: 'Parses git base...head diffs into per-file added and removed lines.',
+          mechanism: 'Pure functions evaluate diffs without executing untrusted PR code.',
+          tradeoff: 'Static diff inspection cannot catch runtime IDOR or logic flaws.',
+        },
+        {
+          id: 'rules',
+          label: '5 Pure Rules',
+          role: 'Detects test-weakened, guardrail-edited, workflow-escalation, dependency, and suppression.',
+          mechanism: 'Each rule emits structured findings scored against block/warn/off.',
+          tradeoff: 'Focused on high-signal structural bypasses rather than general SAST.',
+        },
+        {
+          id: 'override',
+          label: 'Human Override',
+          role: 'Allows intentional exceptions via a human-applied approval label.',
+          mechanism:
+            'Verifies newest label event is from a non-bot, non-author (unless repo owner).',
+          tradeoff: 'New pushes invalidate the label so stale approvals cannot mask new edits.',
+        },
+      ],
+    },
     stack: ['TypeScript', 'Node.js 24', 'GitHub Actions', 'node:test'],
     links: [
       { label: 'Technical article', href: '/blog/agentgate-block-agent-prs-that-weaken-tests' },
@@ -236,6 +428,8 @@ export const caseStudies: CaseStudy[] = [
     eyebrow: 'Omarchy plugin, Hyprland, on-device OCR, open source',
     role: 'Author and maintainer',
     timeframe: '2026',
+    categories: ['oss', 'apps'],
+    badges: ['MIT', '4 contributors'],
     summary:
       'Built a keyboard-first Alt+Tab switcher for Omarchy that orders windows by recent use, streams a live preview, and finds a window by text visible inside it.',
     problem:
@@ -265,6 +459,40 @@ export const caseStudies: CaseStudy[] = [
       'Windows that cannot be captured match only by title, app, and workspace.',
       'A known upstream Quickshell crash on Qt 6.11.x affects setups with or without OmaSwitch.',
     ],
+    diagram: {
+      title: 'Quickshell Overlay & On-Device OCR Loop',
+      subtitle: 'Schematic · click a node to inspect tradeoffs',
+      nodes: [
+        {
+          id: 'snapshots',
+          label: 'Plain Snapshots',
+          role: 'Captures plain window metadata rather than live compositor handles.',
+          mechanism: 'Model.js sorts MRU order and filters in pure JS testable without Hyprland.',
+          tradeoff: 'Avoids dangling pointers if a window closes mid-switch.',
+        },
+        {
+          id: 'preview',
+          label: 'Double-Buffered Preview',
+          role: 'Renders live window previews without spawning one stream per window.',
+          mechanism: 'Two capture views hand off frames cleanly on selection change.',
+          tradeoff: 'Degrades gracefully to an empty preview pane if toplevel export is absent.',
+        },
+        {
+          id: 'ocr',
+          label: '3-Char OCR Queue',
+          role: 'Finds windows by visible text using Omarchy’s bundled Tesseract.',
+          mechanism: 'Activates only after 3 typed chars; scans $XDG_RUNTIME_DIR ephemerally.',
+          tradeoff: 'Sequential scanning means OCR hits arrive behind instant title matches.',
+        },
+        {
+          id: 'unmap',
+          label: 'Post-Unmap Focus',
+          role: 'Commits the chosen window focus after the Quickshell overlay closes.',
+          mechanism: 'Applies Hyprland focus dispatch after unmap completes.',
+          tradeoff: 'Requires a one-time bindings.lua edit instead of mutating user config.',
+        },
+      ],
+    },
     stack: ['QML', 'JavaScript', 'Quickshell', 'Hyprland', 'Tesseract OCR'],
     links: [
       { label: 'Technical article', href: '/blog/omaswitch-alt-tab-omarchy' },
@@ -276,10 +504,14 @@ export const caseStudies: CaseStudy[] = [
     eyebrow: 'TypeSafe Jev, browser extension, open source',
     role: 'Product Engineer',
     timeframe: '2026',
+    categories: ['ai', 'oss', 'apps'],
+    badges: ['MIT', 'Manifest V3'],
     summary:
       'Built a Chrome and Firefox extension that turns YouTube recommendations into a strict learning feed using typed probability judgments from TypeSafe’s Jev System One model.',
     problem:
       'YouTube mixes useful engineering tutorials with entertainment, hype, and short-form distractions. Keyword filters miss the semantic difference, while a generative model would add latency and prose the product does not need.',
+    architecture:
+      'A Manifest V3 content script watches YouTube DOM mutations, conceals unverified cards immediately, filters Shorts deterministically, checks a 7-day localStorage probability cache, and batches up to 20 uncached records to an authenticated Cloudflare Worker. The Worker holds the TypeSafe API key in secrets, sends one typed Noul question per video to jev-latest, and returns calibrated probabilities.',
     approach: [
       'Concealed new recommendation cards before evaluation so blocked content never flashed on screen.',
       'Asked Jev one narrow Noul question per video and let extension code compare the returned probability with a user-controlled threshold.',
@@ -291,6 +523,53 @@ export const caseStudies: CaseStudy[] = [
       'Kept model output small and deterministic: one typed probability drives each reveal-or-hide decision.',
       'Published the full implementation, local setup, privacy boundary, and classification policy as open source.',
     ],
+    tradeoffs: [
+      'Fails closed at the 0.82 default threshold: an unreachable Worker or malformed response keeps unclassified cards hidden rather than leaking distractions.',
+      'Caches raw probabilities instead of booleans so users can raise or lower strictness without re-querying the model.',
+      'Uses normalized title + channel as the cache key rather than video IDs because every YouTube card renderer exposes them consistently, trading occasional title-edit cache misses for broad surface coverage.',
+    ],
+    media: [
+      {
+        src: '/blog/building-focustube-typesafe-jev/images/evaluation-flow.svg',
+        alt: 'FocusTube evaluation flow from YouTube DOM through local cache and Cloudflare Worker to TypeSafe Jev',
+        caption:
+          'Browser extension, 7-day probability cache, authenticated Worker, and Jev Noul boundary.',
+      },
+    ],
+    diagram: {
+      title: 'Deterministic Gate + Typed Semantic Score',
+      subtitle: 'Schematic · click a node to inspect tradeoffs',
+      nodes: [
+        {
+          id: 'dom',
+          label: 'DOM Concealer',
+          role: 'Hides new recommendation cards before network evaluation completes.',
+          mechanism: 'MutationObserver applies pending CSS classes and blocks Shorts locally.',
+          tradeoff: 'Shorts never reach AI; slow batches delay card reveal instead of flashing.',
+        },
+        {
+          id: 'cache',
+          label: '7-Day Prob Cache',
+          role: 'Stores calibrated probabilities in localStorage by title + channel.',
+          mechanism: 'Re-evaluates cached probabilities locally whenever threshold changes.',
+          tradeoff: 'Title edits miss the cache, but changing strictness costs zero API calls.',
+        },
+        {
+          id: 'worker',
+          label: 'Worker Proxy',
+          role: 'Keeps TypeSafe credentials out of the distributed browser extension.',
+          mechanism: 'Enforces extension auth token and caps batches at 20 validated items.',
+          tradeoff: 'Adds one hop, but prevents public abuse of the owner’s TypeSafe quota.',
+        },
+        {
+          id: 'jev',
+          label: 'Jev Noul Score',
+          role: 'Returns a single typed probability per video instead of prose.',
+          mechanism: 'Extension code compares probability >= threshold (0.82 default).',
+          tradeoff: 'Model cannot navigate or alter state; fails closed on malformed output.',
+        },
+      ],
+    },
     stack: ['TypeSafe Jev', 'System One', 'TypeScript', 'Cloudflare Workers', 'Manifest V3'],
     links: [
       { label: 'Technical article', href: '/blog/building-focustube-typesafe-jev' },
@@ -302,10 +581,14 @@ export const caseStudies: CaseStudy[] = [
     eyebrow: 'Google OAuth review, Cloudflare Workers, Gemini',
     role: 'Product Engineer',
     timeframe: '2026',
+    categories: ['ai', 'apps'],
+    badges: ['Google OAuth', 'Cloudflare Workers'],
     summary:
       'Built and shipped a free entertainment site that reads a visitor’s YouTube likes with read-only Google access, scores their taste in code, and has Gemini write a shareable tabloid verdict.',
     problem:
       'A comedy product that wants access to a stranger’s Google account has to pass a real privacy review before it can read anything. The first submission was rejected: the privacy policy lacked substance and the home page read like a login wall that never explained what the product does.',
+    architecture:
+      'A Next.js app deployed on Cloudflare Workers with Workers KV, Turnstile, and read-only Google OAuth. Requests pass through per-IP rate limiting, Turnstile or sealed session verification, a site-wide daily budget counter, deterministic Brain Rot scoring in code, and schema-constrained Gemini prose generation.',
     approach: [
       'Opened the whole pipeline to anonymous visitors first: three fabricated demo defendants run the real scoring and generation path with no account, cached for an hour.',
       'Wrote the privacy policy section by section against the code, naming retention per store: reports kept until deletion is requested, rate-limit counters about an hour, budget counters 48 hours, and no server-side token storage.',
@@ -317,6 +600,19 @@ export const caseStudies: CaseStudy[] = [
       'Shipped to production on Cloudflare Workers with the live OAuth flow, a permanent report link per visitor, and a per-report Open Graph card.',
       'Answered the login-wall finding by making the no-account path the primary one, then resubmitted verification with all three reviewer findings addressed directly.',
       'Fixed two production-only failures the local build never showed: a share card that crashed the runtime’s CSS parser, and a deploy wizard that double-wrapped the OAuth client secret.',
+    ],
+    tradeoffs: [
+      'Hard daily budget (15 roasts/day) and 3/hr/IP cap protect against runaway Gemini spend at the expense of returning actionable 429s during traffic spikes.',
+      'Zero server-side token persistence simplifies privacy compliance and OAuth verification, meaning re-running a roast requires fresh read-only consent.',
+    ],
+    diagramComponent: 'RoastTubePipeline',
+    media: [
+      {
+        src: '/blog/roasttube-ai-roast-youtube-history/images/cover.svg',
+        alt: 'RoastTube verdict card showing Brain Rot Score and read-only Google flow',
+        caption:
+          'Tabloid verdict card backed by deterministic scoring and schema-bound Gemini prose.',
+      },
     ],
     stack: [
       'Next.js',
@@ -337,6 +633,8 @@ export const caseStudies: CaseStudy[] = [
     eyebrow: 'AI systems for consulting clients',
     role: 'Senior Software Consultant / Senior Software Engineer',
     timeframe: '2023-2026',
+    categories: ['ai', 'enterprise'],
+    badges: ['30% efficiency', '35% fewer vulns'],
     summary:
       'Designed AI-assisted dashboards, chatbots, and internal workflow tools for enterprise teams where correctness, adoption, and security mattered more than novelty.',
     problem:
@@ -358,6 +656,8 @@ export const caseStudies: CaseStudy[] = [
     eyebrow: 'Nuclei product engineering',
     role: 'Full Stack Developer',
     timeframe: '2020-2021',
+    categories: ['enterprise', 'apps'],
+    badges: ['40% fewer vulns', '25% lower cost'],
     summary:
       'Worked on a scalable progressive web application and supporting services for a product organization, balancing UX polish with system reliability.',
     problem:
@@ -380,10 +680,14 @@ export const caseStudies: CaseStudy[] = [
     eyebrow: 'Personal platform as engineering proof',
     role: 'Owner and engineer',
     timeframe: 'Ongoing',
+    categories: ['ai', 'oss', 'apps'],
+    badges: ['Astro 7', 'Cloudflare Workers'],
     summary:
       'A content and portfolio platform built with Astro, MDX, React islands, Open Graph generation, RSS, sitemap generation, search, and deployment automation.',
     problem:
       'The previous site had energy, but it leaned on broad SEO claims and visual noise instead of making engineering judgment easy to inspect.',
+    architecture:
+      'Prerendered Astro 7 pages paired with Cloudflare Workers server islands (MostRead, UnderstoryFeature, SystemRuntimeCard), grounded BM25 + LLM Ask Piyush endpoints, Pagefind static search, Upstash Redis rate limiting, Satori/Resvg OG cards, and Varlock-validated environment schemas.',
     approach: [
       'Moved the site toward a typed data model, evidence-led case studies, and smaller runtime surfaces.',
       'Kept Astro because the product is content-led and benefits from low JavaScript by default.',
@@ -394,9 +698,48 @@ export const caseStudies: CaseStudy[] = [
       'A reusable structure for adding future case studies and migration notes.',
       'A stronger base for lint, type, build, RSS, and browser verification.',
     ],
+    tradeoffs: [
+      'Static prerendering keeps TTFB fast on content routes while deferring live Redis and upstream feeds into edge-cached server islands.',
+      'Strict CSP with SHA-256 script hashes and release-gate checks catch regressions at build time at the cost of explicit allowlisting.',
+    ],
+    diagram: {
+      title: 'Static Content Core + Edge Server Islands',
+      subtitle: 'Schematic · click a node to inspect tradeoffs',
+      nodes: [
+        {
+          id: 'content',
+          label: 'MDX + Typed Data',
+          role: 'Generates static pages, Pagefind index, BM25 chat corpus, and Satori OG cards.',
+          mechanism: 'prepare-content.mjs and verify-release.mjs enforce invariants before deploy.',
+          tradeoff: 'Build-time checks add CI seconds in exchange for zero broken OG/search links.',
+        },
+        {
+          id: 'islands',
+          label: 'Server Islands',
+          role: 'Streams live MostRead and Understory feeds into prerendered HTML.',
+          mechanism: 'Edge Cache API caches successful reads for 600s without pinning outages.',
+          tradeoff: 'Fallback shells render immediately so upstream latency never blocks FCP.',
+        },
+        {
+          id: 'rag',
+          label: 'Ask Piyush RAG',
+          role: 'Answers technical diligence questions grounded in published site content.',
+          mechanism: 'Turnstile + HMAC session -> Scope -> BM25 retrieval -> Output guard.',
+          tradeoff: 'Refuses off-topic prompts deterministically rather than hallucinating.',
+        },
+        {
+          id: 'gates',
+          label: 'Release Gates',
+          role: 'Verifies accessibility, security headers, and Worker bundle size.',
+          mechanism: 'Playwright + Axe-core + Promptfoo + verify-release.mjs (< 2.5 MB gzip).',
+          tradeoff: 'Strict Worker size ceiling keeps dependencies lean and auditable.',
+        },
+      ],
+    },
     stack: ['Astro', 'TypeScript', 'MDX', 'Tailwind CSS', 'React islands', 'Cloudflare Workers'],
     links: [
       { label: 'Live site', href: 'https://piyushmehta.com/' },
+      { label: 'System ledger', href: '/colophon' },
       { label: 'Source', href: 'https://github.com/piyush97/PiyushMehta.com' },
     ],
   },
@@ -405,6 +748,8 @@ export const caseStudies: CaseStudy[] = [
     eyebrow: 'Infrastructure thinking in public',
     role: 'Builder and operator',
     timeframe: '2025',
+    categories: ['oss'],
+    badges: ['GitOps', 'Proxmox'],
     summary:
       'A Proxmox homelab and GitOps setup for self-hosting, observability, infrastructure as code, and operational discipline outside work constraints.',
     problem:
@@ -427,6 +772,8 @@ export const caseStudies: CaseStudy[] = [
     eyebrow: 'AI product, open source',
     role: 'Creator and engineer',
     timeframe: '2025',
+    categories: ['ai', 'oss'],
+    badges: ['Open source', 'FastAPI'],
     summary:
       'An open-source, terminal-first AI tool that scores resumes against job descriptions, generates behavioral interview stories, writes negotiation scripts, and scans job boards.',
     problem:
@@ -448,6 +795,8 @@ export const caseStudies: CaseStudy[] = [
     eyebrow: 'Community leadership',
     role: 'Speaker, mentor, workshop lead',
     timeframe: '2018 onward',
+    categories: ['enterprise'],
+    badges: ['1,500+ mentored'],
     summary:
       'Led workshops, mentored developers, spoke at community events, and turned technical learning into material other engineers can use.',
     problem:

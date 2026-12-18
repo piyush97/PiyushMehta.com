@@ -129,6 +129,15 @@ export const STATIC_SOCIAL_PAGES: Record<string, SocialCardData> = {
     tags: ['Contact', 'Consulting', 'Engineering'],
     path: '/contact-me',
   },
+  colophon: {
+    title: 'Colophon & System Ledger - Piyush Mehta',
+    description:
+      'Live architecture, runtime telemetry, build SHA, quality gates, and security posture of PiyushMehta.com.',
+    type: 'website',
+    template: 'tech',
+    tags: ['Astro 7', 'Cloudflare Workers', 'System Ledger'],
+    path: '/colophon',
+  },
   'og-showcase': {
     title: 'Open Graph Preview - Piyush Mehta',
     description:

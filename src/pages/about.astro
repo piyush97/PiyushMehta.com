@@ -1,12 +1,18 @@
 ---
+import { Image } from 'astro:assets';
 import EditorialHeader from '../components/EditorialHeader.astro';
 import EvidenceMetricRail from '../components/EvidenceMetricRail.astro';
 import SectionHeader from '../components/SectionHeader.astro';
+import talk1 from '../images/talk1.png';
+import talk2 from '../images/talk2.jpeg';
+import talk3 from '../images/talk3.jpeg';
+import talk4 from '../images/talk4.jpeg';
 import {
   aboutFocusAreas,
   caseStudies,
   caseStudyHref,
   portfolioMetrics,
+  videoHighlights,
   writingHighlights,
 } from '../data/portfolio';
 import Layout from '../layouts/Layout.astro';
@@ -14,6 +20,33 @@ import Layout from '../layouts/Layout.astro';
 export const prerender = true;
 
 const featuredStudies = caseStudies.slice(0, 3);
+const featuredVideos = videoHighlights.slice(0, 3);
+const speakingArtifacts = [
+  {
+    image: talk1,
+    alt: 'Slide deck cover for Intro to Containers, Docker & Kubernetes by Piyush Mehta, Google DSC Lead',
+    title: 'Intro to Containers, Docker & Kubernetes',
+    context: 'Google DSC Lead · Workshop slide deck',
+  },
+  {
+    image: talk2,
+    alt: 'Speaker card for Career Opportunities in Tech webinar at Masai SVCE Campus Chapter on July 29',
+    title: 'Career Opportunities in Tech',
+    context: 'Masai SVCE Campus Chapter · Jul 2021',
+  },
+  {
+    image: talk3,
+    alt: 'Speaker card for Introduction to Programming webinar at Masai MANU University Campus Chapter on July 31, 2021',
+    title: 'Introduction to Programming',
+    context: 'Masai MANU Campus Chapter · Jul 2021',
+  },
+  {
+    image: talk4,
+    alt: 'Event banner for DS & Algo Masterclass with Skillship Foundation on August 8, 2021',
+    title: 'DS & Algo Masterclass',
+    context: 'Skillship Foundation & Society · Aug 2021',
+  },
+];
 ---
 
 <Layout
@@ -80,7 +113,7 @@ const featuredStudies = caseStudies.slice(0, 3);
     <section class="page-section about-proof" data-about-section="proof">
       <SectionHeader
         eyebrow="Proof"
-        title="Places where pattern shows up."
+        title="Places where the pattern shows up."
         description="A few records make the approach concrete. The full case studies keep the constraints, decisions, and outcomes together."
       />
       <div class="proof-register">
@@ -102,6 +135,39 @@ const featuredStudies = caseStudies.slice(0, 3);
             </a>
           </article>
         ))}
+      </div>
+    </section>
+
+    <section class="page-section about-speaking" data-about-section="speaking">
+      <SectionHeader
+        eyebrow="Speaking & teaching"
+        title="Workshops, talks, and walkthroughs."
+        description="Community sessions, campus webinars, and recorded walkthroughs from mentoring 1,500+ developers."
+      />
+      <div class="speaking-grid">
+        {speakingArtifacts.map((item) => (
+          <figure class="speaking-card">
+            <Image src={item.image} alt={item.alt} widths={[360, 640]} sizes="(max-width: 640px) 100vw, 260px" loading="lazy" />
+            <figcaption>
+              <strong>{item.title}</strong>
+              <span>{item.context}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="speaking-videos">
+        {featuredVideos.map((video) => (
+          <a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noopener noreferrer">
+            <span>{video.topic}</span>
+            <strong>{video.title}</strong>
+          </a>
+        ))}
+      </div>
+      <div class="speaking-links">
+        <a href="/videos">All technical videos <span aria-hidden="true">↗</span></a>
+        <a href="https://piyush97.github.io/Workshops/" target="_blank" rel="noopener noreferrer">
+          Workshop archive <span aria-hidden="true">↗</span>
+        </a>
       </div>
     </section>
 
@@ -265,9 +331,134 @@ const featuredStudies = caseStudies.slice(0, 3);
     align-items: center;
     margin-block: clamp(4rem, 9vw, 7rem);
     border: 1px solid var(--color-card-border);
+    border-radius: 12px;
     background: var(--color-accent);
     padding: clamp(1.5rem, 4vw, 3rem);
     color: var(--color-accent-foreground);
+  }
+
+  .about-speaking :global(.section-heading) {
+    margin-bottom: 2rem;
+  }
+
+  .speaking-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .speaking-card {
+    margin: 0;
+    border: 1px solid var(--color-card-border);
+    border-radius: 8px;
+    background: var(--color-surface-raised);
+    overflow: hidden;
+  }
+
+  .speaking-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--color-bg);
+  }
+
+  .speaking-card figcaption {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.85rem;
+    border-top: 1px solid var(--color-card-border);
+  }
+
+  .speaking-card strong {
+    color: var(--color-text-primary);
+    font-size: 0.92rem;
+    line-height: 1.3;
+  }
+
+  .speaking-card span {
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+
+  .speaking-videos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .speaking-videos a {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.95rem 1rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 8px;
+    background: var(--color-surface-raised);
+    color: var(--color-text-primary);
+    text-decoration: none;
+    transition: border-color 150ms ease;
+  }
+
+  .speaking-videos a:hover,
+  .speaking-videos a:focus-visible {
+    border-color: var(--color-accent);
+  }
+
+  .speaking-videos span {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .speaking-videos strong {
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+
+  .speaking-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .speaking-links a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-accent);
+    font-weight: 800;
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+  }
+
+  .speaking-links a:hover,
+  .speaking-links a:focus-visible {
+    color: var(--color-text-primary);
+  }
+
+  @media (max-width: 960px) {
+    .speaking-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .speaking-videos {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .speaking-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   .accent-cta h2 {

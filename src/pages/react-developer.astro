@@ -32,19 +32,19 @@ const relevantWork = caseStudies.filter((study) =>
         class="react-masthead"
         eyebrow="React and TypeScript"
         title="React engineering as product infrastructure."
-        description="I use React where it earns runtime cost: complex interfaces, workflow tools, dashboards, design systems, and product surfaces that need careful interaction design."
+        description="I use React where it earns its runtime cost: complex interfaces, workflow tools, dashboards, design systems, and product surfaces that need careful interaction design."
         pagefindTitle="title"
       >
         <div class="actions">
           <a class="btn-primary" href="/projects">See relevant work</a>
-          <a class="btn-secondary" href="/contact-me">Discuss frontend system</a>
+          <a class="btn-secondary" href="/contact-me">Discuss a frontend system</a>
         </div>
       </PageMasthead>
     </div>
 
     <aside class="principle-panel">
       <p class="eyebrow">Frontend posture</p>
-      <h2>React should make product easier to change.</h2>
+      <h2>React should make a product easier to change.</h2>
       <p>
         Strong frontend work is understandable state, accessible components, predictable data flow,
         and tests that catch real regressions.
@@ -91,11 +91,11 @@ const relevantWork = caseStudies.filter((study) =>
       <p class="eyebrow">Architecture fit</p>
       <h2>Framework choice should follow product shape.</h2>
       <p>
-        This portfolio keeps Astro as foundation and uses React islands selectively. Same principle
-        applies to product systems: choose runtime where interaction earns it.
+        This portfolio keeps Astro as its foundation and uses React islands selectively. The same
+        principle applies to product systems: choose a runtime where interaction earns it.
       </p>
     </div>
-    <a class="btn-dark" href="/contact-me">Talk through React system</a>
+    <a class="btn-dark" href="/contact-me">Talk through a React system</a>
   </section>
 </Layout>
 
@@ -159,6 +159,7 @@ const relevantWork = caseStudies.filter((study) =>
   .principle-panel,
   .info-card {
     border: 1px solid var(--color-card-border);
+    border-radius: 8px;
     background: var(--color-surface-raised);
     padding: 1.25rem;
   }
@@ -222,11 +223,13 @@ const relevantWork = caseStudies.filter((study) =>
 
   .info-card small {
     border: 1px solid var(--color-card-border);
-    padding: 0.35rem 0.55rem;
+    border-radius: var(--radius-sm, 6px);
+    padding: 0.32rem 0.55rem;
     color: var(--color-text-secondary);
+    font-family: var(--font-mono);
     font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
@@ -237,6 +240,7 @@ const relevantWork = caseStudies.filter((study) =>
     align-items: end;
     margin-block: clamp(3rem, 7vw, 5rem);
     border: 1px solid var(--color-card-border);
+    border-radius: 12px;
     background: var(--color-accent);
     padding: clamp(1.5rem, 4vw, 3rem);
   }

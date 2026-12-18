@@ -15,6 +15,7 @@ const pages: Array<[path: string, title: string, description: string]> = [
   ['/services', 'Services', 'Software engineering consulting engagements.'],
   ['/resume', 'Resume', 'Roles, skills, and education.'],
   ['/uses', 'Uses', 'Tools used for software engineering and writing.'],
+  ['/colophon', 'Colophon', 'Live architecture, runtime telemetry, and build quality gates.'],
   ['/contact-me', 'Contact', 'Ways to get in touch.'],
   ['/blog', 'Blog', 'Index of all published posts.'],
 ];

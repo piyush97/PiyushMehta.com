@@ -6,11 +6,12 @@ import speakerPhotoAvif640 from '../images/responsive/piyush-devfest-640.avif';
 import speakerPhotoAvif960 from '../images/responsive/piyush-devfest-960.avif';
 import speakerPhotoAvif1280 from '../images/responsive/piyush-devfest-1280.avif';
 import HomeContactBand from '../components/home/HomeContactBand.astro';
-import HomeHeroLedger from '../components/home/HomeHeroLedger.astro';
+import HomeHeroLedger, { type HeroProofItem } from '../components/home/HomeHeroLedger.astro';
 import HomeLabStrip from '../components/home/HomeLabStrip.astro';
 import HomeRecentWriting from '../components/home/HomeRecentWriting.astro';
 import MostRead from '../components/MostRead.astro';
 import SubscribeForm from '../components/SubscribeForm.astro';
+import UnderstoryFallback from '../components/UnderstoryFallback.astro';
 import UnderstoryFeature from '../components/UnderstoryFeature.astro';
 import Layout from '../layouts/Layout.astro';
 import { labDemos } from '../data/lab';
@@ -23,11 +24,66 @@ const latestPosts = [...published]
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 const publishedTitles = new Map(published.map((post) => [toPostSlug(post.id), post.data.title]));
-const homeDemos = labDemos.filter((demo) => publishedTitles.has(demo.postSlug)).slice(0, 3);
+const publishedDemos = labDemos.filter((demo) => publishedTitles.has(demo.postSlug));
+const homeStripSlugs = new Set(['cache-channel', 'asterisk-chain', 'moe-decode-budget']);
+const homeDemos = publishedDemos.filter((demo) => homeStripSlugs.has(demo.slug)).slice(0, 3);
+
 const caseHref = (title: string) => {
   const study = caseStudies.find((candidate) => candidate.title === title);
   return study ? caseStudyHref(study) : '/projects';
 };
+
+const proofItems: HeroProofItem[] = [
+  {
+    id: 'understory',
+    indexLabel: '01',
+    tabLabel: 'Understory',
+    title: 'Understory',
+    constraint: 'engineering blogs skip mechanism and trade-offs',
+    decision: 'two Workers + D1 + Zod-validated AI pipeline off the read path',
+    outcome: '11 reviewed explainers live on Cloudflare free plan',
+    caseHref: caseHref('Understory'),
+    externalLinks: [
+      { label: 'Live', href: 'https://understory.piyushmehta.com/' },
+      { label: 'Repo', href: 'https://github.com/piyush97/understory' },
+    ],
+  },
+  {
+    id: 'agentgate',
+    indexLabel: '02',
+    tabLabel: 'agentgate',
+    title: 'agentgate',
+    constraint: 'SAST misses PRs that weaken tests or edit guardrails',
+    decision: 'zero-dep GitHub Action reading .agentgate.json from base commit',
+    outcome: 'blocks 5 bypass classes with human-only label override',
+    caseHref: caseHref('agentgate'),
+    externalLinks: [
+      { label: 'Repo', href: 'https://github.com/piyush97/agentgate' },
+      { label: 'Simulator', href: '/lab/agent-gate' },
+    ],
+  },
+  {
+    id: 'enterprise-ai',
+    indexLabel: '03',
+    tabLabel: 'Enterprise AI',
+    title: 'Enterprise AI Workflows',
+    constraint: 'fragmented manual processes',
+    decision: 'workflow-first AI with security guardrails',
+    outcome: '30% greater workflow efficiency',
+    caseHref: caseHref('Enterprise AI Workflows'),
+  },
+  {
+    id: 'omaswitch',
+    indexLabel: '04',
+    tabLabel: 'OmaSwitch',
+    title: 'OmaSwitch',
+    constraint: 'default Alt+Tab lacks MRU order, previews, and text search',
+    decision: 'Quickshell overlay with double-buffered preview and on-device OCR',
+    outcome: 'one-command Omarchy plugin with 4 outside contributors',
+    caseHref: caseHref('OmaSwitch'),
+    externalLinks: [{ label: 'Repo', href: 'https://github.com/piyush97/omaswitch' }],
+  },
+];
 
 const portraitAvifSrcset = `${speakerPhotoAvif320.src} 320w, ${speakerPhotoAvif640.src} 640w, ${speakerPhotoAvif960.src} 960w, ${speakerPhotoAvif1280.src} 1280w`;
 // On phones, account for the 1.2× zoom and the width needed to cover the 15rem frame.
@@ -59,11 +115,16 @@ const portraitSizes =
       enterpriseAiHref={caseHref('Enterprise AI Workflows')}
       scalablePlatformHref={caseHref('Scalable Product Platform')}
       devEducationHref={caseHref('Developer Education and Talks')}
+      proofItems={proofItems}
       portraitAvifSrcset={portraitAvifSrcset}
       portraitSizes={portraitSizes}
     />
 
-    <UnderstoryFeature eyebrow="Currently building" />
+    <UnderstoryFeature server:defer eyebrow="Currently building">
+      <UnderstoryFallback slot="fallback" eyebrow="Currently building" />
+    </UnderstoryFeature>
+
+    <HomeLabStrip demos={homeDemos} totalCount={publishedDemos.length} />
 
     <HomeRecentWriting posts={latestPosts} />
 
@@ -76,8 +137,6 @@ const portraitSizes =
     <div class="subscribe-band">
       <SubscribeForm />
     </div>
-
-    <HomeLabStrip demos={homeDemos} />
 
     <HomeContactBand socialLinks={socialLinks} />
   </div>

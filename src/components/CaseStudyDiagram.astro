@@ -1,0 +1,272 @@
+---
+import type { CaseStudyDiagram } from '../data/portfolio';
+
+interface Props {
+  diagram: CaseStudyDiagram;
+  headingLevel?: 'h2' | 'h3';
+  idPrefix: string;
+}
+
+const { diagram, headingLevel = 'h2', idPrefix } = Astro.props;
+const Heading = headingLevel;
+---
+
+<section class="case-diagram" aria-labelledby={`${idPrefix}-diagram-heading`} data-case-diagram>
+  <header class="case-diagram__head">
+    <div>
+      <Heading id={`${idPrefix}-diagram-heading`}>{diagram.title}</Heading>
+      {diagram.subtitle && <p class="case-diagram__sub">{diagram.subtitle}</p>}
+    </div>
+  </header>
+
+  <div
+    class="case-diagram__nodes"
+    role="tablist"
+    focusgroup="tablist nomemory"
+    aria-label={diagram.title}
+  >
+    {
+      diagram.nodes.map((node, idx) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${idPrefix}-node-tab-${node.id}`}
+          class="case-diagram__node"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          tabindex={idx === 0 ? 0 : -1}
+          focusgroupstart={idx === 0 ? '' : undefined}
+          data-diagram-tab={String(idx)}
+        >
+          <span class="case-diagram__step">{String(idx + 1).padStart(2, '0')}</span>
+          <span class="case-diagram__label">{node.label}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="case-diagram__panels">
+    {
+      diagram.nodes.map((node, idx) => (
+        <div
+          class="case-diagram__panel"
+          role="tabpanel"
+          id={`${idPrefix}-node-panel-${node.id}`}
+          aria-labelledby={`${idPrefix}-node-tab-${node.id}`}
+          tabindex={idx === 0 ? 0 : undefined}
+          hidden={idx === 0 ? undefined : 'until-found'}
+          data-diagram-panel={String(idx)}
+        >
+          <dl class="case-diagram__panel-inner">
+            <div>
+              <dt>Role</dt>
+              <dd>{node.role}</dd>
+            </div>
+            <div>
+              <dt>Mechanism</dt>
+              <dd>{node.mechanism}</dd>
+            </div>
+            <div>
+              <dt>Tradeoff</dt>
+              <dd>{node.tradeoff}</dd>
+            </div>
+          </dl>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const initCaseDiagrams = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-case-diagram]')) {
+      if (root.dataset.diagramBound === 'true') continue;
+      root.dataset.diagramBound = 'true';
+
+      const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-diagram-tab]'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-diagram-panel]'));
+      if (!tabs.length || tabs.length !== panels.length) continue;
+
+      const selectIndex = (nextIndex: number, { focusTab = false } = {}) => {
+        const bounded = ((nextIndex % tabs.length) + tabs.length) % tabs.length;
+        tabs.forEach((tab, i) => {
+          const active = i === bounded;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+          tab.toggleAttribute('focusgroupstart', active);
+          if (active) {
+            tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            if (focusTab) tab.focus();
+          }
+        });
+        panels.forEach((panel, i) => {
+          const active = i === bounded;
+          if (active) {
+            panel.removeAttribute('hidden');
+            panel.tabIndex = 0;
+          } else {
+            panel.setAttribute('hidden', 'until-found');
+            panel.removeAttribute('tabindex');
+          }
+        });
+      };
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => selectIndex(idx));
+        tab.addEventListener('keydown', (event) => {
+          let target: number | null = null;
+          if (event.key === 'ArrowRight') target = idx + 1;
+          else if (event.key === 'ArrowLeft') target = idx - 1;
+          else if (event.key === 'Home') target = 0;
+          else if (event.key === 'End') target = tabs.length - 1;
+          if (target === null) return;
+          event.preventDefault();
+          selectIndex(target, { focusTab: true });
+        });
+      });
+
+      panels.forEach((panel, idx) => {
+        panel.addEventListener('beforematch', () => selectIndex(idx));
+      });
+    }
+  };
+
+  initCaseDiagrams();
+  document.addEventListener('astro:page-load', initCaseDiagrams);
+</script>
+
+<style>
+  .case-diagram {
+    border: 1px solid var(--color-card-border);
+    border-radius: 12px;
+    background: var(--color-surface-raised);
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+  }
+
+  .case-diagram__head {
+    margin-bottom: 1rem;
+  }
+
+  .case-diagram__head h2,
+  .case-diagram__head h3 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .case-diagram__sub {
+    margin: 0.25rem 0 0;
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .case-diagram__nodes {
+    display: flex;
+    gap: 0.65rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+
+  .case-diagram__node {
+    position: relative;
+    flex: 1 0 9.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    min-height: 3.75rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 8px;
+    background: var(--color-bg);
+    color: var(--color-text-primary);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 150ms ease, color 150ms ease;
+  }
+
+  .case-diagram__node:hover {
+    border-color: var(--color-accent);
+  }
+
+  .case-diagram__node[aria-selected='true'] {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .case-diagram__node[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 3px solid var(--color-accent);
+  }
+
+  .case-diagram__node:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .case-diagram__step {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--color-text-secondary);
+  }
+
+  .case-diagram__label {
+    font-size: 0.9rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .case-diagram__panels {
+    display: grid;
+    margin-top: 0.75rem;
+  }
+
+  .case-diagram__panel {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .case-diagram__panel[hidden] {
+    visibility: hidden;
+  }
+
+  .case-diagram__panel-inner {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+    margin: 0;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 8px;
+    background: var(--color-bg);
+  }
+
+  .case-diagram__panel-inner dt {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .case-diagram__panel-inner dd {
+    margin: 0.35rem 0 0;
+    color: var(--color-text-secondary);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 760px) {
+    .case-diagram__panel-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,330 @@
+---
+import systemManifest from '../data/system-manifest.json';
+---
+
+<div class="system-ledger">
+  <button
+    type="button"
+    class="system-ledger__pill"
+    data-system-ledger-open
+    aria-haspopup="dialog"
+    aria-controls="system-ledger-dialog"
+  >
+    <span class="system-ledger__dot" aria-hidden="true"></span>
+    <span>sha:{systemManifest.buildSha}</span>
+    <span aria-hidden="true">·</span>
+    <span>{systemManifest.evalCases} evals</span>
+    <span aria-hidden="true">·</span>
+    <span>inspect ↗</span>
+  </button>
+
+  <dialog
+    id="system-ledger-dialog"
+    class="system-ledger__dialog"
+    closedby="any"
+    aria-labelledby="system-ledger-title"
+  >
+    <div class="system-ledger__sheet">
+      <header class="system-ledger__head">
+        <div>
+          <p class="system-ledger__eyebrow">System Ledger</p>
+          <h1 id="system-ledger-title">Under the hood</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="system-ledger__close" aria-label="Close system ledger">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </form>
+      </header>
+
+      <dl class="system-ledger__metrics">
+        <div>
+          <dt>Edge colo</dt>
+          <dd data-ledger-colo>Inspecting…</dd>
+        </div>
+        <div>
+          <dt>Build SHA</dt>
+          <dd data-ledger-sha>{systemManifest.buildSha}</dd>
+        </div>
+        <div>
+          <dt>Route JS payload</dt>
+          <dd data-ledger-js>Measuring…</dd>
+        </div>
+        <div>
+          <dt>Published corpus</dt>
+          <dd>
+            {systemManifest.publishedPosts} notes · {systemManifest.labDemos} labs ·{' '}
+            {systemManifest.caseStudies} cases
+          </dd>
+        </div>
+      </dl>
+
+      <div class="system-ledger__gates">
+        <p class="system-ledger__gates-title">Verified gates ({systemManifest.evalCases} Promptfoo evals)</p>
+        <ul>
+          {systemManifest.gates.map((gate) => <li>{gate}</li>)}
+        </ul>
+      </div>
+
+      <footer class="system-ledger__foot">
+        <a href="/colophon">Open full /colophon ledger <span aria-hidden="true">↗</span></a>
+      </footer>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  const measureRouteJsKb = () => {
+    try {
+      const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+      const jsBytes = resources
+        .filter((entry) => entry.name.endsWith('.js') || entry.name.endsWith('.mjs'))
+        .reduce((total, entry) => total + (entry.transferSize || entry.encodedBodySize || 0), 0);
+      return `${(jsBytes / 1024).toFixed(1)} KB`;
+    } catch {
+      return 'unavailable';
+    }
+  };
+
+  const initSystemLedger = () => {
+    const dialog = document.getElementById('system-ledger-dialog');
+    const trigger = document.querySelector<HTMLButtonElement>('[data-system-ledger-open]');
+    if (!(dialog instanceof HTMLDialogElement) || !trigger) return;
+    if (dialog.dataset.ledgerBound === 'true') return;
+    dialog.dataset.ledgerBound = 'true';
+
+    const coloEl = dialog.querySelector<HTMLElement>('[data-ledger-colo]');
+    const jsEl = dialog.querySelector<HTMLElement>('[data-ledger-js]');
+
+    const populate = async () => {
+      if (jsEl) jsEl.textContent = measureRouteJsKb();
+      try {
+        const res = await fetch('/api/system-status', { headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error('status');
+        const data = (await res.json()) as { edge?: { colo?: string; runtime?: string } };
+        if (coloEl) {
+          coloEl.textContent = data.edge?.colo
+            ? `${data.edge.colo} (${data.edge.runtime ?? 'Workers'})`
+            : 'local';
+        }
+      } catch {
+        if (coloEl) coloEl.textContent = 'offline / static';
+      }
+    };
+
+    trigger.addEventListener('click', () => {
+      if (!dialog.open) {
+        dialog.showModal();
+        void populate();
+      }
+    });
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const isOutside = (e: PointerEvent) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = isOutside(e);
+      });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && isOutside(e)) dialog.close();
+        pressedOutside = false;
+      });
+    }
+  };
+
+  initSystemLedger();
+  document.addEventListener('astro:page-load', initSystemLedger);
+</script>
+
+<style>
+  .system-ledger__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 999px;
+    background: var(--color-surface-raised);
+    color: var(--color-text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 150ms ease, color 150ms ease;
+  }
+
+  .system-ledger__pill:hover,
+  .system-ledger__pill:focus-visible {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .system-ledger__pill:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .system-ledger__dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: var(--color-accent);
+  }
+
+  .system-ledger__dialog {
+    margin: auto;
+    width: min(36rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    padding: 0;
+    border: 1px solid var(--color-card-border);
+    border-radius: 12px;
+    background: var(--color-surface-raised);
+    color: var(--color-text-primary);
+  }
+
+  .system-ledger__dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  .system-ledger__dialog::backdrop {
+    background: rgb(0 0 0 / 0.55);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .system-ledger__sheet {
+    padding: 1.5rem;
+  }
+
+  .system-ledger__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-card-border);
+  }
+
+  .system-ledger__eyebrow {
+    margin: 0 0 0.25rem;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .system-ledger__head h1 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+
+  .system-ledger__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 6px;
+    background: var(--color-bg);
+    color: var(--color-text-primary);
+    cursor: pointer;
+  }
+
+  .system-ledger__close:hover,
+  .system-ledger__close:focus-visible {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .system-ledger__metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1.25rem;
+    margin: 1rem 0 0;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-card-border);
+  }
+
+  .system-ledger__metrics dt {
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .system-ledger__metrics dd {
+    margin: 0.25rem 0 0;
+    color: var(--color-text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .system-ledger__gates {
+    margin-top: 1rem;
+  }
+
+  .system-ledger__gates-title {
+    margin: 0 0 0.5rem;
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .system-ledger__gates ul {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--color-text-secondary);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .system-ledger__foot {
+    margin-top: 1.25rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-card-border);
+  }
+
+  .system-ledger__foot a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .system-ledger__foot a:hover,
+  .system-ledger__foot a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  @media (max-width: 520px) {
+    .system-ledger__metrics {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -6,6 +6,7 @@ import {
   serviceEngagements,
   technologyPrinciples,
 } from '../data/portfolio';
+import EvidenceMetricRail from '../components/EvidenceMetricRail.astro';
 import PageMasthead from '../components/PageMasthead.astro';
 import Layout from '../layouts/Layout.astro';
 
@@ -43,28 +44,23 @@ const proofPoints = caseStudies.slice(0, 4);
         pagefindTitle="title"
       >
         <div class="actions">
-          <a class="btn-primary" href="/contact-me">Start conversation</a>
+          <a class="btn-primary" href="/contact-me">Start a conversation</a>
           <a class="btn-secondary" href="/projects">Review case studies</a>
         </div>
       </PageMasthead>
     </div>
 
-    <aside class="metric-panel" aria-label="Selected impact">
-      {portfolioMetrics.map((metric) => (
-        <article>
-          <strong>{metric.value}</strong>
-          <span>{metric.label}</span>
-        </article>
-      ))}
+    <aside class="metric-panel-wrap" aria-label="Selected impact">
+      <EvidenceMetricRail metrics={portfolioMetrics} label="Selected impact" />
     </aside>
   </section>
 
   <section class="page-section">
     <div class="section-heading">
       <p class="eyebrow">Engagements</p>
-      <h2>Useful work, scoped around decision.</h2>
+      <h2>Useful work, scoped around a real decision.</h2>
       <p>
-        Best consulting leaves a team with fewer mysteries: clearer tradeoffs, a working path
+        The best consulting leaves a team with fewer mysteries: clearer tradeoffs, a working path
         forward, and code or documentation that can survive review.
       </p>
     </div>
@@ -76,6 +72,9 @@ const proofPoints = caseStudies.slice(0, 4);
           <ul>
             {engagement.usefulFor.map((item) => <li>{item}</li>)}
           </ul>
+          {engagement.title === 'Web platform engineering' && (
+            <a href="/react-developer">React &amp; frontend architecture notes</a>
+          )}
         </article>
       ))}
     </div>
@@ -84,7 +83,7 @@ const proofPoints = caseStudies.slice(0, 4);
   <section class="page-section">
     <div class="section-heading">
       <p class="eyebrow">Proof</p>
-      <h2>Work should make argument.</h2>
+      <h2>The work should make the argument.</h2>
     </div>
     <div class="proof-grid">
       {proofPoints.map((study, index) => (
@@ -116,10 +115,10 @@ const proofPoints = caseStudies.slice(0, 4);
   <section class="accent-cta" id="consultation">
     <div>
       <p class="eyebrow">Available for focused conversations</p>
-      <h2>Bring hard constraint.</h2>
+      <h2>Bring a hard constraint.</h2>
       <p>
-        Share product goal, system pressure, and what already hurts. I will help turn it into a
-        practical engineering path.
+        Share the product goal, the system pressure, and what already hurts. I will help turn it
+        into a practical engineering path.
       </p>
     </div>
     <a class="btn-dark" href="/contact-me">Contact Piyush</a>
@@ -183,40 +182,27 @@ const proofPoints = caseStudies.slice(0, 4);
     margin-top: 2rem;
   }
 
-  .metric-panel,
+  .metric-panel-wrap :global(.evidence-metric-rail) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--color-card-border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
   .info-card {
     border: 1px solid var(--color-card-border);
+    border-radius: 8px;
     background: var(--color-surface-raised);
   }
 
-  .metric-panel {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1px;
-    overflow: hidden;
-    background: var(--color-card-border);
-  }
-
-  .metric-panel article {
-    min-height: 10rem;
-    padding: 1.15rem;
-    background: var(--color-surface-raised);
-  }
-
-  .metric-panel strong {
-    display: block;
-    color: var(--color-text-primary);
-    font-size: 2.2rem;
-    line-height: 1;
-  }
-
-  .metric-panel span,
   .info-card span {
     display: block;
-    margin-top: 0.75rem;
+    margin-bottom: 0.5rem;
     color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     font-weight: 800;
-    line-height: 1.5;
+    line-height: 1.4;
   }
 
   .page-section {
@@ -273,17 +259,21 @@ const proofPoints = caseStudies.slice(0, 4);
 
   .info-card li {
     border: 1px solid var(--color-card-border);
-    padding: 0.35rem 0.55rem;
+    border-radius: var(--radius-sm, 6px);
+    padding: 0.32rem 0.55rem;
     color: var(--color-text-secondary);
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
   .info-card a {
     display: inline-flex;
-    margin-top: 1rem;
+    min-height: 2.75rem;
+    align-items: center;
+    margin-top: 0.75rem;
     color: var(--color-accent);
     font-weight: 800;
     text-decoration: none;
@@ -296,6 +286,7 @@ const proofPoints = caseStudies.slice(0, 4);
     align-items: end;
     margin-block: clamp(3rem, 7vw, 5rem);
     border: 1px solid var(--color-card-border);
+    border-radius: 12px;
     background: var(--color-accent);
     padding: clamp(1.5rem, 4vw, 3rem);
   }
@@ -335,7 +326,7 @@ const proofPoints = caseStudies.slice(0, 4);
   }
 
   @media (max-width: 640px) {
-    .metric-panel,
+    .metric-panel-wrap :global(.evidence-metric-rail),
     .proof-grid {
       grid-template-columns: 1fr;
     }

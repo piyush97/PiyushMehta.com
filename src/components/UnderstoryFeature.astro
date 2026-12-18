@@ -1,18 +1,10 @@
 ---
-interface UnderstoryItem {
-  title: string;
-  dek: string;
-  url: string;
-  topic: string;
-  readingMinutes: number;
-  source: { name: string; url: string };
-}
-
-interface UnderstoryStats {
-  explained: string;
-  publishers: string;
-  revision: string;
-}
+import type { MostReadCache } from '../utils/most-read';
+import {
+  UNDERSTORY_CACHE_MAX_AGE,
+  UNDERSTORY_HOME,
+  loadUnderstorySnapshot,
+} from '../utils/understory';
 
 interface Props {
   eyebrow?: string;
@@ -20,62 +12,54 @@ interface Props {
 
 const { eyebrow = 'Currently building' } = Astro.props;
 
-const API = 'https://understory.piyushmehta.com/api/articles';
-const HOME = 'https://understory.piyushmehta.com/';
+const cache =
+  typeof caches === 'undefined'
+    ? undefined
+    : (caches as unknown as { default: MostReadCache }).default;
 
-let items: UnderstoryItem[] = [];
-let stats: UnderstoryStats | null = null;
+const { items, stats, ok } = await loadUnderstorySnapshot({
+  cache,
+  url: Astro.url,
+  locals: Astro.locals,
+});
 
-try {
-  const response = await fetch(API, { signal: AbortSignal.timeout(5000) });
-  if (response.ok) {
-    const payload = (await response.json()) as { items?: UnderstoryItem[] };
-    items = (payload.items ?? []).slice(0, 3);
-  }
-} catch {
-  // A build must not fail because Understory is unreachable.
-}
-
-try {
-  const response = await fetch(HOME, { signal: AbortSignal.timeout(5000) });
-  if (response.ok) {
-    const match = (await response.text()).match(
-      /masthead__meta[^>]*><span>(\d+)<\/span> explained[\s\S]*?<span>(\d+)<\/span> sources[\s\S]*?rev <span>(\d+)<\/span>/,
-    );
-    if (match) stats = { explained: match[1], publishers: match[2], revision: match[3] };
-  }
-} catch {
-  // Counts are optional; the latest explainers still render without them.
+if (ok) {
+  Astro.response.headers.set('Cache-Control', `public, max-age=${UNDERSTORY_CACHE_MAX_AGE}`);
 }
 ---
 
-{
-  items.length > 0 && (
-    <section class="understory-band" aria-labelledby="understory-band-title">
-      <div class="understory-band__inner">
-        <header class="understory-band__head">
-          <p class="understory-band__folio">{eyebrow}</p>
-          <div class="understory-band__intro">
-            <h2 id="understory-band-title">Understory</h2>
-            <p>
-              Engineering blogs, explained. Reviewed explainers with context, mechanism, diagrams,
-              trade-offs, and a source behind every claim.
-            </p>
-          </div>
-          <div class="understory-band__aside">
-            {stats && (
-              <p class="understory-band__stats">
-                {stats.explained} explainers
-                <br />
-                {stats.publishers} publishers · rev {stats.revision}
-              </p>
-            )}
-            <a class="understory-band__cta" href={HOME}>
-              Open Understory <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </header>
+<section class="understory-band" aria-labelledby="understory-band-title">
+  <div class="understory-band__inner">
+    <header class="understory-band__head">
+      <p class="understory-band__folio">{eyebrow}</p>
+      <div class="understory-band__intro">
+        <h2 id="understory-band-title">Understory</h2>
+        <p>
+          Engineering blogs, explained. Reviewed explainers with context, mechanism, diagrams,
+          trade-offs, and a source behind every claim.
+        </p>
+      </div>
+      <div class="understory-band__aside">
+        {stats && (
+          <p class="understory-band__stats">
+            {stats.explained} explainers
+            <br />
+            {stats.publishers} publishers · rev {stats.revision}
+          </p>
+        )}
+        <div class="understory-band__links">
+          <a class="understory-band__cta" href={UNDERSTORY_HOME}>
+            Open Understory <span aria-hidden="true">↗</span>
+          </a>
+          <a class="understory-band__case" href="/projects/understory">
+            Architecture case study
+          </a>
+        </div>
+      </div>
+    </header>
 
+    {
+      items.length > 0 ? (
         <ol class="understory-band__list">
           {items.map((item) => (
             <li>
@@ -89,10 +73,16 @@ try {
             </li>
           ))}
         </ol>
-      </div>
-    </section>
-  )
-}
+      ) : (
+        <p class="understory-band__offline">
+          Live feed is temporarily offline. Read the{' '}
+          <a href="/blog/understory-engineering-blogs-explained">Understory engineering article</a> or
+          inspect the <a href="/projects/understory">case study</a>.
+        </p>
+      )
+    }
+  </div>
+</section>
 
 <style>
   .understory-band {
@@ -142,7 +132,7 @@ try {
   .understory-band__aside {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.25rem;
     align-items: flex-start;
   }
 
@@ -155,17 +145,40 @@ try {
     letter-spacing: 0.04em;
   }
 
-  .understory-band__cta {
-    display: inline-flex;
-    gap: 0.5rem;
+  .understory-band__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
     align-items: center;
-    padding-bottom: 0.2rem;
-    border-bottom: 1px solid currentColor;
+  }
+
+  .understory-band__cta,
+  .understory-band__case {
+    display: inline-flex;
+    min-height: 2.75rem;
+    gap: 0.45rem;
+    align-items: center;
     font-weight: 700;
     text-decoration: none;
   }
 
-  .understory-band__cta:focus-visible {
+  .understory-band__cta {
+    color: var(--band-accent);
+    border-bottom: 1px solid currentColor;
+  }
+
+  .understory-band__case {
+    color: var(--band-muted);
+    font-size: 0.88rem;
+  }
+
+  .understory-band__case:hover,
+  .understory-band__case:focus-visible {
+    color: var(--band-ink);
+  }
+
+  .understory-band__cta:focus-visible,
+  .understory-band__case:focus-visible {
     outline: 2px solid var(--band-accent);
     outline-offset: 4px;
   }
@@ -220,6 +233,19 @@ try {
 
   .understory-band__list a:hover .understory-band__title {
     text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .understory-band__offline {
+    margin: 0;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--band-rule);
+    border-bottom: 1px solid var(--band-rule);
+    color: var(--band-muted);
+  }
+
+  .understory-band__offline a {
+    color: var(--band-accent);
     text-underline-offset: 0.2em;
   }
 

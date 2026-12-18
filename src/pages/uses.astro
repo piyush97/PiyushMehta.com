@@ -48,7 +48,7 @@ export const prerender = true;
   <section class="page-section split-grid">
     <div class="section-heading">
       <p class="eyebrow">Principles</p>
-      <h2>Setup should make work easier to inspect.</h2>
+      <h2>Your setup should make the work easier to inspect.</h2>
     </div>
     <div class="stack-list">
       {setupPrinciples.map((principle, index) => (
@@ -127,6 +127,7 @@ export const prerender = true;
   .principle-panel,
   .info-card {
     border: 1px solid var(--color-card-border);
+    border-radius: 8px;
     background: var(--color-surface-raised);
     padding: 1.25rem;
   }
@@ -161,11 +162,13 @@ export const prerender = true;
   .info-card span {
     display: inline-flex;
     border: 1px solid var(--color-card-border);
-    padding: 0.35rem 0.55rem;
+    border-radius: var(--radius-sm, 6px);
+    padding: 0.32rem 0.55rem;
     color: var(--color-text-secondary);
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
@@ -191,6 +194,7 @@ export const prerender = true;
     align-items: end;
     margin-block: clamp(3rem, 7vw, 5rem);
     border: 1px solid var(--color-card-border);
+    border-radius: 12px;
     background: var(--color-accent);
     padding: clamp(1.5rem, 4vw, 3rem);
   }
