@@ -28,7 +28,7 @@ import systemManifest from '../data/system-manifest.json';
       <header class="system-ledger__head">
         <div>
           <p class="system-ledger__eyebrow">System Ledger</p>
-          <h1 id="system-ledger-title">Under the hood</h1>
+          <p id="system-ledger-title" class="system-ledger__title">Under the hood</p>
         </div>
         <form method="dialog">
           <button type="submit" class="system-ledger__close" aria-label="Close system ledger">
@@ -222,10 +222,11 @@ import systemManifest from '../data/system-manifest.json';
     text-transform: uppercase;
   }
 
-  .system-ledger__head h1 {
+  .system-ledger__title {
     margin: 0;
     color: var(--color-text-primary);
     font-size: 1.4rem;
+    font-weight: 800;
     line-height: 1.2;
   }
 

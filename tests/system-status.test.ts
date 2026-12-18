@@ -25,7 +25,7 @@ describe('/api/system-status', () => {
   });
 
   it('rejects non-GET methods with 405', async () => {
-    const response = await ALL({} as Parameters<typeof ALL>[0]);
+    const response = await ALL();
     assert.equal(response.status, 405);
     assert.equal(response.headers.get('allow'), 'GET');
   });

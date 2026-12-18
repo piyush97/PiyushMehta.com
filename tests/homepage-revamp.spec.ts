@@ -178,6 +178,35 @@ test.describe('approved homepage revamp', () => {
     await page.getByRole('button', { name: /^Switch to (light|dark) theme$/ }).click();
     await expect(page.locator('html')).toHaveClass(/professional-dark|professional-light/);
   });
+
+  for (const viewport of [
+    { width: 1672, height: 941 },
+    { width: 1440, height: 900 },
+    { width: 1280, height: 800 },
+    { width: 1024, height: 800 },
+  ]) {
+    test(`keeps hero headline clear of portrait at ${viewport.width}x${viewport.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/', { waitUntil: 'networkidle' });
+
+      const [h1Box, portraitBox, evidenceBox] = await Promise.all([
+        page.locator('#home-title').boundingBox(),
+        page.locator('[data-home-section="portrait"]').boundingBox(),
+        page.locator('[data-home-section="evidence"]').boundingBox(),
+      ]);
+
+      expect(h1Box).not.toBeNull();
+      expect(portraitBox).not.toBeNull();
+      expect(evidenceBox).not.toBeNull();
+
+      expect(h1Box!.x + h1Box!.width).toBeLessThanOrEqual(portraitBox!.x + 2);
+      if (viewport.width >= 1280) {
+        expect(portraitBox!.x + portraitBox!.width).toBeLessThanOrEqual(evidenceBox!.x + 2);
+      }
+    });
+  }
 });
 
 // Most read is a server island backed by Redis and may render nothing, so measure the slot that

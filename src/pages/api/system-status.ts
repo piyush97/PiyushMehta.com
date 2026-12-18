@@ -63,5 +63,5 @@ export const GET: APIRoute = async ({ request, url, locals }) => {
   );
 };
 
-export const ALL: APIRoute = async () =>
-  json({ error: 'Method not allowed.' }, 405, { Allow: 'GET' });
+export const ALL = (async () =>
+  json({ error: 'Method not allowed.' }, 405, { Allow: 'GET' })) satisfies APIRoute;

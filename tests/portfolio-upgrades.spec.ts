@@ -96,6 +96,7 @@ test.describe('portfolio high-leverage upgrades', () => {
     page,
   }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
+    await page.addStyleTag({ content: 'astro-dev-toolbar { display: none !important; }' });
     const trigger = page.locator('[data-system-ledger-open]');
     await trigger.click();
 
