@@ -176,7 +176,7 @@ export const InteractiveQuiz: React.FC<{ readonly questions?: readonly Question[
 
   if (quizCompleted) {
     return (
-      <div className="bg-gradient-card border border-card-border p-6 rounded-lg my-8 shadow-card text-center">
+      <div className="bg-surface-raised border border-card-border p-6 rounded-lg my-8 text-center">
         <h3 className="text-2xl font-bold mb-4 text-text-primary">Quiz Complete!</h3>
         <div className="text-4xl mb-4">
           {score}/{questions.length}
@@ -203,7 +203,7 @@ export const InteractiveQuiz: React.FC<{ readonly questions?: readonly Question[
   const question = questions[currentQuestion];
 
   return (
-    <div className="bg-gradient-card border border-card-border p-6 rounded-lg my-8 shadow-card">
+    <div className="bg-surface-raised border border-card-border p-6 rounded-lg my-8">
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-xl font-bold text-text-primary">Test Your Understanding</h3>
         <div className="text-sm text-text-secondary">

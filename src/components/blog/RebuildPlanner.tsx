@@ -265,7 +265,7 @@ export default function RebuildPlanner() {
           </div>
           <div
             className={`font-mono text-sm ${
-              plan.stale ? 'text-red-400' : plan.full ? 'text-amber-300' : 'text-emerald-400'
+              plan.stale ? 'text-danger' : plan.full ? 'text-accent' : 'text-success'
             }`}
           >
             {plan.stale ? 'UNSOUND' : plan.full ? 'FULL REBUILD' : 'TARGETED'}
@@ -291,8 +291,8 @@ export default function RebuildPlanner() {
       </div>
 
       {plan.stale && (
-        <div className="rounded-lg border border-red-500/40 bg-red-500/10 p-4">
-          <div className="mb-2 font-mono text-xs uppercase tracking-widest text-red-300">
+        <div className="rounded-lg border border-danger/45 bg-danger-tint p-4">
+          <div className="mb-2 font-mono text-xs uppercase tracking-widest text-danger">
             stale key: {plan.stale}
           </div>
           <p className="mb-4 text-xs text-text-secondary">
@@ -339,7 +339,7 @@ export default function RebuildPlanner() {
 
           <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2">
             <div
-              className="h-full rounded-full bg-red-400 transition-[width] duration-300"
+              className="h-full rounded-full bg-danger transition-[width] duration-300"
               style={{ width: `${Math.round(cumulative * 100)}%` }}
             />
           </div>

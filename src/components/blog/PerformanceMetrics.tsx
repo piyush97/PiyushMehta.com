@@ -120,7 +120,7 @@ const PerformanceMetrics: React.FC<PerformanceMetricsProps> = ({ data }) => {
             </div>
             <div className="bg-surface-3 rounded-full h-3 overflow-hidden">
               <div
-                className="bg-blue-500 h-full transition-all duration-1000 ease-out"
+                className="bg-info h-full transition-all duration-1000 ease-out"
                 style={{ width: `${getBarWidth(macosValue, maxValue)}%` }}
               />
             </div>
@@ -136,7 +136,7 @@ const PerformanceMetrics: React.FC<PerformanceMetricsProps> = ({ data }) => {
             </div>
             <div className="bg-surface-3 rounded-full h-3 overflow-hidden">
               <div
-                className="bg-green-500 h-full transition-all duration-1000 ease-out"
+                className="bg-success h-full transition-all duration-1000 ease-out"
                 style={{ width: `${getBarWidth(archValue, maxValue)}%` }}
               />
             </div>
@@ -148,14 +148,14 @@ const PerformanceMetrics: React.FC<PerformanceMetricsProps> = ({ data }) => {
           <div
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-full ${
               improvement > 0
-                ? 'bg-green-500/10 border border-green-500/20'
-                : 'bg-red-500/10 border border-red-500/20'
+                ? 'bg-success-tint border border-success/45'
+                : 'bg-danger-tint border border-danger/45'
             }`}
           >
             <div
-              className={`w-2 h-2 rounded-full ${improvement > 0 ? 'bg-green-500' : 'bg-red-500'}`}
+              className={`w-2 h-2 rounded-full ${improvement > 0 ? 'bg-success' : 'bg-danger'}`}
             />
-            <span className={`font-semibold ${improvement > 0 ? 'text-success' : 'text-red-600'}`}>
+            <span className={`font-semibold ${improvement > 0 ? 'text-success' : 'text-danger'}`}>
               {improvement > 0 ? '+' : ''}
               {improvement}% improvement
             </span>
@@ -188,7 +188,7 @@ const PerformanceMetrics: React.FC<PerformanceMetricsProps> = ({ data }) => {
                 <div className="text-sm text-text-secondary mb-1">{metric.label}</div>
                 <div
                   className={`text-lg font-bold ${
-                    metricImprovement > 0 ? 'text-success' : 'text-red-600'
+                    metricImprovement > 0 ? 'text-success' : 'text-danger'
                   }`}
                 >
                   {metricImprovement > 0 ? '+' : ''}

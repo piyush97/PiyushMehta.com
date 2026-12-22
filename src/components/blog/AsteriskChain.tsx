@@ -203,7 +203,7 @@ export default function AsteriskChain() {
   const activePreset = PRESETS.find((p) => JSON.stringify(p.state) === JSON.stringify(s))?.name;
 
   return (
-    <div className="bg-gradient-card border border-card-border rounded-lg my-8 p-4 sm:p-6 shadow-card min-w-0 max-w-full">
+    <div className="bg-surface-raised border border-card-border rounded-lg my-8 p-4 sm:p-6 min-w-0 max-w-full">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 className="text-base font-bold text-text-primary">Would this login succeed?</h3>
         <span className="font-mono text-xs text-text-secondary">model, not sshd</span>
