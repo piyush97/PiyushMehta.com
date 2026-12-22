@@ -1,29 +1,24 @@
 /* Content is visible before JavaScript and when scripts fail or are disabled.
    Motion only opts offscreen elements into a reveal after the observer is ready.
-   The pending state never drops below a readable opacity: full-page captures, fast scrolls,
-   anchor jumps, find-in-page and print can all land on content the observer has not seen. */
+   The pending state only moves content and never fades it: full-page captures, fast scrolls,
+   anchor jumps, find-in-page and print can all land on content the observer has not seen,
+   and any fade drops the muted and accent text below WCAG AA contrast. */
 [data-reveal] {
   opacity: 1;
   transform: none;
 }
 
 [data-reveal].reveal-pending:not(.is-visible) {
-  opacity: 0.55;
   transform: translate3d(0, 0.6rem, 0) scale(0.992);
-  transition:
-    opacity var(--motion-base, 240ms) var(--motion-ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
-    transform calc(var(--motion-base, 240ms) + 40ms)
-      var(--motion-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+  transition: transform calc(var(--motion-base, 240ms) + 40ms)
+    var(--motion-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
   transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
+  will-change: transform;
 }
 
 [data-reveal].reveal-pending.is-visible {
-  transition:
-    opacity var(--motion-base, 240ms) var(--motion-ease-out),
-    transform var(--motion-base, 240ms) var(--motion-ease-out);
+  transition: transform var(--motion-base, 240ms) var(--motion-ease-out);
   transition-delay: var(--reveal-delay, 0ms);
-  opacity: 1;
   transform: none;
 }
 
