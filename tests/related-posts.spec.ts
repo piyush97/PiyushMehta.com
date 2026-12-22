@@ -1,13 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-// Extend window interface for analytics testing
-declare global {
-  interface Window {
-    analyticsEvents: unknown[][];
-    gtag: (...args: unknown[]) => void;
-  }
-}
-
 test.describe('Related Posts', () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to a blog post to test related posts
@@ -256,28 +248,16 @@ test.describe('Related Posts', () => {
   });
 
   test('should track analytics events', async ({ page }) => {
-    // Mock analytics tracking
-    await page.addInitScript(() => {
-      window.analyticsEvents = [];
-      window.gtag = (...args: unknown[]) => {
-        window.analyticsEvents.push(args);
-      };
-    });
+    // RelatedPosts reports events to the console on localhost.
+    const messages: string[] = [];
+    page.on('console', (message) => messages.push(message.text()));
 
-    const relatedSection = page.locator('.related-posts-section');
+    // beforeEach clicks without waiting for the article to load.
+    await page.waitForURL(/\/blog\/[^/]+/);
+    await page.locator('.related-posts-section').scrollIntoViewIfNeeded();
 
-    if ((await relatedSection.count()) > 0) {
-      // Scroll related posts into view (should trigger view event)
-      await relatedSection.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(1000);
-
-      // Check if view event was tracked
-      const events = await page.evaluate(() => window.analyticsEvents);
-      const hasViewEvent = events.some((event: string[]) => event.includes('related_posts_viewed'));
-
-      if (events.length > 0) {
-        expect(hasViewEvent).toBeTruthy();
-      }
-    }
+    await expect
+      .poll(() => messages.some((text) => text.includes('related_posts_viewed')))
+      .toBe(true);
   });
 });
