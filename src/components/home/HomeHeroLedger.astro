@@ -56,13 +56,13 @@ const {
 
   <div class="ledger__stage">
     <div class="ledger__intro" data-home-section="intro" data-reveal data-reveal-delay="40">
-      <p class="ledger__kicker"><span>The Systems Ledger</span></p>
+      <p class="ledger__kicker"><span>Senior Software Engineer · Ontario, Canada</span></p>
       <h1 id="home-title" data-hero-title>
-        Software that holds up<br class="hero-break" />{' '}after the demo<span aria-hidden="true">.</span>
+        I build reliable web platforms<br class="hero-break" />{' '}and production AI tooling<span aria-hidden="true">.</span>
       </h1>
       <p class="ledger__lede">
-        I build durable product systems at the seam between ambitious ideas and operational
-        reality — with judgment that can be inspected, challenged, and trusted.
+        TypeScript, React, Node.js, and Cloudflare Workers. Lately building Understory and
+        agentgate, and writing about what actually breaks in production.
       </p>
     </div>
 
@@ -203,7 +203,7 @@ const {
 
   <div class="ledger__metrics" data-home-section="metrics" aria-label="Selected impact" data-reveal>
     <article data-reveal data-reveal-stagger="0">
-      <strong data-count-up>30%</strong>
+      <strong>30%</strong>
       <h2>workflow efficiency</h2>
       <p>Enterprise AI workflow delivery</p>
       <p class="ledger__metric-source">
@@ -211,7 +211,7 @@ const {
       </p>
     </article>
     <article data-reveal data-reveal-stagger="60">
-      <strong data-count-up>35–40%</strong>
+      <strong>35–40%</strong>
       <h2>fewer vulnerabilities</h2>
       <p>Secure engineering and review programs</p>
       <p class="ledger__metric-source">
@@ -220,7 +220,7 @@ const {
       </p>
     </article>
     <article data-reveal data-reveal-stagger="120">
-      <strong data-count-up>1,500+</strong>
+      <strong>1,500+</strong>
       <h2>developers mentored</h2>
       <p>Workshops, community, and technical education</p>
       <p class="ledger__metric-source">
@@ -490,32 +490,13 @@ const {
     grid-column: 7 / 10;
     grid-row: 1 / 3;
     align-self: end;
-    /* Ends at the metric rule: bleeding under the figures put photo detail behind "1,500+". */
     margin: 0;
     height: clamp(29rem, 58vh, 36rem);
     overflow: hidden;
+    border: 1px solid var(--home-rule);
+    border-radius: 8px;
+    background: var(--home-paper-deep);
     pointer-events: none;
-  }
-
-  .ledger__portrait::after {
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(
-        180deg,
-        var(--home-paper) 0,
-        transparent 10%,
-        transparent 72%,
-        var(--home-paper) 100%
-      ),
-      linear-gradient(
-        90deg,
-        var(--home-paper) 0,
-        transparent 16%,
-        transparent 84%,
-        var(--home-paper) 100%
-      );
-    content: '';
   }
 
   .ledger__portrait picture {
@@ -532,12 +513,6 @@ const {
     object-fit: cover;
     object-position: 50% 20%;
     transform: none;
-    -webkit-mask-image: radial-gradient(
-      ellipse 76% 84% at 50% 45%,
-      #000 56%,
-      transparent 96%
-    );
-    mask-image: radial-gradient(ellipse 76% 84% at 50% 45%, #000 56%, transparent 96%);
   }
 
   .ledger__evidence {
@@ -844,15 +819,9 @@ const {
       overflow: hidden;
     }
 
-    .ledger__portrait::after {
-      background: linear-gradient(180deg, transparent 72%, var(--home-paper) 100%);
-    }
-
     .ledger__portrait img {
       object-position: center 36%;
       transform: none;
-      -webkit-mask-image: linear-gradient(180deg, #000 0, #000 82%, transparent 100%);
-      mask-image: linear-gradient(180deg, #000 0, #000 82%, transparent 100%);
     }
 
     .ledger__evidence {
@@ -935,15 +904,9 @@ const {
       overflow: hidden;
     }
 
-    .ledger__portrait::after {
-      background: linear-gradient(180deg, transparent 70%, var(--home-paper) 100%);
-    }
-
     .ledger__portrait img {
       object-position: center 32%;
       transform: none;
-      -webkit-mask-image: linear-gradient(180deg, #000 0, #000 84%, transparent 100%);
-      mask-image: linear-gradient(180deg, #000 0, #000 84%, transparent 100%);
     }
 
     .ledger__evidence {
