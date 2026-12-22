@@ -5,6 +5,7 @@ import ArticleMasthead from '../../components/blog/ArticleMasthead.astro';
 import ArticleTableOfContents from '../../components/ArticleTableOfContents.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import OptimizedImage from '../../components/OptimizedImage.astro';
+import PostAskPanel from '../../components/chat/PostAskPanel.astro';
 import SeriesRail from '../../components/SeriesRail.astro';
 import Layout from '../../layouts/Layout.astro';
 import { generateCanonicalUrl } from '../../utils/og-generator';
@@ -125,6 +126,13 @@ const articleSchema = {
   compactFooter
 >
   <div class="reading-progress" aria-hidden="true"></div>
+  <PostAskPanel
+    slug={currentSlug}
+    title={title}
+    description={description}
+    readingTime={readingTime}
+    headings={tableOfContentsHeadings.map((h) => h.text)}
+  />
   <div class="page-container blog-post-page">
     <div class="blog-post-shell">
       <!-- Breadcrumbs -->

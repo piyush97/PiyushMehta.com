@@ -197,9 +197,19 @@ test.describe('Frontend & UI/UX overhaul', () => {
     expect(bad, bad.map((v) => `${v.id}: ${v.description}`).join('\n')).toHaveLength(0);
   });
 
-  test('article mobile TOC auto-closes on selection and Ask about this post links to /ask', async ({ page }) => {
+  test('article mobile TOC auto-closes on selection and Ask about this post opens PostAskPanel', async ({ page }) => {
+    await page.route('**/api/chat/config', (route) => route.fulfill({ json: { siteKey: 'test-key' } }));
+    await page.route('**/api/chat/session', (route) => route.fulfill({ json: { session: 'sess' } }));
+    await page.route('**/api/chat/post', (route) =>
+      route.fulfill({
+        headers: { 'content-type': 'text/event-stream', 'x-vercel-ai-ui-message-stream': 'v1' },
+        body: 'data: {"type":"text-start","id":"t"}\n\ndata: {"type":"text-delta","id":"t","delta":"Summary."}\n\ndata: {"type":"text-end","id":"t"}\n\ndata: [DONE]\n\n',
+      }),
+    );
+
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/blog/rag-vs-long-context/');
+    await expect(page.locator('[data-post-ask][data-initialized="true"]')).toBeAttached();
 
     const disclosure = page.locator('details[data-article-toc="mobile"]');
     await disclosure.locator('summary').click();
@@ -207,10 +217,9 @@ test.describe('Frontend & UI/UX overhaul', () => {
     await disclosure.locator('a').first().click();
     await expect(disclosure).not.toHaveAttribute('open', '');
 
-    await expect(page.getByRole('link', { name: 'Ask about this post' })).toHaveAttribute(
-      'href',
-      /^\/ask#q=Summarize/,
-    );
+    // Clicking "Ask about this post" opens PostAskPanel in-place
+    await page.locator('[data-open-post-ask] a').click();
+    await expect(page.locator('[data-post-ask-panel]')).toBeVisible();
   });
 
   test('Ask Piyush uses single document scroll and exposes mobile evidence disclosure', async ({ page }) => {
