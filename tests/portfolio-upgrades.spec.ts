@@ -16,8 +16,8 @@ test.describe('portfolio high-leverage upgrades', () => {
     await expect(evidence.getByRole('heading', { name: 'agentgate' })).toBeVisible();
 
     await page.keyboard.press('End');
-    await expect(evidence.getByRole('tab', { name: /04 OmaSwitch/ })).toBeFocused();
-    await expect(evidence.getByRole('heading', { name: 'OmaSwitch' })).toBeVisible();
+    await expect(evidence.getByRole('tab', { name: /03 Enterprise AI/ })).toBeFocused();
+    await expect(evidence.getByRole('heading', { name: 'Enterprise AI Workflows' })).toBeVisible();
 
     const sandbox = page.locator('[data-home-lab-sandbox]');
     await expect(sandbox).toBeVisible();

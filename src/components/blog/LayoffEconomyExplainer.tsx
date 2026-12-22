@@ -312,7 +312,7 @@ const LayoffEconomyExplainer: React.FC = () => {
         .layoff-economy__metric,
         .layoff-economy__video span {
           margin: 0;
-          font-size: 0.76rem;
+          font-size: var(--text-xs);
           font-weight: 850;
           text-transform: uppercase;
         }
@@ -424,7 +424,7 @@ const LayoffEconomyExplainer: React.FC = () => {
           flex: 0 0 auto;
           border-radius: 50%;
           color: var(--color-accent-foreground);
-          font-size: 0.78rem;
+          font-size: var(--text-xs);
           font-weight: 900;
         }
 
@@ -442,7 +442,7 @@ const LayoffEconomyExplainer: React.FC = () => {
 
         .layoff-economy__step small {
           color: var(--color-text-secondary);
-          font-size: 0.78rem;
+          font-size: var(--text-xs);
           line-height: 1.25;
         }
 
@@ -581,14 +581,14 @@ const LayoffEconomyExplainer: React.FC = () => {
         .layoff-economy__bar span {
           margin-top: -1.45rem;
           color: var(--color-text-primary);
-          font-size: 0.74rem;
+          font-size: var(--text-xs);
           font-weight: 850;
           white-space: nowrap;
         }
 
         .layoff-economy__bar-wrap strong {
           color: var(--color-text-secondary);
-          font-size: 0.76rem;
+          font-size: var(--text-xs);
           line-height: 1.2;
         }
 
@@ -734,7 +734,7 @@ const LayoffEconomyExplainer: React.FC = () => {
           }
 
           .layoff-economy__bar span {
-            font-size: 0.68rem;
+            font-size: var(--text-xs);
           }
         }
       `}</style>

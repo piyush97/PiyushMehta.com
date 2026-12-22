@@ -162,7 +162,7 @@ const articleSchema = {
           canonicalUrl={canonicalUrl}
         />
 
-        {series && <SeriesRail series={series} />}
+        {series && series.total > 1 && <SeriesRail series={series} />}
 
         <!-- Featured Image -->
         {
@@ -199,6 +199,11 @@ const articleSchema = {
 
         <!-- Post Footer -->
         <footer class="blog-post-footer">
+          {typedTags.length > 0 && (
+            <nav class="article-topics" aria-label="Article topics">
+              {typedTags.map((tag) => <a href={`/blog?theme=${encodeURIComponent(tag)}`}>{tag}</a>)}
+            </nav>
+          )}
           <div>
             <a
               href="/blog"
@@ -283,9 +288,40 @@ const articleSchema = {
   }
 
   .blog-post-breadcrumbs :global(ol) {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.01em;
+    margin: 0;
+    padding: 0;
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 760px) {
+    .blog-post-page {
+      padding-top: 0.75rem;
+    }
+
+    .blog-post-breadcrumbs {
+      margin-bottom: 0.75rem;
+    }
+  }
+
+  .article-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .article-topics a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .article-topics a:hover {
+    color: var(--color-accent);
   }
 
   .blog-post-breadcrumbs :global(a) {
@@ -544,7 +580,7 @@ const articleSchema = {
   .blog-post-content :global(.code-block__lang) {
     color: var(--color-text-secondary);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: var(--text-xs);
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -561,7 +597,7 @@ const articleSchema = {
     background: var(--color-bg);
     color: var(--color-text-secondary);
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: var(--text-xs);
     font-weight: 700;
     cursor: pointer;
     transition:
@@ -744,7 +780,7 @@ const articleSchema = {
     gap: 0.45rem;
     color: var(--color-text-muted);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: var(--text-xs);
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }

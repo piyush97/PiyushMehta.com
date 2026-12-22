@@ -22,6 +22,7 @@ Use `--color-success`, `--color-danger`, `--color-info`, and their `-tint` token
 
 - **Sans (`--font-sans`):** `Muli` for display (`clamp(3rem, 5vw, 5rem)`), headings, and body (`1rem`, `line-height: 1.625`, `68–74ch` prose measure).
 - **Mono (`--font-mono`):** `Source Code Pro` strictly for code, timestamps, counts, status labels, and measured technical metadata.
+- **Minimum size:** `13px` (`--text-xs`) for labels and `14px` (`0.875rem`) for links and sentences.
 
 ## Surfaces, Borders & Layout
 

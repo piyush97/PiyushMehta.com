@@ -173,81 +173,57 @@ export const portfolioMetrics: PortfolioMetric[] = [
   },
 ];
 
+/** How many leading entries of `caseStudies` the Work page features. */
+export const FEATURED_CASE_COUNT = 3;
+
+/** Ordered by relevance to engineering leaders: /projects, /about and /services lead with the first entries. */
 export const caseStudies: CaseStudy[] = [
   {
-    title: 'Indian Food Recommends',
-    eyebrow: 'Next.js, Postgres, open source',
-    role: 'Product Engineer',
-    timeframe: '2026',
-    categories: ['ai', 'oss', 'apps'],
-    badges: ['MIT', 'PostGIS'],
+    title: 'Enterprise AI Workflows',
+    eyebrow: 'AI systems for consulting clients',
+    role: 'Senior Software Consultant / Senior Software Engineer',
+    timeframe: '2023-2026',
+    categories: ['ai', 'enterprise'],
+    badges: ['30% efficiency', '35% fewer vulns'],
     summary:
-      'Built a site that ranks where Indian food vloggers say to eat by how many different creators picked each place, with the exact video moment behind every pick.',
+      'Designed AI-assisted dashboards, chatbots, and internal workflow tools for enterprise teams where correctness, adoption, and security mattered more than novelty.',
     problem:
-      'After living in Canada since 2021, a trip back to India left me unsure where to eat after five years away. Google reviews felt unreliable, some biased, some paid. Food creators already film honest visits, but their picks are scattered across hours of video.',
-    architecture:
-      'A Next.js application backed by Postgres, PostGIS, and Drizzle ORM serves city, dish, neighbourhood, food-walk, and MapLibre map pages on Vercel. A separate ingest worker pulls creator uploads, runs an evidence-gated LLM extraction pass, geocodes places through OpenStreetMap Nominatim, deduplicates venues, and records every job in worker_runs.',
+      'Teams had fragmented processes, slow manual workflows, and rising pressure to introduce AI without weakening controls or maintainability.',
     approach: [
-      'An ingest worker pulls creator uploads, uses an LLM to extract place and dish picks, and only publishes a pick when the video text supports it; unsupported picks are rejected with a recorded reason.',
-      'Ranking counts distinct creators per place with documented tie-breaks, never payment or anonymous ratings.',
-      'Places are geocoded with PostGIS and OpenStreetMap Nominatim, deduplicated, and grouped into city, dish, neighbourhood and food-walk pages with typo-tolerant search.',
-      'Every worker command logs a row to worker_runs; a run still marked running after two hours is closed as failed.',
+      'Started with workflow bottlenecks and failure modes before choosing model or UI patterns.',
+      'Built TypeScript and Node.js services with PostgreSQL-backed state and Azure/OpenAI integrations.',
+      'Applied secure coding practices, vulnerability scanning, and review loops to keep AI features operationally grounded.',
     ],
     outcomes: [
-      'Shipped on Vercel with city, dish-in-city, place, creator and search pages, each pick linked to its source timestamp.',
-      'CI proves every pull request migrates an empty database and blocks unsafe migrations.',
-      'Published the code under MIT with a creator opt-out path.',
+      'Improved client workflow efficiency by 30%.',
+      'Reduced tracked vulnerabilities by 35% through secure coding, scanning, and review loops.',
+      'Helped teams adopt AI integration patterns that could survive beyond a prototype.',
     ],
-    tradeoffs: [
-      'Evidence gating drops ambiguous mentions instead of guessing, trading recall for zero fabricated picks.',
-      'Ranking counts distinct creators rather than sentiment intensity, so a single viral video cannot outweigh multiple independent visits.',
-      'Stale worker_runs expire after two hours so crashed runs fail closed without blocking subsequent ingest batches.',
+    stack: ['TypeScript', 'Node.js', 'PostgreSQL', 'Azure', 'OpenAI', 'SonarQube'],
+  },
+  {
+    title: 'Scalable Product Platform',
+    eyebrow: 'Nuclei product engineering',
+    role: 'Full Stack Developer',
+    timeframe: '2020-2021',
+    categories: ['enterprise', 'apps'],
+    badges: ['40% fewer vulns', '25% lower cost'],
+    summary:
+      'Worked on a scalable progressive web application and supporting services for a product organization, balancing UX polish with system reliability.',
+    problem:
+      'The product needed maintainable application structure, secure data handling, and infrastructure work that could support growing usage.',
+    approach: [
+      'Used React, Node.js, SQL, and practical design patterns to keep the application understandable as features grew.',
+      'Improved data protection and security posture as part of day-to-day feature work.',
+      'Automated analytics infrastructure with AWS microservices to reduce operational load.',
     ],
-    diagram: {
-      title: 'Evidence-Gated Ingest & Ranking Pipeline',
-      subtitle: 'Schematic · click a node to inspect tradeoffs',
-      nodes: [
-        {
-          id: 'ingest',
-          label: 'Creator Ingest',
-          role: 'Pulls creator uploads and video transcripts into tracked worker_runs rows.',
-          mechanism:
-            'Each worker run records start/finish state and closes stuck runs after two hours.',
-          tradeoff: 'Batch ingest avoids live API throttling at the cost of non-instant updates.',
-        },
-        {
-          id: 'extract',
-          label: 'Evidence-Gated LLM',
-          role: 'Extracts place and dish mentions strictly grounded in transcript text.',
-          mechanism:
-            'Rejects any pick lacking supporting video text with an explicit rejection reason.',
-          tradeoff: 'Sacrifices recall on casual mentions to prevent hallucinated recommendations.',
-        },
-        {
-          id: 'geocode',
-          label: 'PostGIS + Nominatim',
-          role: 'Geocodes, normalizes, and deduplicates places across creators.',
-          mechanism:
-            'Resolves coordinates via OpenStreetMap Nominatim and spatial queries in PostGIS.',
-          tradeoff:
-            'Automated matching requires occasional manual cleanup for similarly named stalls.',
-        },
-        {
-          id: 'serve',
-          label: 'Next.js + MapLibre',
-          role: 'Ranks places by distinct creator count with timestamped video evidence.',
-          mechanism:
-            'Serves city, dish, neighbourhood, food-walk, and typo-tolerant search routes.',
-          tradeoff:
-            'Deterministic tie-break rules prioritize transparency over personalized feeds.',
-        },
-      ],
-    },
-    stack: ['Next.js', 'TypeScript', 'Postgres', 'PostGIS', 'Drizzle', 'MapLibre', 'Vercel'],
-    links: [
-      { label: 'Live site', href: 'https://indian-food-recommends.vercel.app' },
-      { label: 'GitHub', href: 'https://github.com/piyush97/IndianFoodRecommends' },
+    outcomes: [
+      'Reduced vulnerabilities by 40%.',
+      'Cut analytics operating costs by 25%.',
+      'Contributed UX and review work connected to a 62% retention lift.',
     ],
+    stack: ['React', 'Node.js', 'SQL', 'AWS', 'Microservices'],
+    links: [{ label: 'Nuclei', href: 'https://gonuclei.com/' }],
   },
   {
     title: 'Understory',
@@ -336,6 +312,81 @@ export const caseStudies: CaseStudy[] = [
       { label: 'Live site', href: 'https://understory.piyushmehta.com/' },
       { label: 'Technical article', href: '/blog/understory-engineering-blogs-explained' },
       { label: 'GitHub', href: 'https://github.com/piyush97/understory' },
+    ],
+  },
+  {
+    title: 'Indian Food Recommends',
+    eyebrow: 'Next.js, Postgres, open source',
+    role: 'Product Engineer',
+    timeframe: '2026',
+    categories: ['ai', 'oss', 'apps'],
+    badges: ['MIT', 'PostGIS'],
+    summary:
+      'Built a site that ranks where Indian food vloggers say to eat by how many different creators picked each place, with the exact video moment behind every pick.',
+    problem:
+      'After living in Canada since 2021, a trip back to India left me unsure where to eat after five years away. Google reviews felt unreliable, some biased, some paid. Food creators already film honest visits, but their picks are scattered across hours of video.',
+    architecture:
+      'A Next.js application backed by Postgres, PostGIS, and Drizzle ORM serves city, dish, neighbourhood, food-walk, and MapLibre map pages on Vercel. A separate ingest worker pulls creator uploads, runs an evidence-gated LLM extraction pass, geocodes places through OpenStreetMap Nominatim, deduplicates venues, and records every job in worker_runs.',
+    approach: [
+      'An ingest worker pulls creator uploads, uses an LLM to extract place and dish picks, and only publishes a pick when the video text supports it; unsupported picks are rejected with a recorded reason.',
+      'Ranking counts distinct creators per place with documented tie-breaks, never payment or anonymous ratings.',
+      'Places are geocoded with PostGIS and OpenStreetMap Nominatim, deduplicated, and grouped into city, dish, neighbourhood and food-walk pages with typo-tolerant search.',
+      'Every worker command logs a row to worker_runs; a run still marked running after two hours is closed as failed.',
+    ],
+    outcomes: [
+      'Shipped on Vercel with city, dish-in-city, place, creator and search pages, each pick linked to its source timestamp.',
+      'CI proves every pull request migrates an empty database and blocks unsafe migrations.',
+      'Published the code under MIT with a creator opt-out path.',
+    ],
+    tradeoffs: [
+      'Evidence gating drops ambiguous mentions instead of guessing, trading recall for zero fabricated picks.',
+      'Ranking counts distinct creators rather than sentiment intensity, so a single viral video cannot outweigh multiple independent visits.',
+      'Stale worker_runs expire after two hours so crashed runs fail closed without blocking subsequent ingest batches.',
+    ],
+    diagram: {
+      title: 'Evidence-Gated Ingest & Ranking Pipeline',
+      subtitle: 'Schematic · click a node to inspect tradeoffs',
+      nodes: [
+        {
+          id: 'ingest',
+          label: 'Creator Ingest',
+          role: 'Pulls creator uploads and video transcripts into tracked worker_runs rows.',
+          mechanism:
+            'Each worker run records start/finish state and closes stuck runs after two hours.',
+          tradeoff: 'Batch ingest avoids live API throttling at the cost of non-instant updates.',
+        },
+        {
+          id: 'extract',
+          label: 'Evidence-Gated LLM',
+          role: 'Extracts place and dish mentions strictly grounded in transcript text.',
+          mechanism:
+            'Rejects any pick lacking supporting video text with an explicit rejection reason.',
+          tradeoff: 'Sacrifices recall on casual mentions to prevent hallucinated recommendations.',
+        },
+        {
+          id: 'geocode',
+          label: 'PostGIS + Nominatim',
+          role: 'Geocodes, normalizes, and deduplicates places across creators.',
+          mechanism:
+            'Resolves coordinates via OpenStreetMap Nominatim and spatial queries in PostGIS.',
+          tradeoff:
+            'Automated matching requires occasional manual cleanup for similarly named stalls.',
+        },
+        {
+          id: 'serve',
+          label: 'Next.js + MapLibre',
+          role: 'Ranks places by distinct creator count with timestamped video evidence.',
+          mechanism:
+            'Serves city, dish, neighbourhood, food-walk, and typo-tolerant search routes.',
+          tradeoff:
+            'Deterministic tie-break rules prioritize transparency over personalized feeds.',
+        },
+      ],
+    },
+    stack: ['Next.js', 'TypeScript', 'Postgres', 'PostGIS', 'Drizzle', 'MapLibre', 'Vercel'],
+    links: [
+      { label: 'Live site', href: 'https://indian-food-recommends.vercel.app' },
+      { label: 'GitHub', href: 'https://github.com/piyush97/IndianFoodRecommends' },
     ],
   },
   {
@@ -627,53 +678,6 @@ export const caseStudies: CaseStudy[] = [
       { label: 'Technical article', href: '/blog/roasttube-ai-roast-youtube-history' },
       { label: 'Live site', href: 'https://roasttube.piyushmehta.com' },
     ],
-  },
-  {
-    title: 'Enterprise AI Workflows',
-    eyebrow: 'AI systems for consulting clients',
-    role: 'Senior Software Consultant / Senior Software Engineer',
-    timeframe: '2023-2026',
-    categories: ['ai', 'enterprise'],
-    badges: ['30% efficiency', '35% fewer vulns'],
-    summary:
-      'Designed AI-assisted dashboards, chatbots, and internal workflow tools for enterprise teams where correctness, adoption, and security mattered more than novelty.',
-    problem:
-      'Teams had fragmented processes, slow manual workflows, and rising pressure to introduce AI without weakening controls or maintainability.',
-    approach: [
-      'Started with workflow bottlenecks and failure modes before choosing model or UI patterns.',
-      'Built TypeScript and Node.js services with PostgreSQL-backed state and Azure/OpenAI integrations.',
-      'Applied secure coding practices, vulnerability scanning, and review loops to keep AI features operationally grounded.',
-    ],
-    outcomes: [
-      'Improved client workflow efficiency by 30%.',
-      'Reduced tracked vulnerabilities by 35% through secure coding, scanning, and review loops.',
-      'Helped teams adopt AI integration patterns that could survive beyond a prototype.',
-    ],
-    stack: ['TypeScript', 'Node.js', 'PostgreSQL', 'Azure', 'OpenAI', 'SonarQube'],
-  },
-  {
-    title: 'Scalable Product Platform',
-    eyebrow: 'Nuclei product engineering',
-    role: 'Full Stack Developer',
-    timeframe: '2020-2021',
-    categories: ['enterprise', 'apps'],
-    badges: ['40% fewer vulns', '25% lower cost'],
-    summary:
-      'Worked on a scalable progressive web application and supporting services for a product organization, balancing UX polish with system reliability.',
-    problem:
-      'The product needed maintainable application structure, secure data handling, and infrastructure work that could support growing usage.',
-    approach: [
-      'Used React, Node.js, SQL, and practical design patterns to keep the application understandable as features grew.',
-      'Improved data protection and security posture as part of day-to-day feature work.',
-      'Automated analytics infrastructure with AWS microservices to reduce operational load.',
-    ],
-    outcomes: [
-      'Reduced vulnerabilities by 40%.',
-      'Cut analytics operating costs by 25%.',
-      'Contributed UX and review work connected to a 62% retention lift.',
-    ],
-    stack: ['React', 'Node.js', 'SQL', 'AWS', 'Microservices'],
-    links: [{ label: 'Nuclei', href: 'https://gonuclei.com/' }],
   },
   {
     title: 'PiyushMehta.com',

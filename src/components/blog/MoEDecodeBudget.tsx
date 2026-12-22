@@ -268,7 +268,7 @@ export default function MoEDecodeBudget() {
               <tr key={p.label} className="border-t border-card-border">
                 <th scope="row" className="py-2 pr-3 font-sans font-normal text-text-secondary">
                   {p.label}
-                  <span className="block text-[11px]">{p.note}</span>
+                  <span className="block text-xs">{p.note}</span>
                 </th>
                 <td className="py-2 pr-3">{p.weights.toFixed(1)} GiB</td>
                 <td className="py-2">{p.decode.toFixed(1)}</td>

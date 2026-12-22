@@ -4,7 +4,6 @@ export interface Props {
   author?: string;
   readingTime?: number;
   date?: Date;
-  tags?: string[];
   url?: string;
   showDate?: boolean;
   showReadingTime?: boolean;
@@ -14,7 +13,6 @@ const {
   author,
   readingTime,
   date,
-  tags = [],
   url = Astro.url.toString(),
   showDate = true,
   showReadingTime = true,
@@ -45,7 +43,6 @@ const shareLinks = [
       </div>
     </details>
   </div>
-  {tags.length > 0 && <nav class="article-meta__topics" aria-label="Article topics">{tags.map((tag) => <a href={`/blog?theme=${encodeURIComponent(tag)}`}>{tag}</a>)}</nav>}
 </div>
 <script>
   function initializeArticleSharing() {
@@ -80,9 +77,6 @@ const shareLinks = [
   .article-meta__line { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
   .article-meta__byline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding-block: 0.75rem; }
   .article-meta__byline > :first-child { color: var(--color-text-primary); font-weight: 700; }
-  .article-meta__topics { display: flex; flex-wrap: wrap; column-gap: 1rem; margin-top: 0.5rem; }
-  .article-meta__topics a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--color-text-secondary); text-decoration: underline; text-underline-offset: 0.3em; }
-  .article-meta__topics a:hover { color: var(--color-accent); }
   .article-share { position: relative; flex-shrink: 0; }
   .article-share summary { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; color: var(--color-text-primary); list-style: none; }
   .article-share summary::-webkit-details-marker { display: none; }

@@ -240,13 +240,13 @@ export default function RebuildPlanner() {
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-lg border border-card-border bg-card-bg p-3">
-          <div className="mb-2 font-mono text-[11px] uppercase tracking-widest text-text-secondary">
+          <div className="mb-2 font-mono text-xs uppercase tracking-widest text-text-secondary">
             reads
           </div>
           <div className="font-mono text-lg text-text-primary">{plan.reads.toLocaleString()}</div>
         </div>
         <div className="rounded-lg border border-card-border bg-card-bg p-3">
-          <div className="mb-2 font-mono text-[11px] uppercase tracking-widest text-text-secondary">
+          <div className="mb-2 font-mono text-xs uppercase tracking-widest text-text-secondary">
             full build
           </div>
           <div className="font-mono text-lg text-text-primary">
@@ -254,13 +254,13 @@ export default function RebuildPlanner() {
           </div>
         </div>
         <div className="rounded-lg border border-card-border bg-card-bg p-3">
-          <div className="mb-2 font-mono text-[11px] uppercase tracking-widest text-text-secondary">
+          <div className="mb-2 font-mono text-xs uppercase tracking-widest text-text-secondary">
             share of zone
           </div>
           <div className="font-mono text-lg text-text-primary">{pct(share)}</div>
         </div>
         <div className="rounded-lg border border-card-border bg-card-bg p-3">
-          <div className="mb-2 font-mono text-[11px] uppercase tracking-widest text-text-secondary">
+          <div className="mb-2 font-mono text-xs uppercase tracking-widest text-text-secondary">
             verdict
           </div>
           <div
@@ -274,14 +274,14 @@ export default function RebuildPlanner() {
       </div>
 
       <div className="mb-5 rounded-lg border border-card-border bg-card-bg p-3">
-        <div className="mb-2 font-mono text-[11px] uppercase tracking-widest text-text-secondary">
+        <div className="mb-2 font-mono text-xs uppercase tracking-widest text-text-secondary">
           rewrite set
         </div>
         <div className="flex flex-wrap gap-2">
           {plan.keys.map((k) => (
             <span
               key={k}
-              className="rounded border border-card-border px-2 py-1 font-mono text-[11px] text-text-primary"
+              className="rounded border border-card-border px-2 py-1 font-mono text-xs text-text-primary"
             >
               {k}
             </span>
@@ -292,7 +292,7 @@ export default function RebuildPlanner() {
 
       {plan.stale && (
         <div className="rounded-lg border border-red-500/40 bg-red-500/10 p-4">
-          <div className="mb-2 font-mono text-[11px] uppercase tracking-widest text-red-300">
+          <div className="mb-2 font-mono text-xs uppercase tracking-widest text-red-300">
             stale key: {plan.stale}
           </div>
           <p className="mb-4 text-xs text-text-secondary">

@@ -24,23 +24,31 @@ test.describe('redesigned public surfaces', () => {
     const index = page.locator('[data-work-section="index"]');
     await expect(index.locator('a')).toHaveCount(12);
     await expect(page.locator('[data-case-record]')).toHaveCount(0);
-    await expect(index.locator('a').first()).toHaveAttribute('href', '/projects/indian-food-recommends');
+    await expect(index.locator('a').first()).toHaveAttribute('href', '/projects/enterprise-ai-workflows');
+    await expect(index.locator('.case-index__featured')).toHaveCount(3);
 
     await index.locator('a').first().click();
-    await expect(page).toHaveURL(/\/projects\/indian-food-recommends\/?$/);
+    await expect(page).toHaveURL(/\/projects\/enterprise-ai-workflows\/?$/);
     const record = page.locator('[data-case-record]');
     await expect(record).toHaveCount(1);
-    await expect(page.getByRole('heading', { level: 1, name: 'Indian Food Recommends' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Enterprise AI Workflows' })).toBeVisible();
     await expect(record.getByRole('heading', { name: 'Problem' })).toBeVisible();
     await expect(record.getByRole('heading', { name: 'Approach' })).toBeVisible();
     await expect(record.getByRole('heading', { name: 'Outcomes' })).toBeVisible();
     await expect(record.getByRole('heading', { name: 'Stack' })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'More case studies' }).getByRole('link', { name: /Understory/ })).toHaveAttribute('href', '/projects/understory');
+    await expect(page.getByRole('navigation', { name: 'More case studies' }).getByRole('link', { name: /Scalable Product Platform/ })).toHaveAttribute('href', '/projects/scalable-product-platform');
   });
 
   test('legacy #case-N links forward to the case study page', async ({ page }) => {
-    await page.goto('/projects/#case-5');
-    await expect(page).toHaveURL(/\/projects\/focustube\/?$/);
+    for (const [number, slug] of [
+      [1, 'indian-food-recommends'],
+      [5, 'focustube'],
+      [7, 'enterprise-ai-workflows'],
+    ] as const) {
+      await page.goto('/about/');
+      await page.goto(`/projects/#case-${number}`);
+      await expect(page).toHaveURL(new RegExp(`/projects/${slug}/?$`));
+    }
   });
 
   test('about composes practice, evidence, proof, and writing in order', async ({ page }) => {

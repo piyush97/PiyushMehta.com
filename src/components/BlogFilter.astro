@@ -1,4 +1,5 @@
 ---
+import { blogTopics, getPostTopics } from '../utils/blog-topics';
 import ArticleIndexRow from './ArticleIndexRow.astro';
 
 interface BlogPost {
@@ -17,17 +18,14 @@ interface Props {
 }
 
 const { posts = [], class: className = '' } = Astro.props;
-// Themes ordered by how many notes use them; the most common stay visible, the rest sit behind a disclosure.
-const themeCounts = new Map<string, number>();
-for (const post of posts) {
-  for (const theme of post.categories) themeCounts.set(theme, (themeCounts.get(theme) ?? 0) + 1);
-}
-const themes = [...themeCounts.entries()]
-  .sort(([aName, aCount], [bName, bCount]) => bCount - aCount || aName.localeCompare(bName))
-  .map(([name, count]) => ({ name, count }));
-const PRIMARY_THEME_COUNT = 8;
-const primaryThemes = themes.slice(0, PRIMARY_THEME_COUNT);
-const moreThemes = themes.slice(PRIMARY_THEME_COUNT).sort((a, b) => a.name.localeCompare(b.name));
+// Eight broad topics, busiest first. A post's detailed tags stay searchable and linkable (?theme=<tag>).
+const topics = blogTopics
+  .map(({ name }) => ({
+    name,
+    count: posts.filter((post) => getPostTopics(post.categories).includes(name)).length,
+  }))
+  .filter(({ count }) => count > 0)
+  .sort((a, b) => b.count - a.count);
 
 // One sort control: field and direction travel together as `field-direction`.
 const sortOptions = [
@@ -66,28 +64,18 @@ const sortOptions = [
     </label>
   </div>
 
-  <div class="theme-filter" role="group" aria-label="Filter by theme" data-filter-themes>
-    <button type="button" class="theme-chip" data-theme-value="all" aria-pressed="true">All themes</button>
+  <div class="theme-filter" role="group" aria-label="Filter by topic" data-filter-themes>
+    <button type="button" class="theme-chip" data-theme-value="all" aria-pressed="true">All topics</button>
     <button type="button" class="theme-chip theme-chip--saved" data-filter-saved aria-pressed="false" hidden>
       Saved <span class="theme-chip__count" data-saved-count aria-hidden="true">0</span>
     </button>
-    {primaryThemes.map((theme) => (
-      <button type="button" class="theme-chip" data-theme-value={theme.name} aria-pressed="false">
-        {theme.name} <span class="theme-chip__count" aria-hidden="true">{theme.count}</span>
+    <!-- Shown when a link asks for one detailed tag, such as those on article pages. -->
+    <button type="button" class="theme-chip" data-theme-value="" data-filter-tag aria-pressed="false" hidden></button>
+    {topics.map((topic) => (
+      <button type="button" class="theme-chip" data-theme-value={topic.name} aria-pressed="false">
+        {topic.name} <span class="theme-chip__count" aria-hidden="true">{topic.count}</span>
       </button>
     ))}
-    {moreThemes.length > 0 && (
-      <details class="theme-filter__more">
-        <summary>{moreThemes.length} more themes</summary>
-        <div class="theme-filter__more-list">
-          {moreThemes.map((theme) => (
-            <button type="button" class="theme-chip" data-theme-value={theme.name} aria-pressed="false">
-              {theme.name} <span class="theme-chip__count" aria-hidden="true">{theme.count}</span>
-            </button>
-          ))}
-        </div>
-      </details>
-    )}
   </div>
 
   <div class="results-bar" aria-live="polite">
@@ -129,6 +117,10 @@ const sortOptions = [
       const savedButton = root.querySelector<HTMLButtonElement>('[data-filter-saved]');
       const savedCountEl = root.querySelector<HTMLElement>('[data-saved-count]');
       const themeButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-theme-value]'));
+      const tagButton = root.querySelector<HTMLButtonElement>('[data-filter-tag]');
+      const topicNames = new Set(
+        themeButtons.filter((button) => button !== tagButton).map((button) => button.dataset.themeValue),
+      );
       const sort = root.querySelector<HTMLSelectElement>('[data-filter-sort]');
       const reset = root.querySelector<HTMLButtonElement>('[data-filter-reset]');
       const list = root.querySelector<HTMLElement>('[data-writing-list]');
@@ -162,16 +154,17 @@ const sortOptions = [
         Array.from(select.options).some((option) => option.value === value);
 
       const setTheme = (value: string) => {
-        const exists = themeButtons.some((button) => button.dataset.themeValue === value);
-        selectedCategory = exists ? value : 'all';
+        const isTag =
+          !topicNames.has(value) &&
+          cards.some((card) => (card.dataset.categoryValues ?? '').split('|').includes(value));
+        selectedCategory = isTag || topicNames.has(value) ? value : 'all';
+        if (tagButton) {
+          tagButton.hidden = !isTag;
+          tagButton.dataset.themeValue = isTag ? value : '';
+          tagButton.textContent = isTag ? `Tag: ${value}` : '';
+        }
         for (const button of themeButtons) {
-          const pressed = button.dataset.themeValue === selectedCategory;
-          button.setAttribute('aria-pressed', String(pressed));
-          // A theme picked from the disclosure stays reachable: open the disclosure that holds it.
-          if (pressed) {
-            const disclosure = button.closest('details');
-            if (disclosure) disclosure.open = true;
-          }
+          button.setAttribute('aria-pressed', String(button.dataset.themeValue === selectedCategory));
         }
       };
 
@@ -185,6 +178,13 @@ const sortOptions = [
         savedOnly = true;
       }
       syncSavedButton();
+
+      // Someone arriving on a filtered link wants the matches first, not the introduction above them.
+      if (initialQuery || initialCategory || savedOnly) {
+        for (const intro of document.querySelectorAll<HTMLElement>('[data-archive-intro]')) {
+          intro.hidden = true;
+        }
+      }
 
       if (initialQuery) {
         search.value = initialQuery;
@@ -218,7 +218,9 @@ const sortOptions = [
 
         for (const card of sortedCards) {
           const searchable = `${card.dataset.title ?? ''} ${card.dataset.excerpt ?? ''} ${card.dataset.categories ?? ''}`;
-          const categoryValues = (card.dataset.categoryValues ?? '').split('|');
+          const categoryValues = (
+            (topicNames.has(selectedCategory) ? card.dataset.topics : card.dataset.categoryValues) ?? ''
+          ).split('|');
           const matchesSearch = !query || searchable.includes(query);
           const matchesCategory = selectedCategory === 'all' || categoryValues.includes(selectedCategory);
           const matchesSaved = !savedOnly || savedSlugs.has(card.dataset.slug ?? '');
@@ -273,7 +275,7 @@ const sortOptions = [
       for (const button of themeButtons) {
         button.addEventListener('click', () => {
           const value = button.dataset.themeValue ?? 'all';
-          // Pressing the active theme again clears it.
+          // Pressing the active topic again clears it.
           setTheme(value === selectedCategory ? 'all' : value);
           resetPage();
           applyFilters();
@@ -344,7 +346,7 @@ initializeBlogFilters();
 
     if (category !== 'all') {
       const categoryPill = document.createElement('span');
-      categoryPill.textContent = `Theme: ${category}`;
+      categoryPill.textContent = `Filter: ${category}`;
       container.append(categoryPill);
     }
 

@@ -120,11 +120,11 @@ export default function TodoTriage() {
               </code>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span
-                  className={`rounded border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ${verdict.tone}`}
+                  className={`rounded border px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-wide ${verdict.tone}`}
                 >
                   {verdict.label}
                 </span>
-                <span className="font-mono text-[11px] text-text-secondary">
+                <span className="font-mono text-xs text-text-secondary">
                   {row.kind === 'none' ? 'no reference found' : `${row.kind} ${row.id}`}
                 </span>
                 {row.kind !== 'none' && (
@@ -135,7 +135,7 @@ export default function TodoTriage() {
                         type="button"
                         onClick={() => setStates((prev) => ({ ...prev, [row.i]: s }))}
                         aria-pressed={state === s}
-                        className={`inline-flex min-h-[44px] items-center justify-center rounded border px-3 font-mono text-[11px] transition-colors ${
+                        className={`inline-flex min-h-[44px] items-center justify-center rounded border px-3 font-mono text-xs transition-colors ${
                           state === s
                             ? 'border-accent bg-accent text-accent-foreground font-semibold'
                             : 'border-card-border bg-surface-raised text-text-primary hover:border-accent'

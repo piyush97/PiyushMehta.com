@@ -110,7 +110,7 @@
   margin-top: auto;
   padding-top: 2rem;
   color: var(--home-wine);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-decoration: none;

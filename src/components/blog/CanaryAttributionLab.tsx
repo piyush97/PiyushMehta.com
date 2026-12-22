@@ -126,7 +126,7 @@ export default function CanaryAttributionLab() {
               }`}
             >
               <span className="font-medium">{d.label}</span>
-              <span className="text-[11px] opacity-70">{d.cost}</span>
+              <span className="text-xs opacity-70">{d.cost}</span>
             </button>
           ))}
         </div>
@@ -134,7 +134,7 @@ export default function CanaryAttributionLab() {
 
       <div className="mb-4 rounded-lg border border-card-border bg-card-bg p-4">
         <p className="text-xs uppercase tracking-wide text-text-secondary">The route</p>
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-text-primary">
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-text-primary">
           <span>your app</span>
           <span className="text-text-secondary">→</span>
           <span className="rounded border border-card-border px-1.5 py-0.5">gateway</span>
@@ -154,7 +154,7 @@ export default function CanaryAttributionLab() {
       </div>
 
       <div className="mb-4 overflow-hidden rounded-lg border border-card-border">
-        <div className="grid grid-cols-[2.5rem_1fr] gap-x-3 border-b border-card-border bg-card-bg px-3 py-2 text-[11px] uppercase tracking-wide text-text-secondary">
+        <div className="grid grid-cols-[2.5rem_1fr] gap-x-3 border-b border-card-border bg-card-bg px-3 py-2 text-xs uppercase tracking-wide text-text-secondary">
           <span>req</span>
           <span>what you can defend</span>
         </div>
@@ -182,7 +182,7 @@ export default function CanaryAttributionLab() {
               className="flex flex-wrap items-center gap-2 rounded-md border border-card-border bg-card-bg px-3 py-2"
             >
               <span
-                className={`inline-flex min-w-12 justify-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${badge.className}`}
+                className={`inline-flex min-w-12 justify-center rounded-full border px-2 py-0.5 text-xs font-medium ${badge.className}`}
               >
                 {badge.label}
               </span>

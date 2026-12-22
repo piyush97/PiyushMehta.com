@@ -99,8 +99,8 @@ test.describe('blog intent reading paths', () => {
 
   for (const viewport of [
     { width: 1280, height: 900, columns: 3 },
-    { width: 768, height: 1024, columns: 1 },
-    { width: 375, height: 812, columns: 1 },
+    { width: 768, height: 1024, columns: 3 },
+    { width: 375, height: 812, columns: 3 },
   ] as const) {
     test(`${viewport.columns} column layout at ${viewport.width}px`, async ({ page }) => {
       // Given: the writing index at a representative viewport.
@@ -112,7 +112,7 @@ test.describe('blog intent reading paths', () => {
       const routes = page.locator('[data-reading-path]');
       const links = routes.getByRole('link');
 
-      // Then: three paths sit side by side on desktop and stack below, with 44px links and no overflow.
+      // Then: three paths sit side by side (swiping sideways on small screens), with 44px links and no overflow.
       await expect(routes).toHaveCount(3);
       const templateColumns = await grid.evaluate(
         (element) => getComputedStyle(element).gridTemplateColumns.split(' ').length
