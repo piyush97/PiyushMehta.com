@@ -1,0 +1,22 @@
+.bloom-filter-control-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.bloom-filter-control-row input {
+  min-height: 2.75rem;
+}
+
+@media (max-width: 480px) {
+  .bloom-filter-control-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .bloom-filter-control-row input,
+  .bloom-filter-control-row button {
+    width: 100%;
+  }
+}

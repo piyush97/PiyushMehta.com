@@ -291,7 +291,7 @@ export default function KvRestoreBudget() {
           </div>
           <div className="h-3 overflow-hidden rounded-full bg-surface-200">
             <div
-              className="h-full bg-sky-400"
+              className="h-full bg-info"
               style={{ width: `${restorePct}%` }}
               aria-hidden="true"
             />
@@ -303,16 +303,13 @@ export default function KvRestoreBudget() {
           </div>
           <div className="h-3 overflow-hidden rounded-full bg-surface-200">
             <div
-              className="h-full bg-amber-400"
+              className="h-full bg-accent"
               style={{ width: `${recomputePct}%` }}
               aria-hidden="true"
             />
           </div>
         </div>
-        <p
-          className={restoreWins ? 'text-xs text-sky-300' : 'text-xs text-amber-300'}
-          role="status"
-        >
+        <p className={restoreWins ? 'text-xs text-info' : 'text-xs text-accent'} role="status">
           {verdict}. Tiers win while bytes/token stays under{' '}
           <span className="font-mono">{thresholdKiB.toFixed(0)} KiB</span> at this prefill rate.
         </p>

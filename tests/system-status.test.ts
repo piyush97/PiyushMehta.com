@@ -1,9 +1,16 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { ALL, buildSystemStatusPayload } from '../src/pages/api/system-status';
+
+// redis.ts reads ENV at import time, so mock varlock before loading the route.
+async function loadRoute() {
+  const { mock } = await import('bun:test');
+  mock.module('varlock/env', () => ({ ENV: {} }));
+  return import('../src/pages/api/system-status');
+}
 
 describe('/api/system-status', () => {
-  it('builds non-sensitive runtime + manifest payload without conversion totals', () => {
+  it('builds non-sensitive runtime + manifest payload without conversion totals', async () => {
+    const { buildSystemStatusPayload } = await loadRoute();
     const request = new Request('https://piyushmehta.com/api/system-status');
     const payload = buildSystemStatusPayload({
       request,
@@ -25,6 +32,7 @@ describe('/api/system-status', () => {
   });
 
   it('rejects non-GET methods with 405', async () => {
+    const { ALL } = await loadRoute();
     const response = await ALL();
     assert.equal(response.status, 405);
     assert.equal(response.headers.get('allow'), 'GET');

@@ -8,6 +8,11 @@ import varlock from '@varlock/astro-integration';
 import { visit } from 'unist-util-visit';
 import { defineConfig } from 'astro/config';
 import { rehypeArticleChrome } from './src/utils/rehype-article-chrome.mjs';
+import {
+  ASTRO_CSP_DIRECTIVES,
+  ASTRO_SCRIPT_RESOURCES,
+  ASTRO_STYLE_RESOURCES,
+} from './src/utils/csp-policy.mjs';
 
 const isProductionBuild = process.env.NODE_ENV === 'production';
 const hasSentryAuth = Boolean(process.env.SENTRY_AUTH_TOKEN);
@@ -34,22 +39,12 @@ export default defineConfig({
   security: {
     csp: {
       algorithm: 'SHA-256',
-      directives: [
-        "default-src 'self'",
-        "img-src 'self' data: blob: https:",
-        "font-src 'self'",
-        "connect-src 'self' https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io https://sentry.io https://challenges.cloudflare.com",
-        "frame-src 'self' https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com https://piyushmehta.com",
-        "worker-src 'self' blob:",
-        "object-src 'none'",
-        "base-uri 'self'",
-        "form-action 'self'",
-      ],
+      directives: ASTRO_CSP_DIRECTIVES,
       scriptDirective: {
-        resources: ["'self'", 'https://challenges.cloudflare.com'],
+        resources: ASTRO_SCRIPT_RESOURCES,
       },
       styleDirective: {
-        resources: ["'self'", "'unsafe-inline'"],
+        resources: ASTRO_STYLE_RESOURCES,
       },
     },
   },

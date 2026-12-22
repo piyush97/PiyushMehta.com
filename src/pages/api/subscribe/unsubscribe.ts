@@ -59,8 +59,8 @@ export const POST: APIRoute = async ({ url }) => {
       'Service unavailable',
       'Unsubscribe could not be saved. Try again in a few minutes.',
     );
-  } catch {
-    captureException(new Error('Subscribe unsubscribe failed.'));
+  } catch (err) {
+    captureException(new Error('Subscribe unsubscribe failed.', { cause: err }));
     return resultPage(500, 'Something went wrong', 'Try the link again in a few minutes.');
   }
 };

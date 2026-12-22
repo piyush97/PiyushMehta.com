@@ -52,7 +52,7 @@ const SystemComparison: React.FC<SystemComparisonProps> = ({ macosData, archData
         {/* macOS Column */}
         <div className="bg-surface-1 border border-border rounded-lg p-4">
           <div className="flex items-center gap-2 mb-4">
-            <div className="size-3 bg-blue-500 rounded-full"></div>
+            <div className="size-3 bg-info rounded-full"></div>
             <h4 className="font-semibold text-text-primary">macOS Setup</h4>
           </div>
 
@@ -94,7 +94,7 @@ const SystemComparison: React.FC<SystemComparisonProps> = ({ macosData, archData
         {/* Arch Linux Column */}
         <div className="bg-surface-1 border border-border rounded-lg p-4">
           <div className="flex items-center gap-2 mb-4">
-            <div className="size-3 bg-green-500 rounded-full"></div>
+            <div className="size-3 bg-success rounded-full"></div>
             <h4 className="font-semibold text-text-primary">Arch Linux Setup</h4>
           </div>
 
@@ -133,7 +133,7 @@ const SystemComparison: React.FC<SystemComparisonProps> = ({ macosData, archData
       </div>
 
       {/* Savings Summary */}
-      <div className="bg-gradient-to-r from-green-500/10 to-blue-500/10 border border-green-500/20 rounded-lg p-4">
+      <div className="bg-success-tint border border-success/45 rounded-lg p-4">
         <div className="text-center">
           <div className="text-2xl font-bold text-success mb-1">
             {formatCurrency(savings)} Saved

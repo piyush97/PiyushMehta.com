@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import '../styles/contact-form.css';
 import { HANDOFF_KEY, parseHandoff } from '../utils/contact-handoff';
 import { MAX_NAME, MAX_EMAIL, MAX_SUBJECT, MAX_MESSAGE } from '../utils/contact';
 import { requestTurnstileToken } from '../utils/turnstile';

@@ -1,3 +1,4 @@
+import '../../styles/bloom-filter.css';
 import React, { useMemo, useState } from 'react';
 
 interface BloomFilterDemoProps {}
@@ -137,7 +138,7 @@ export const BloomFilterDemo: React.FC<BloomFilterDemoProps> = () => {
   );
 
   return (
-    <div className="bg-gradient-card border border-card-border p-6 rounded-lg my-8 shadow-card max-w-full min-w-0">
+    <div className="bg-surface-raised border border-card-border p-6 rounded-lg my-8 max-w-full min-w-0">
       <h3 className="text-xl font-bold mb-4 text-text-primary">Interactive Bloom Filter Demo</h3>
 
       {/* Bit Array Visualization */}

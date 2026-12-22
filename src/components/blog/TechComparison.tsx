@@ -118,7 +118,7 @@ export const TechComparison: React.FC = () => {
   const [selectedCompany, setSelectedCompany] = useState<CompanyExample>(companies[0]);
 
   return (
-    <div className="bg-gradient-card border border-card-border p-6 rounded-lg my-8 shadow-card">
+    <div className="bg-surface-raised border border-card-border p-6 rounded-lg my-8">
       <h3 className="text-xl font-bold mb-6 text-text-primary text-center">
         How Big Tech Uses Bloom Filters
       </h3>
@@ -135,7 +135,7 @@ export const TechComparison: React.FC = () => {
               aria-pressed={isSelected}
               className={`p-3 rounded-lg text-center border transition-colors ${
                 isSelected
-                  ? 'bg-accent border-accent text-accent-foreground shadow-lg'
+                  ? 'bg-accent border-accent text-accent-foreground'
                   : 'bg-surface-2 border-card-border text-text-primary hover:border-accent hover:text-accent'
               }`}
             >
@@ -147,7 +147,7 @@ export const TechComparison: React.FC = () => {
       </div>
 
       {/* Selected Company Details */}
-      <div className="bg-surface-raised rounded-lg p-6 shadow-card border border-card-border">
+      <div className="bg-surface-raised rounded-lg p-6 border border-card-border">
         <div className="flex items-center mb-4">
           <Icon className="mr-4 h-10 w-10 shrink-0 text-accent">{selectedCompany.icon}</Icon>
           <div>

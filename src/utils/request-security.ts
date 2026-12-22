@@ -1,11 +1,7 @@
 import { isIP } from 'node:net';
+import { HTTP_CSP_POLICY } from './csp-policy.mjs';
 
-// Single source of truth for the enforced HTTP CSP. Origins are limited to what
-// the Worker renders: Sentry ingest (connect), Turnstile (script/connect/frame),
-// YouTube embeds, and the canonical site iframe. Per-page script hashes without
-// 'unsafe-inline' are enforced by Astro's security.csp <meta> policy.
-export const CONTENT_SECURITY_POLICY =
-  "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io https://sentry.io https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com https://piyushmehta.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;";
+export const CONTENT_SECURITY_POLICY = HTTP_CSP_POLICY;
 
 export function securityHeaders(): Record<string, string> {
   return {

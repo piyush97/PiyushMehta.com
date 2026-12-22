@@ -24,15 +24,15 @@ export async function verifyTurnstile(
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) {
-      captureException(new Error('Turnstile verification unavailable.'));
+      captureException(new Error(`Turnstile verification unavailable (HTTP ${res.status}).`));
       return false;
     }
     const data = (await res.json()) as { success?: boolean; action?: string; hostname?: string };
     return (
       data.success === true && data.action === expectedAction && data.hostname === expectedHostname
     );
-  } catch {
-    captureException(new Error('Turnstile verification unavailable.'));
+  } catch (err) {
+    captureException(new Error('Turnstile verification unavailable.', { cause: err }));
     return false;
   }
 }

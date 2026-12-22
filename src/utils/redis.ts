@@ -64,8 +64,8 @@ export async function limitOrUnavailable(
         'Retry-After': String(Math.max(1, Math.ceil((result.reset - Date.now()) / 1000))),
       });
     return null;
-  } catch {
-    captureException(new Error('Rate limit backend unavailable.'));
+  } catch (err) {
+    captureException(new Error('Rate limit backend unavailable.', { cause: err }));
     return json({ error: 'Service unavailable.' }, 503, { 'Retry-After': '30' });
   }
 }

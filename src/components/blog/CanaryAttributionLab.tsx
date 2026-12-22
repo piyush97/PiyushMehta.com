@@ -65,9 +65,9 @@ const LEAKS = [
 ];
 
 const BADGE: Record<Verdict, { label: string; className: string }> = {
-  yes: { label: 'yes', className: 'border-emerald-500/40 text-emerald-300' },
-  partial: { label: 'partly', className: 'border-amber-500/40 text-amber-300' },
-  no: { label: 'no', className: 'border-rose-500/40 text-rose-300' },
+  yes: { label: 'yes', className: 'border-success/45 text-success' },
+  partial: { label: 'partly', className: 'border-accent/45 text-accent' },
+  no: { label: 'no', className: 'border-danger/45 text-danger' },
 };
 
 function trailFor(designId: string) {
@@ -139,11 +139,9 @@ export default function CanaryAttributionLab() {
           <span className="text-text-secondary">→</span>
           <span className="rounded border border-card-border px-1.5 py-0.5">gateway</span>
           <span className="text-text-secondary">→</span>
-          <span className="rounded border border-amber-500/40 px-1.5 py-0.5">
-            provider A (logs)
-          </span>
+          <span className="rounded border border-accent/45 px-1.5 py-0.5">provider A (logs)</span>
           <span className="text-text-secondary">→</span>
-          <span className="rounded border border-rose-500/40 px-1.5 py-0.5">
+          <span className="rounded border border-danger/45 px-1.5 py-0.5">
             upstream (undisclosed)
           </span>
         </div>

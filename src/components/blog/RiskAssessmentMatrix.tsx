@@ -335,7 +335,7 @@ const RiskAssessmentMatrix: React.FC = () => {
               key={risk.id}
               type="button"
               onClick={() => setSelectedRisk(risk)}
-              className={`w-full text-left p-4 rounded-lg border-2 cursor-pointer transition-shadow hover:shadow-lg ${getRiskColor(riskLevel)}`}
+              className={`w-full text-left p-4 rounded-lg border-2 cursor-pointer transition-colors hover:border-accent ${getRiskColor(riskLevel)}`}
             >
               <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
                 <div className="flex flex-wrap items-center gap-2">

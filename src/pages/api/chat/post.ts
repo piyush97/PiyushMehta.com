@@ -132,7 +132,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
       request.signal,
     );
   } catch (err) {
-    captureException(new Error('Post chat request failed.'));
+    captureException(new Error('Post chat request failed.', { cause: err }));
     console.error('[chat-post] unhandled:', (err as Error)?.name);
     return json({ error: 'Unexpected server error.' }, 500);
   }

@@ -184,8 +184,8 @@ export default function StepLedger() {
           role="img"
           aria-label={`Spend split: ${passPct.toFixed(0)} percent on passing runs, ${failPct.toFixed(0)} percent on runs that do not pass`}
         >
-          <div className="h-full bg-sky-400" style={{ width: `${passPct}%` }} />
-          <div className="h-full bg-amber-400" style={{ width: `${failPct}%` }} />
+          <div className="h-full bg-info" style={{ width: `${passPct}%` }} />
+          <div className="h-full bg-accent" style={{ width: `${failPct}%` }} />
         </div>
         <p className="mt-2 text-xs text-text-secondary" role="status">
           {savingText}. The published 64.5% implies failing runs last{' '}

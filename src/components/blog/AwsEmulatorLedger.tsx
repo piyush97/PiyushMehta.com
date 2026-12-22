@@ -93,9 +93,9 @@ const ROWS: Row[] = [
 ];
 
 const STATUS_META: Record<Status, { label: string; dot: string; tone: string }> = {
-  verified: { label: 'backed', dot: 'bg-emerald-400', tone: 'text-emerald-300' },
-  partial: { label: 'partial', dot: 'bg-amber-400', tone: 'text-amber-300' },
-  silent: { label: 'either way', dot: 'bg-rose-400', tone: 'text-rose-300' },
+  verified: { label: 'backed', dot: 'bg-success', tone: 'text-success' },
+  partial: { label: 'partial', dot: 'bg-accent', tone: 'text-accent' },
+  silent: { label: 'either way', dot: 'bg-danger', tone: 'text-danger' },
 };
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -182,9 +182,9 @@ export default function AwsEmulatorLedger() {
           role="img"
           aria-label={`${verified} backed, ${partial} partly backed, ${silent} green either way`}
         >
-          {verified > 0 && <div className="h-full bg-emerald-400" style={{ flexGrow: verified }} />}
-          {partial > 0 && <div className="h-full bg-amber-400" style={{ flexGrow: partial }} />}
-          {silent > 0 && <div className="h-full bg-rose-400" style={{ flexGrow: silent }} />}
+          {verified > 0 && <div className="h-full bg-success" style={{ flexGrow: verified }} />}
+          {partial > 0 && <div className="h-full bg-accent" style={{ flexGrow: partial }} />}
+          {silent > 0 && <div className="h-full bg-danger" style={{ flexGrow: silent }} />}
         </div>
 
         <p className="mt-2.5 text-sm leading-snug text-text-secondary" aria-live="polite">
@@ -194,9 +194,9 @@ export default function AwsEmulatorLedger() {
         <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
           {(
             [
-              ['Backed', verified, 'text-emerald-300'],
-              ['Partial', partial, 'text-amber-300'],
-              ['Either way', silent, 'text-rose-300'],
+              ['Backed', verified, 'text-success'],
+              ['Partial', partial, 'text-accent'],
+              ['Either way', silent, 'text-danger'],
             ] as Array<[string, number, string]>
           ).map(([label, value, tone]) => (
             <div key={label} className="rounded-md border border-card-border px-2 py-1">

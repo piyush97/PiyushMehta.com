@@ -43,12 +43,9 @@ let interFont: Buffer | undefined;
 function resolveInterFontPath(): string {
   const moduleDir = dirname(fileURLToPath(import.meta.url));
   const candidates = [
-    join(process.cwd(), 'InterVariable.ttf'),
-    join(moduleDir, 'InterVariable.ttf'),
-    join(moduleDir, '..', 'InterVariable.ttf'),
-    join(moduleDir, '..', '..', 'InterVariable.ttf'),
-    join(moduleDir, '..', '..', '..', 'InterVariable.ttf'),
-    join(moduleDir, '..', '..', '..', '..', 'InterVariable.ttf'),
+    join(moduleDir, '..', 'assets', 'fonts', 'InterVariable.ttf'),
+    join(process.cwd(), 'src', 'assets', 'fonts', 'InterVariable.ttf'),
+    join(moduleDir, '..', '..', 'src', 'assets', 'fonts', 'InterVariable.ttf'),
   ];
 
   const found = candidates.find((candidate) => fs.existsSync(candidate));

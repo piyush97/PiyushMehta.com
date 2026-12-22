@@ -212,11 +212,11 @@ export default function MoEDecodeBudget() {
           </p>
           <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-200">
             <div
-              className={fits ? 'h-full bg-emerald-400' : 'h-full bg-rose-500'}
+              className={fits ? 'h-full bg-success' : 'h-full bg-danger'}
               style={{ width: `${fill}%` }}
             />
           </div>
-          <p className={fits ? 'mt-2 text-xs text-text-secondary' : 'mt-2 text-xs text-rose-400'}>
+          <p className={fits ? 'mt-2 text-xs text-text-secondary' : 'mt-2 text-xs text-danger'}>
             {fits
               ? `Fits with ${(usableRam - weights).toFixed(1)} GiB left for KV cache.`
               : `Does not fit. Short by ${(weights - usableRam).toFixed(1)} GiB.`}
