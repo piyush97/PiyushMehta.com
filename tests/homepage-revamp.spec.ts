@@ -17,7 +17,7 @@ test.describe('approved homepage revamp', () => {
 
     // Then the approved copy, case-study record, portrait, and metric rail are present
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Software that holds up after the demo.'
+      'I build reliable web platforms and production AI tooling.'
     );
     await expect(page.getByRole('link', { name: 'Read recent writing' })).toHaveAttribute(
       'href',

@@ -3,32 +3,12 @@ import { expect, test } from '@playwright/test';
 const METRICS = ['30%', '35–40%', '1,500+'];
 
 test.describe('site motion', () => {
-  test('home metrics settle on their exact final text', async ({ page }) => {
+  test('home metrics show their authored values', async ({ page }) => {
     // Given the homepage is opened
     await page.goto('/', { waitUntil: 'networkidle' });
 
-    // When the metric rail scrolls into view and the count-up finishes
-    const metrics = page.locator('[data-count-up]');
-    await metrics.first().scrollIntoViewIfNeeded();
-
-    // Then each metric ends at its authored value
-    for (const [index, text] of METRICS.entries()) {
-      await expect(metrics.nth(index)).toHaveText(text, { timeout: 4000 });
-    }
-  });
-
-  test('reduced motion shows final metrics immediately', async ({ page }) => {
-    // Given the visitor prefers reduced motion
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-
-    // When the homepage loads
-    await page.goto('/', { waitUntil: 'networkidle' });
-
-    // Then metrics are final with no tween
-    const metrics = page.locator('[data-count-up]');
-    for (const [index, text] of METRICS.entries()) {
-      await expect(metrics.nth(index)).toHaveText(text);
-    }
+    // Then each metric reads as written in the markup
+    await expect(page.locator('[data-home-section="metrics"] strong')).toHaveText(METRICS);
   });
 
   test('only the clicked title morphs into the article h1', async ({ page }) => {

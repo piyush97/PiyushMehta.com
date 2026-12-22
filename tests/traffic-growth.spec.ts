@@ -37,7 +37,7 @@ test('readers can reach consulting and recruiting information from an article', 
   await expect(career.getByRole('link', { name: 'Read my résumé' })).toHaveAttribute('href', '/resume');
   await career.getByRole('link', { name: 'Consulting services' }).click();
   await expect(page).toHaveURL(/\/services\/?$/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Technical clarity');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Architecture, web platforms, and AI delivery.');
 });
 
 test('article structured data uses the canonical URL without tracking parameters', async ({ page }) => {

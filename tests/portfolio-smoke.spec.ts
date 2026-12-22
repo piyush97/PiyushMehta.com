@@ -69,7 +69,7 @@ test.describe('portfolio smoke', () => {
 
     await page.goto('/', { waitUntil: 'networkidle' });
 
-    await expect(page.getByRole('heading', { name: /holds up after the demo/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /reliable web platforms and production AI tooling/i })).toBeVisible();
     await expect(
       page.locator('[data-home-section="evidence"]').getByRole('heading', { level: 2, name: 'Understory' })
     ).toBeVisible();
