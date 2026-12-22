@@ -153,7 +153,7 @@ export default function AwsEmulatorLedger() {
                   <span className="block text-sm leading-snug text-text-primary">
                     {row.behavior}
                   </span>
-                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 font-mono text-[11px] leading-snug">
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 font-mono text-xs leading-snug">
                     <span className={`inline-flex items-center gap-1 ${meta.tone}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} aria-hidden="true" />
                       {meta.label}
@@ -200,7 +200,7 @@ export default function AwsEmulatorLedger() {
             ] as Array<[string, number, string]>
           ).map(([label, value, tone]) => (
             <div key={label} className="rounded-md border border-card-border px-2 py-1">
-              <dt className="text-[10px] uppercase tracking-wide text-text-secondary">{label}</dt>
+              <dt className="text-xs uppercase tracking-wide text-text-secondary">{label}</dt>
               <dd className={`font-mono text-base ${tone}`}>{value}</dd>
             </div>
           ))}

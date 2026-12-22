@@ -91,10 +91,32 @@ test.describe('astro v6 migration smoke', () => {
     await page.goto('/blog/?theme=architecture', { waitUntil: 'domcontentloaded' });
     const chip = page.locator('[data-theme-value="architecture"]');
     await expect(chip).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-archive-intro]')).toBeHidden();
     await expect(page.locator('[data-filter-reset]')).toBeVisible();
     await page.locator('[data-filter-reset]').click();
     await expect(page.locator('[data-theme-value="all"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page).toHaveURL(/\/blog\/?$/);
+    await expect(page.locator('[data-filter-tag]')).toBeHidden();
+  });
+
+  test('blog offers eight topics that filter the archive', async ({ page }) => {
+    await page.goto('/blog/', { waitUntil: 'networkidle' });
+    // "All topics", eight topics, and nothing else until a tag link or saved post adds a chip.
+    await expect(page.locator('[data-filter-themes] button:visible')).toHaveCount(9);
+
+    const career = page.locator('[data-theme-value="Career"]');
+    await career.click();
+    await expect(career).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL(/theme=Career/);
+    const count = await career.locator('.theme-chip__count').textContent();
+    await expect(page.locator('[data-result-total]')).toHaveText(count ?? '');
+  });
+
+  test('a one-post series shows no series box', async ({ page }) => {
+    await page.goto('/blog/agent-bill-is-steps-times-context/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-series-rail]')).toHaveCount(0);
+    await page.goto('/blog/testing-ai-agent-actions/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-series-rail]')).toHaveCount(1);
   });
   test('archive filter keeps a single closing rule and visible focus', async ({ page }) => {
     await page.goto('/blog/?q=astro', { waitUntil: 'domcontentloaded' });

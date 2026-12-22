@@ -32,6 +32,9 @@
   --font-mono:
     'Source Code Pro', 'Fira Code', 'Fira Mono', 'Roboto Mono', 'Lucida Console', Monaco, monospace;
 
+  /* 13px floor for UI text. Nothing readable is set smaller; use 0.875rem or more for sentences. */
+  --text-xs: 0.8125rem;
+
   --color-black: #000;
   --color-white: #fff;
   --color-gray-100: #f8f9fa;

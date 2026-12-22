@@ -50,6 +50,18 @@ test.describe('approved homepage revamp', () => {
       '/projects/enterprise-ai-workflows'
     );
 
+    const tabs = evidenceRecord.getByRole('tab');
+    await expect(tabs).toHaveCount(3);
+    for (const width of [1672, 1440, 1200, 1024, 768, 320]) {
+      await page.setViewportSize({ width, height: 941 });
+      const fits = await evidenceRecord.getByRole('tablist').evaluate((list) => {
+        const right = list.getBoundingClientRect().right + 1;
+        return [...list.children].every((tab) => tab.getBoundingClientRect().right <= right);
+      });
+      expect(fits, `every project tab should be fully visible at ${width}px`).toBe(true);
+    }
+    await page.setViewportSize({ width: 1672, height: 941 });
+
     const metrics = page.locator('[data-home-section="metrics"]');
     await expect(metrics.locator('article')).toHaveCount(3);
     await expect(metrics.getByText('Enterprise AI workflow delivery')).toBeVisible();
@@ -92,14 +104,13 @@ test.describe('approved homepage revamp', () => {
           ])
         )
       );
-      if (viewport.name === 'tablet') {
-        expect(sectionTops.intro).toBeLessThan(sectionTops.actions);
-        expect(sectionTops.actions).toBeLessThan(sectionTops.portrait);
-        expect(sectionTops.portrait).toBeLessThan(sectionTops.evidence);
-        expect(sectionTops.evidence).toBeLessThan(sectionTops.metrics);
-      } else {
-        expect(Object.values(sectionTops)).toEqual(Object.values(sectionTops).sort((a, b) => a - b));
-      }
+      expect(sectionTops.intro).toBeLessThan(sectionTops.actions);
+      expect(sectionTops.actions).toBeLessThan(sectionTops.portrait);
+      expect(sectionTops.portrait).toBeLessThan(sectionTops.evidence);
+      expect(sectionTops.evidence).toBeLessThan(sectionTops.metrics);
+
+      const primary = await page.getByRole('link', { name: 'Start conversation' }).boundingBox();
+      expect((primary?.y ?? Infinity) + (primary?.height ?? 0)).toBeLessThanOrEqual(viewport.height);
 
       const actions = page.locator('[data-home-section="actions"] > a');
       await expect(actions).toHaveCount(2);

@@ -117,13 +117,11 @@ export default function AssignHeadersGate() {
             >
               <span className="flex w-full items-center justify-between gap-2 text-xs font-medium">
                 <span>{c.label}</span>
-                <span
-                  className={`font-mono text-[10px] ${on ? 'text-accent' : 'text-text-secondary'}`}
-                >
+                <span className={`font-mono text-xs ${on ? 'text-accent' : 'text-text-secondary'}`}>
                   {on ? 'ON' : 'OFF'}
                 </span>
               </span>
-              <span className="font-mono text-[11px] opacity-70">{c.code}</span>
+              <span className="font-mono text-xs opacity-70">{c.code}</span>
             </button>
           );
         })}
@@ -131,7 +129,7 @@ export default function AssignHeadersGate() {
 
       <pre
         tabIndex={0}
-        className="mb-4 overflow-x-auto rounded-md border border-card-border bg-surface-sunken p-3 text-[11px] leading-relaxed text-text-primary sm:text-xs"
+        className="mb-4 overflow-x-auto rounded-md border border-card-border bg-surface-sunken p-3 text-xs leading-relaxed text-text-primary sm:text-xs"
       >
         <code>
           <span className="text-text-secondary">
@@ -162,7 +160,7 @@ export default function AssignHeadersGate() {
           <div className="mb-1 flex items-center justify-between gap-2">
             <p className="font-mono text-xs text-text-primary">req-&gt;headers</p>
             <span
-              className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+              className={`rounded px-1.5 py-0.5 font-mono text-xs font-semibold ${
                 open && writeTarget === 'shared'
                   ? 'border border-danger/45 bg-bg text-danger'
                   : 'bg-surface-200 text-text-secondary'
@@ -171,11 +169,11 @@ export default function AssignHeadersGate() {
               {open && writeTarget === 'shared' ? 'WRITE' : 'read only'}
             </span>
           </div>
-          <p className="mb-2 text-[11px] text-text-secondary">
+          <p className="mb-2 text-xs text-text-secondary">
             parsed request for this stream, held in memory owned by the connection. A stream worker
             thread writes into it without synchronization.
           </p>
-          <ul className="space-y-1 font-mono text-[11px] text-text-primary">
+          <ul className="space-y-1 font-mono text-xs text-text-primary">
             <li>content-type: text/plain</li>
             <li
               className={
@@ -199,7 +197,7 @@ export default function AssignHeadersGate() {
           <div className="mb-1 flex items-center justify-between gap-2">
             <p className="font-mono text-xs text-text-primary">r-&gt;headers_in</p>
             <span
-              className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+              className={`rounded px-1.5 py-0.5 font-mono text-xs font-semibold ${
                 open && writeTarget === 'clone'
                   ? 'border border-success/45 bg-bg text-success'
                   : 'bg-surface-200 text-text-secondary'
@@ -208,11 +206,11 @@ export default function AssignHeadersGate() {
               {open && writeTarget === 'clone' ? 'WRITE' : 'read only'}
             </span>
           </div>
-          <p className="mb-2 text-[11px] text-text-secondary">
+          <p className="mb-2 text-xs text-text-secondary">
             <span className="font-mono">apr_table_clone(r-&gt;pool, req-&gt;headers)</span>, line
             324. One copy per request, on the request&apos;s own pool.
           </p>
-          <ul className="space-y-1 font-mono text-[11px] text-text-primary">
+          <ul className="space-y-1 font-mono text-xs text-text-primary">
             <li>content-type: text/plain</li>
             <li
               className={
@@ -240,7 +238,7 @@ export default function AssignHeadersGate() {
               : 'Path open: a bodyless request with a content-type has a stream worker thread writing into connection-owned memory without synchronization.'}
       </p>
 
-      <p className="mt-3 text-[11px] text-text-secondary">
+      <p className="mt-3 text-xs text-text-secondary">
         The branch order and conditions are from <span className="font-mono">h2_request.c</span> at
         2.4.70. The cell lists are illustrative; a real table carries the whole request.
       </p>

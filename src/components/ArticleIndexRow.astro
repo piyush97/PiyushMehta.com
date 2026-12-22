@@ -1,4 +1,6 @@
 ---
+import { getPostTopics } from '../utils/blog-topics';
+
 interface BlogPost {
   title: string;
   excerpt: string;
@@ -31,6 +33,7 @@ const formatDate = (dateString: string) =>
   data-excerpt={post.excerpt.toLowerCase()}
   data-categories={post.categories.join('|').toLowerCase()}
   data-category-values={post.categories.join('|')}
+  data-topics={getPostTopics(post.categories).join('|')}
   data-date={new Date(post.date).getTime()}
   data-reading-time={post.readingTime}
 >
@@ -79,7 +82,7 @@ const formatDate = (dateString: string) =>
     gap: 0.45rem;
     color: var(--color-text-secondary);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: var(--text-xs);
     letter-spacing: 0.04em;
     line-height: 1.4;
     text-transform: uppercase;
@@ -151,7 +154,7 @@ const formatDate = (dateString: string) =>
     display: inline-flex;
     border: 1px solid rgba(var(--color-accent-rgb), 0.32);
     color: var(--color-accent);
-    font-size: 0.73rem;
+    font-size: var(--text-xs);
     font-weight: 800;
     line-height: 1;
     padding: 0.4rem 0.55rem;

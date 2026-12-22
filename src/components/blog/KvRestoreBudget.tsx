@@ -170,7 +170,7 @@ export default function KvRestoreBudget() {
               }`}
             >
               <span className="font-medium">{m.label}</span>
-              <span className="text-[11px] opacity-70">{m.note}</span>
+              <span className="text-xs opacity-70">{m.note}</span>
             </button>
           ))}
         </div>
@@ -194,7 +194,7 @@ export default function KvRestoreBudget() {
               }`}
             >
               <span className="font-medium">{t.label}</span>
-              <span className="text-[11px] opacity-70">{t.note}</span>
+              <span className="text-xs opacity-70">{t.note}</span>
             </button>
           ))}
         </div>
@@ -286,7 +286,7 @@ export default function KvRestoreBudget() {
 
       <div className="mt-4 space-y-2">
         <div>
-          <div className="mb-1 text-[11px] text-text-secondary">
+          <div className="mb-1 text-xs text-text-secondary">
             <span>Restore {fmtSeconds(restore)}</span>
           </div>
           <div className="h-3 overflow-hidden rounded-full bg-surface-200">
@@ -298,7 +298,7 @@ export default function KvRestoreBudget() {
           </div>
         </div>
         <div>
-          <div className="mb-1 text-[11px] text-text-secondary">
+          <div className="mb-1 text-xs text-text-secondary">
             <span>Recompute {fmtSeconds(recompute)}</span>
           </div>
           <div className="h-3 overflow-hidden rounded-full bg-surface-200">

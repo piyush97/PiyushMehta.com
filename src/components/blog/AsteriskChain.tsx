@@ -191,7 +191,7 @@ function Toggle({
           );
         })}
       </div>
-      {hint && <p className="mt-1 text-[11px] leading-snug text-text-secondary">{hint}</p>}
+      {hint && <p className="mt-1 text-xs leading-snug text-text-secondary">{hint}</p>}
     </fieldset>
   );
 }
@@ -206,7 +206,7 @@ export default function AsteriskChain() {
     <div className="bg-gradient-card border border-card-border rounded-lg my-8 p-4 sm:p-6 shadow-card min-w-0 max-w-full">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 className="text-base font-bold text-text-primary">Would this login succeed?</h3>
-        <span className="font-mono text-[11px] text-text-secondary">model, not sshd</span>
+        <span className="font-mono text-xs text-text-secondary">model, not sshd</span>
       </div>
 
       <div className="flex flex-wrap gap-1.5 mb-4">
@@ -218,7 +218,7 @@ export default function AsteriskChain() {
               type="button"
               aria-pressed={on}
               onClick={() => setS(p.state)}
-              className={`min-h-11 rounded-full border px-2.5 text-[11px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              className={`min-h-11 rounded-full border px-2.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 on
                   ? 'border-accent bg-accent/10 text-text-primary font-semibold'
                   : 'border-card-border text-text-secondary hover:border-accent hover:text-text-primary'
@@ -306,7 +306,7 @@ export default function AsteriskChain() {
           onChange={(e) => set('length', Number(e.target.value))}
           className="w-full mt-1 h-11 accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         />
-        <p className="font-mono text-[10px] leading-snug text-text-secondary">
+        <p className="font-mono text-xs leading-snug text-text-secondary">
           limits: 256 B for musl, 1024 B for sshd
         </p>
       </div>
@@ -343,7 +343,7 @@ export default function AsteriskChain() {
         </ul>
       </div>
 
-      <p className="mt-3 text-[11px] leading-snug text-text-secondary">
+      <p className="mt-3 text-xs leading-snug text-text-secondary">
         {STORED_LABEL[s.stored]} on {s.libc}
         {s.pam ? ' with PAM' : ' without PAM'}. Hash and salt values are fixed placeholders; the
         256-byte boundary and the <code className="font-mono">"*"</code> vs{' '}

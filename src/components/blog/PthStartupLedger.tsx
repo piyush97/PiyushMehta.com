@@ -152,7 +152,7 @@ export default function PthStartupLedger() {
 
   return (
     <div className="not-prose my-8 rounded-lg border border-card-border bg-surface-raised p-4 font-mono text-xs text-text-primary sm:p-6">
-      <p className="text-[11px] uppercase tracking-[0.18em] text-text-secondary">
+      <p className="text-xs uppercase tracking-[0.18em] text-text-secondary">
         interpreter startup ledger
       </p>
       <p className="mt-2 font-sans text-sm text-text-secondary">
@@ -167,7 +167,7 @@ export default function PthStartupLedger() {
             type="button"
             onClick={() => toggle(f.key)}
             aria-pressed={flags[f.key]}
-            className={`inline-flex min-h-[44px] items-center rounded border px-3 text-[11px] transition-colors ${
+            className={`inline-flex min-h-[44px] items-center rounded border px-3 text-xs transition-colors ${
               flags[f.key]
                 ? 'border-accent bg-accent text-accent-foreground font-semibold'
                 : 'border-card-border bg-bg text-text-primary hover:border-accent'
@@ -193,11 +193,11 @@ export default function PthStartupLedger() {
             <span className="text-text-secondary">{r.phase}</span>
             <span className="break-words text-text-primary">{r.call}</span>
             <span
-              className={`justify-self-end rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${TONE[r.status]}`}
+              className={`justify-self-end rounded border px-1.5 py-0.5 text-xs font-semibold uppercase ${TONE[r.status]}`}
             >
               {r.status}
             </span>
-            <span className="col-start-2 col-end-4 text-[11px] text-text-secondary">{r.note}</span>
+            <span className="col-start-2 col-end-4 text-xs text-text-secondary">{r.note}</span>
           </li>
         ))}
       </ol>
@@ -209,14 +209,14 @@ export default function PthStartupLedger() {
           }`}
         >
           <dt
-            className={`text-[10px] font-semibold uppercase tracking-wide ${
+            className={`text-xs font-semibold uppercase tracking-wide ${
               s.hookFires ? 'text-danger' : 'text-text-secondary'
             }`}
           >
             credential stealer
           </dt>
           <dd className="mt-1 text-sm font-semibold">{s.hookFires ? 'runs' : 'does not run'}</dd>
-          <dd className="mt-1 break-words text-[10px] text-text-secondary">{s.channel}</dd>
+          <dd className="mt-1 break-words text-xs text-text-secondary">{s.channel}</dd>
         </div>
         <div
           className={`rounded border p-3 text-text-primary ${
@@ -224,7 +224,7 @@ export default function PthStartupLedger() {
           }`}
         >
           <dt
-            className={`text-[10px] font-semibold uppercase tracking-wide ${
+            className={`text-xs font-semibold uppercase tracking-wide ${
               s.siteRuns ? 'text-success' : 'text-danger'
             }`}
           >
@@ -233,7 +233,7 @@ export default function PthStartupLedger() {
           <dd className="mt-1 text-sm font-semibold">
             {s.siteRuns ? 'work' : "ModuleNotFoundError: No module named 'dummypkg'"}
           </dd>
-          <dd className="mt-1 text-[10px] text-text-secondary">
+          <dd className="mt-1 text-xs text-text-secondary">
             {s.siteRuns ? 'site-packages still on sys.path' : 'measured with -S in a venv'}
           </dd>
         </div>
@@ -244,7 +244,7 @@ export default function PthStartupLedger() {
         code path, and <code>-S</code> does stop it by breaking the environment you were trying to
         protect.
       </p>
-      <p className="mt-2 font-sans text-[11px] leading-relaxed text-text-secondary">
+      <p className="mt-2 font-sans text-xs leading-relaxed text-text-secondary">
         Every flag above was run against a venv with a planted hook; the <code>.start</code> rule
         comes from the 3.15 docs and PEP 829. The widget is a model of <code>site.py</code>, not a
         Python runtime.

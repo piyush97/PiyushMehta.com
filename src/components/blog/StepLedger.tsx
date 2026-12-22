@@ -100,7 +100,7 @@ export default function StepLedger() {
               }`}
             >
               <span className="font-medium">{p.label}</span>
-              <span className="text-[11px] opacity-70">
+              <span className="text-xs opacity-70">
                 {(p.passRate * 100).toFixed(1)}% · {p.note}
               </span>
             </button>
@@ -124,7 +124,7 @@ export default function StepLedger() {
             className="accent-accent w-full"
             aria-label="Cost of a failing run relative to a passing run"
           />
-          <span className="mt-1 block text-[11px] opacity-70">
+          <span className="mt-1 block text-xs opacity-70">
             1.00× means failures are as cheap as successes
           </span>
         </label>
@@ -144,7 +144,7 @@ export default function StepLedger() {
             className="accent-accent w-full"
             aria-label="Fraction of a failing run's length completed before a checkpoint stops it"
           />
-          <span className="mt-1 block text-[11px] opacity-70">
+          <span className="mt-1 block text-xs opacity-70">
             100% is today: no checkpoint, no abort
           </span>
         </label>
@@ -175,7 +175,7 @@ export default function StepLedger() {
       </div>
 
       <div className="mt-4">
-        <div className="mb-1 flex justify-between text-[11px] text-text-secondary">
+        <div className="mb-1 flex justify-between text-xs text-text-secondary">
           <span>passing runs {passPct.toFixed(0)}%</span>
           <span>non-passing runs {failPct.toFixed(0)}%</span>
         </div>

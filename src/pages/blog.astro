@@ -189,16 +189,7 @@ const archiveSpan =
     </PageMasthead>
   </div>
 
-  <section class="writing-index" id="archive" aria-labelledby="archive-heading">
-    <h2 id="archive-heading" class="sr-only">All writing</h2>
-    <BlogFilter posts={postsForFilter} />
-    <p class="archive-route-links">
-      <a href="/services">Consulting services</a>
-      <a href="/projects">Case studies</a>
-      <a href="/resume">Résumé</a>
-    </p>
-  </section>
-  <section class="reading-paths" aria-labelledby="reading-paths-heading">
+  <section class="reading-paths" data-archive-intro aria-labelledby="reading-paths-heading">
     <h2 id="reading-paths-heading" class="reading-paths__heading">Not sure where to start? Follow a path.</h2>
     <div class="reading-paths__routes">
       {readingPaths.map((path) => (
@@ -221,6 +212,16 @@ const archiveSpan =
         </article>
       ))}
     </div>
+  </section>
+
+  <section class="writing-index" id="archive" aria-labelledby="archive-heading">
+    <h2 id="archive-heading" class="sr-only">All writing</h2>
+    <BlogFilter posts={postsForFilter} />
+    <p class="archive-route-links">
+      <a href="/services">Consulting services</a>
+      <a href="/projects">Case studies</a>
+      <a href="/resume">Résumé</a>
+    </p>
   </section>
 
   <div class="writing-most-read">
@@ -359,13 +360,14 @@ const archiveSpan =
 
 
 
-  .reading-paths,
   .newsletter {
     padding-block: clamp(2.5rem, 6vw, 5rem);
   }
 
-  /* The archive is the first screen: the masthead above it is compact, so the list
-     starts right under the filter instead of under a section heading. */
+  .reading-paths {
+    padding-block: clamp(1.25rem, 3vw, 2rem) 1rem;
+  }
+
   .writing-index {
     padding-block: 1.25rem clamp(2.5rem, 6vw, 5rem);
   }
@@ -374,9 +376,9 @@ const archiveSpan =
 
 
   .reading-paths__heading {
-    margin: 0 0 1.5rem;
+    margin: 0 0 1rem;
     color: var(--color-text-primary);
-    font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
     line-height: 1.2;
     letter-spacing: -0.01em;
     text-wrap: balance;
@@ -420,7 +422,7 @@ const archiveSpan =
   .reading-path-step__label,
   .reading-path-step__meta {
     color: var(--color-text-secondary);
-    font-size: 0.8rem;
+    font-size: var(--text-xs);
     line-height: 1.4;
   }
 
@@ -451,9 +453,18 @@ const archiveSpan =
     outline-offset: 2px;
   }
 
+  /* Below desktop the paths swipe sideways, so they do not push the archive down three times over. */
   @media (max-width: 860px) {
     .reading-paths__routes {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(3, min(20rem, 82%));
+      padding-bottom: 0.5rem;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin;
+    }
+
+    .reading-path-record {
+      scroll-snap-align: start;
     }
   }
 
