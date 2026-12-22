@@ -108,7 +108,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
         message: cleanMessage,
       });
     } catch (err) {
-      captureException(new Error('Contact delivery failed.'));
+      captureException(new Error('Contact delivery failed.', { cause: err }));
       console.error(
         '[contact] Resend request failed:',
         err instanceof Error ? err.name : 'UnknownError',
@@ -119,7 +119,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     runInBackground(locals, recordConversion(reactionRedis, 'contact_sent'));
     return json({ ok: true });
   } catch (err) {
-    captureException(new Error('Contact request failed.'));
+    captureException(new Error('Contact request failed.', { cause: err }));
     console.error('[contact] unhandled:', err instanceof Error ? err.name : 'UnknownError');
     return json({ error: 'Unexpected server error.' }, 500);
   }

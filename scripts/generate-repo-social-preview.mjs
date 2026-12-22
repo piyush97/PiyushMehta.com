@@ -24,8 +24,8 @@ const H = 640;
 // same approach as src/utils/social-card-renderer.ts.
 const moduleDir = dirname(fileURLToPath(import.meta.url));
 const FONT_PATH = [
-  join(moduleDir, '..', 'InterVariable.ttf'),
-  resolve(process.cwd(), 'InterVariable.ttf'),
+  join(moduleDir, '..', 'src', 'assets', 'fonts', 'InterVariable.ttf'),
+  resolve(process.cwd(), 'src', 'assets', 'fonts', 'InterVariable.ttf'),
 ].find((candidate) => existsSync(candidate));
 
 if (!FONT_PATH) {

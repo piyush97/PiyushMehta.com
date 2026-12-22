@@ -38,6 +38,9 @@ step('Type generation', 'bunx varlock codegen');
 //    build always uses data that matches the published MDX.
 step('Content artifacts', 'node scripts/prepare-content.mjs');
 
+// 2b. Keep public/_headers CSP lines synced with src/utils/csp-policy.mjs
+step('Sync CSP headers', 'node scripts/sync-headers.mjs');
+
 // 3. Blog images live only in public/blog/; fail on relative, missing, or oversized references.
 step('Blog image references', 'node scripts/verify-blog-images.mjs');
 

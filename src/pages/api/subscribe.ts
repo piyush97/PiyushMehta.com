@@ -110,7 +110,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         buildConfirmEmail({ fromAddress, email: cleanEmail, confirmUrl: confirmUrl.toString() }),
       );
     } catch (err) {
-      captureException(new Error('Subscribe confirmation delivery failed.'));
+      captureException(new Error('Subscribe confirmation delivery failed.', { cause: err }));
       console.error(
         '[subscribe] Resend request failed:',
         err instanceof Error ? err.name : 'UnknownError',
@@ -121,7 +121,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     // Same answer whether or not the address is already subscribed.
     return json({ ok: true });
   } catch (err) {
-    captureException(new Error('Subscribe request failed.'));
+    captureException(new Error('Subscribe request failed.', { cause: err }));
     console.error('[subscribe] unhandled:', err instanceof Error ? err.name : 'UnknownError');
     return json({ error: 'Unexpected server error.' }, 500);
   }
