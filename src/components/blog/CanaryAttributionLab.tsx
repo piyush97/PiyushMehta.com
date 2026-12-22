@@ -139,9 +139,7 @@ export default function CanaryAttributionLab() {
           <span className="text-text-secondary">→</span>
           <span className="rounded border border-card-border px-1.5 py-0.5">gateway</span>
           <span className="text-text-secondary">→</span>
-          <span className="rounded border border-accent/45 px-1.5 py-0.5">
-            provider A (logs)
-          </span>
+          <span className="rounded border border-accent/45 px-1.5 py-0.5">provider A (logs)</span>
           <span className="text-text-secondary">→</span>
           <span className="rounded border border-danger/45 px-1.5 py-0.5">
             upstream (undisclosed)

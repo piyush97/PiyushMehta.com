@@ -20,14 +20,15 @@ export const ASTRO_CSP_DIRECTIVES = [
 export const ASTRO_SCRIPT_RESOURCES = ["'self'", 'https://challenges.cloudflare.com'];
 export const ASTRO_STYLE_RESOURCES = ["'self'", "'unsafe-inline'"];
 
-export const HTTP_CSP_POLICY = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com`,
-  `style-src ${ASTRO_STYLE_RESOURCES.join(' ')}`,
-  ...ASTRO_CSP_DIRECTIVES.slice(1),
-  "frame-ancestors 'none'",
-  'upgrade-insecure-requests',
-].join('; ') + ';';
+export const HTTP_CSP_POLICY =
+  [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com`,
+    `style-src ${ASTRO_STYLE_RESOURCES.join(' ')}`,
+    ...ASTRO_CSP_DIRECTIVES.slice(1),
+    "frame-ancestors 'none'",
+    'upgrade-insecure-requests',
+  ].join('; ') + ';';
 
 export const EMBED_HTTP_CSP_POLICY = HTTP_CSP_POLICY.replace(
   "frame-ancestors 'none'",

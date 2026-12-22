@@ -8,7 +8,11 @@ import varlock from '@varlock/astro-integration';
 import { visit } from 'unist-util-visit';
 import { defineConfig } from 'astro/config';
 import { rehypeArticleChrome } from './src/utils/rehype-article-chrome.mjs';
-import { ASTRO_CSP_DIRECTIVES, ASTRO_SCRIPT_RESOURCES, ASTRO_STYLE_RESOURCES } from './src/utils/csp-policy.mjs';
+import {
+  ASTRO_CSP_DIRECTIVES,
+  ASTRO_SCRIPT_RESOURCES,
+  ASTRO_STYLE_RESOURCES,
+} from './src/utils/csp-policy.mjs';
 
 const isProductionBuild = process.env.NODE_ENV === 'production';
 const hasSentryAuth = Boolean(process.env.SENTRY_AUTH_TOKEN);

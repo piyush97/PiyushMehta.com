@@ -168,7 +168,6 @@ const initReveal = (reducedMotion: boolean, state: MotionState): void => {
   });
 };
 
-
 export const initSiteMotion = (): void => {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = getMotionState();

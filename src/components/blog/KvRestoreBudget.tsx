@@ -309,10 +309,7 @@ export default function KvRestoreBudget() {
             />
           </div>
         </div>
-        <p
-          className={restoreWins ? 'text-xs text-info' : 'text-xs text-accent'}
-          role="status"
-        >
+        <p className={restoreWins ? 'text-xs text-info' : 'text-xs text-accent'} role="status">
           {verdict}. Tiers win while bytes/token stays under{' '}
           <span className="font-mono">{thresholdKiB.toFixed(0)} KiB</span> at this prefill rate.
         </p>
