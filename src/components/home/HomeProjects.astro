@@ -1,0 +1,184 @@
+---
+export interface SelectedProject {
+  title: string;
+  summary: string;
+  detail: string;
+  caseHref: string;
+  links?: { label: string; href: string }[];
+}
+
+interface Props {
+  projects: SelectedProject[];
+  labCount: number;
+}
+
+const { projects, labCount } = Astro.props;
+---
+
+<section class="home-section" aria-labelledby="work-title">
+  <header class="home-section__head">
+    <h2 id="work-title">Selected work</h2>
+    <div class="home-section__head-links">
+      <a href="/projects">All projects</a>
+      <a href="/lab">Interactive lab ({labCount})</a>
+    </div>
+  </header>
+
+  <ul class="project-list">
+    {
+      projects.map((project) => (
+        <li class="project-item">
+          <div class="project-item__main">
+            <h3>
+              <a href={project.caseHref}>{project.title}</a>
+            </h3>
+            <p class="project-item__summary">{project.summary}</p>
+            <p class="project-item__detail">{project.detail}</p>
+          </div>
+          <div class="project-item__links">
+            <a class="project-item__primary" href={project.caseHref}>Case study</a>
+            {project.links?.map((link) => (
+              <a
+                href={link.href}
+                target={link.href.startsWith('http') ? '_blank' : undefined}
+                rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              >
+                {link.label}
+                {link.href.startsWith('http') && <span aria-hidden="true"> ↗</span>}
+              </a>
+            ))}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .home-section {
+    width: min(var(--ledger-shell, 1120px), calc(100% - clamp(2rem, 5vw, 3rem)));
+    margin-inline: auto;
+    padding-block: clamp(2.5rem, 5vw, 3.75rem);
+    border-top: 1px solid var(--color-card-border);
+  }
+
+  .home-section__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .home-section__head h2 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .home-section__head-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+  }
+
+  .home-section__head-links a {
+    color: var(--color-accent);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .home-section__head-links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .project-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .project-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 1.35rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 8px;
+    background: var(--color-surface-raised);
+  }
+
+  .project-item h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .project-item h3 a {
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+
+  .project-item h3 a:hover {
+    color: var(--color-accent);
+  }
+
+  .project-item__summary {
+    margin: 0.5rem 0 0;
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .project-item__detail {
+    margin: 0.65rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .project-item__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-card-border);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .project-item__primary {
+    color: var(--color-accent);
+  }
+
+  .project-item__links a {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+  }
+
+  .project-item__links a.project-item__primary {
+    color: var(--color-accent);
+  }
+
+  .project-item__links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 860px) {
+    .project-list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

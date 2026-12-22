@@ -102,36 +102,9 @@ const googleSiteVerification = ENV.GOOGLE_SITE_VERIFICATION?.trim();
     <Footer compact={compactFooter} />
     <script>
       import { initConversionBeacon } from '../scripts/conversions';
+      import { initSiteMotion } from '../scripts/site-motion';
       initConversionBeacon();
-    </script>
-    <script>
-      // Defer all motion/interaction logic until the browser is idle.
-      // The reveal, parallax, and hero typography work is non-critical for
-      // FCP/LCP — only the theme + route direction touch initial paint.
-      import('../scripts/site-motion').then(({ initSiteMotion }) => {
-        // Astro fires astro:page-load on first load too, and the import may resolve before or
-        // after it. ClientRouter swaps <body> on every navigation, so init once per body.
-        let initializedBody: HTMLElement | null = null;
-        const runWhenIdle = () => {
-          if (document.body === initializedBody) return;
-          initializedBody = document.body;
-          const idle = (window as unknown as {
-            requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void;
-          }).requestIdleCallback;
-          if (typeof idle === 'function') {
-            idle(initSiteMotion, { timeout: 2000 });
-          } else {
-            window.setTimeout(initSiteMotion, 1500);
-          }
-        };
-
-        document.addEventListener('astro:page-load', runWhenIdle);
-        if (document.readyState !== 'loading') {
-          runWhenIdle();
-        } else {
-          document.addEventListener('DOMContentLoaded', runWhenIdle, { once: true });
-        }
-      });
+      initSiteMotion();
     </script>
   </body>
 </html>

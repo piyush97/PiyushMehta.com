@@ -2,33 +2,6 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test.describe('portfolio high-leverage upgrades', () => {
-  test('hero proof switcher works via keyboard and homepage embeds live AgentGate simulator', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/', { waitUntil: 'networkidle' });
-
-    const evidence = page.locator('[data-home-section="evidence"]');
-    const firstTab = evidence.getByRole('tab', { name: /01 Understory/ });
-    await firstTab.focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(evidence.getByRole('tab', { name: /02 agentgate/ })).toBeFocused();
-    await expect(evidence.getByRole('heading', { name: 'agentgate' })).toBeVisible();
-
-    await page.keyboard.press('End');
-    await expect(evidence.getByRole('tab', { name: /03 Enterprise AI/ })).toBeFocused();
-    await expect(evidence.getByRole('heading', { name: 'Enterprise AI Workflows' })).toBeVisible();
-
-    const sandbox = page.locator('[data-home-lab-sandbox]');
-    await expect(sandbox).toBeVisible();
-    await sandbox.getByRole('button', { name: 'Weakened auth test' }).click();
-    await expect(sandbox.locator('[data-verdict]')).toContainText('Blocked by Test integrity');
-
-    const integrityCheckbox = sandbox.locator('[data-check="integrity"] input[type="checkbox"]');
-    await integrityCheckbox.uncheck();
-    await expect(sandbox.locator('[data-verdict]')).toContainText('Merged with a vulnerability');
-  });
-
   test('/lab filters simulators by topic and renders schematic previews', async ({ page }) => {
     await page.goto('/lab', { waitUntil: 'networkidle' });
 

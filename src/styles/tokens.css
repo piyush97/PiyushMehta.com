@@ -1,6 +1,4 @@
-/* Self-hosted Mulish (the open successor to Muli, which is what DESIGN.md names).
-   Without this the stack silently fell back to DejaVu/SF/Arial, so headline
-   metrics changed per OS. */
+/* Self-hosted Mulish (open successor to Muli) + Source Code Pro */
 @font-face {
   font-family: 'Muli';
   font-style: normal;
@@ -23,93 +21,56 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* ─── Design Tokens (migrated from tailwind.config.mjs) ─── */
 @theme {
   --font-sans:
-    Muli, 'San Francisco', 'SF Pro Text', -apple-system, system-ui, BlinkMacSystemFont, Roboto,
-    'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
+    Muli, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-serif: Georgia, serif;
-  --font-mono:
-    'Source Code Pro', 'Fira Code', 'Fira Mono', 'Roboto Mono', 'Lucida Console', Monaco, monospace;
+  --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* 13px floor for UI text. Nothing readable is set smaller; use 0.875rem or more for sentences. */
+  /* 13px floor for UI text */
   --text-xs: 0.8125rem;
 
-  --color-black: #000;
-  --color-white: #fff;
-  --color-gray-100: #f8f9fa;
-  --color-gray-200: #e9ecef;
-  --color-gray-300: #dee2e6;
-  --color-gray-400: #ced4da;
-  --color-gray-500: #adb5bd;
-  --color-gray-600: #6c757d;
-  --color-gray-700: #495057;
-  --color-gray-800: #343a40;
-  --color-gray-900: #212529;
-
-  --color-lighter: var(--color-lighter);
-  --color-light-100: var(--color-light-100);
-  --color-light-200: var(--color-light-200);
-  --color-light-300: var(--color-light-300);
-  --color-light-400: var(--color-light-400);
-  --color-light-500: var(--color-light-500);
-  --color-light-600: var(--color-light-600);
-  --color-light-700: var(--color-light-700);
-  --color-light-800: var(--color-light-800);
-  --color-light-900: var(--color-light-900);
-  --color-light-950: var(--color-light-950);
-  --color-darker: var(--color-darker);
-  --color-dark: var(--color-darker);
-  --color-accent: var(--color-accent);
-  /* Text on an accent fill: ink in dark (11.5:1), paper in light (7.2:1). Never text-white. */
-  --color-accent-foreground: var(--color-accent-foreground);
-  --color-accent-light: var(--color-light-300);
-  --color-surface-primary: var(--color-bg);
-  --color-surface-secondary: var(--color-surface-raised, var(--color-light-800));
-  --color-surface-tertiary: var(--color-surface-100, var(--color-light-700));
-  --color-surface-100: var(--color-surface-100);
-  --color-surface-200: var(--color-surface-200);
-  --color-text-primary: var(--color-text-primary);
-  --color-text-secondary: var(--color-text-secondary);
-  --color-text-tertiary: var(--color-text-tertiary);
-  --color-border: var(--color-card-border);
+  /* Semantic palette mapped to themes.css */
   --color-bg: var(--color-bg);
   --color-bg-secondary: var(--color-bg-secondary);
+  --color-surface-primary: var(--color-bg);
+  --color-surface-secondary: var(--color-surface-raised);
+  --color-surface-tertiary: var(--color-surface-2);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-surface-2: var(--color-surface-2);
+  --color-surface-sunken: var(--color-surface-sunken);
+  --color-surface-100: var(--color-surface-raised);
+  --color-surface-200: var(--color-surface-raised);
+
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-tertiary: var(--color-text-muted);
+  --color-text-muted: var(--color-text-muted);
+
+  --color-accent: var(--color-accent);
+  --color-accent-foreground: var(--color-accent-foreground);
   --color-accent-darker: var(--color-accent-darker);
+
+  --color-border: var(--color-card-border);
+  --color-card-border: var(--color-card-border);
+  --color-card-border-hover: var(--color-card-border-hover);
+  --color-input-border: var(--color-input-border);
+  --color-navbar-bg: var(--color-navbar-bg);
+
   --color-danger: var(--color-danger);
   --color-success: var(--color-success);
   --color-info: var(--color-info);
   --color-success-tint: var(--color-success-tint);
   --color-danger-tint: var(--color-danger-tint);
   --color-info-tint: var(--color-info-tint);
-  --color-surface-raised: var(--color-surface-raised);
-  --color-surface-2: var(--color-surface-2);
-  --color-surface-sunken: var(--color-surface-sunken);
-  --color-card-border: var(--color-card-border);
-  --color-input-border: var(--color-input-border);
-  --color-card-border-hover: var(--color-card-border-hover);
-  --color-card-gradient-light: var(--color-card-gradient-light);
-  --color-card-gradient-dark: var(--color-card-gradient-dark);
-  --color-navbar-bg: var(--color-navbar-bg);
-  --color-shadow: var(--color-shadow);
-  --color-shadow-dark: var(--color-shadow-dark);
 
   --max-width-container-base: 784px;
-  --max-width-container-lg: 1200px;
+  --max-width-container-lg: 1120px;
   --spacing-container-padding: 1rem;
-  --shadow-soft: 0 2px 6px 0 rgba(0, 0, 0, 0.1);
-  --shadow-card: none;
-  --animate-star-move: star-move 500ms infinite alternate-reverse;
-  --transition-duration-base: 200ms;
-  --transition-timing-function-base: ease-in-out;
+  --transition-duration-base: 180ms;
+  --transition-timing-function-base: ease-out;
   --list-style-type-circle: circle;
   --list-style-type-square: square;
   --list-style-type-lower-alpha: lower-alpha;
   --list-style-type-lower-roman: lower-roman;
-}
-
-@keyframes star-move {
-  to {
-    transform: scale(1.2);
-  }
 }

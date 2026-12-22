@@ -283,7 +283,7 @@ test.describe('Frontend & UI/UX overhaul', () => {
     }
   });
 
-  for (const route of ['/resume', '/services', '/uses', '/react-developer', '/about', '/search']) {
+  for (const route of ['/resume', '/services', '/uses', '/about', '/search']) {
     test(`${route} passes axe in both themes`, async ({ page }) => {
       for (const theme of ['professional-dark', 'professional-light']) {
         await page.addInitScript((t) => localStorage.setItem('theme', t), theme);

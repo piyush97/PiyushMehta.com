@@ -5,12 +5,18 @@
 @import './prose.css';
 @import './transitions.css';
 
-/* Status surfaces are derived from the status colours, never new primitives.
-   Pair with border-<status>/45 and text in ink or the status colour. */
+/* Status surfaces derived from status colours */
 :root {
   --color-success-tint: color-mix(in srgb, var(--color-success) 14%, var(--color-surface-raised));
   --color-danger-tint: color-mix(in srgb, var(--color-danger) 14%, var(--color-surface-raised));
   --color-info-tint: color-mix(in srgb, var(--color-info) 14%, var(--color-surface-raised));
+  --color-danger-surface: color-mix(in srgb, var(--color-danger) 10%, transparent);
+
+  /* Shared layout geometry */
+  --ledger-shell: 1120px;
+  --ledger-gutter: clamp(1rem, 4vw, 3rem);
+  --ledger-section-space: clamp(3rem, 7vw, 5.5rem);
+  --ledger-record-space: clamp(1.5rem, 3vw, 2.25rem);
 }
 
 body {
@@ -24,8 +30,8 @@ main {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(var(--color-accent-rgb), 0.8);
-  outline-offset: 4px;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 .skip-to-main {
@@ -53,15 +59,14 @@ main {
   justify-content: center;
   gap: 0.5rem;
   border-radius: 0.375rem;
-  padding: 0.78rem 1.05rem;
-  font-weight: 800;
-  line-height: 1.1;
+  padding: 0.7rem 1.15rem;
+  font-weight: 700;
+  line-height: 1.15;
   text-decoration: none;
   transition:
-    transform 160ms ease,
-    border-color 160ms ease,
-    background-color 160ms ease,
-    color 160ms ease;
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .btn-primary {
@@ -71,8 +76,8 @@ main {
 }
 
 .btn-primary:hover {
-  transform: translateY(-1px);
-  background: color-mix(in srgb, var(--color-accent) 88%, white);
+  background: var(--color-accent-darker);
+  border-color: var(--color-accent-darker);
   color: var(--color-accent-foreground);
 }
 
@@ -83,9 +88,7 @@ main {
 }
 
 .btn-secondary:hover {
-  transform: translateY(-1px);
-  border-color: rgba(var(--color-accent-rgb), 0.55);
-  background: var(--color-bg);
+  border-color: var(--color-accent);
   color: var(--color-accent);
 }
 
@@ -109,52 +112,20 @@ main {
   min-height: 2.75rem;
   align-items: center;
 }
-/* Global custom scrollbar styles */
-:root {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-accent) var(--color-bg-secondary);
-}
 
-@supports not (scrollbar-color: auto) {
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: var(--color-bg-secondary);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background-color: var(--color-accent);
-    border-radius: 10px;
-    border: 2px solid transparent;
-    background-clip: content-box;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-accent-darker, var(--color-accent));
-  }
-
-  ::-webkit-scrollbar-corner {
-    background: var(--color-bg-secondary);
-  }
-}
-
-/* Fallback image styles for GitHub projects */
 .fallback-image {
   object-fit: contain !important;
   padding: 0.5rem;
-  background-color: var(--color-light-900);
+  background-color: var(--color-surface-raised);
 }
 
-/* Global Styles */
 @layer base {
   html {
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    line-height: 1.4;
+    line-height: 1.5;
     -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+    scroll-behavior: smooth;
   }
 
   body {
@@ -164,16 +135,12 @@ main {
   }
 
   ::selection {
-    background: rgba(var(--color-accent-rgb), 0.28);
+    background: rgba(var(--color-accent-rgb), 0.24);
     color: var(--color-text-primary);
   }
 
   * {
     box-sizing: border-box;
-  }
-
-  *:focus {
-    outline-color: var(--color-accent);
   }
 
   button {
@@ -190,7 +157,6 @@ main {
     appearance: none;
   }
 
-  /* Headings */
   h1,
   h2,
   h3,
@@ -218,7 +184,6 @@ main {
     @apply text-xl md:text-2xl;
   }
 
-  /* Lists */
   ul,
   ol {
     @apply pl-6;
@@ -227,10 +192,11 @@ main {
   li {
     @apply mb-2;
   }
-  /* Code blocks — the inline code chip is set in src/styles/prose.css. */
+
   pre {
     @apply bg-surface-sunken border border-card-border rounded-lg p-4 overflow-x-auto;
   }
+
   hr {
     border: 0;
     height: 1px;
@@ -238,25 +204,22 @@ main {
     margin: 1.5rem 0;
   }
 
-  /* Images */
   img {
     @apply max-w-full h-auto rounded-lg;
   }
 
-  /* Blockquotes */
   blockquote {
     @apply border border-accent/40 px-4 italic text-text-secondary my-4 rounded-lg;
   }
 }
 
-/* Component Styles */
 @layer components {
-  /* Card Component */
   .card {
     background: var(--color-surface-raised);
     @apply border border-card-border rounded-lg p-6;
-    transition: border-color 200ms ease;
+    transition: border-color 180ms ease;
   }
+
   .card:hover {
     @apply border-card-border-hover;
   }
@@ -282,7 +245,6 @@ main {
     @apply list-none p-0 relative pl-5;
   }
 
-  /* Container Component */
   .container-lg {
     @apply max-w-container-lg px-4 mx-auto;
   }
@@ -292,26 +254,21 @@ main {
     padding: 4rem 1rem;
   }
 
-  /* Keyboard shortcuts styling */
   kbd {
-    font-family:
-      ui-monospace, SFMono-Regular, 'SF Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-family: var(--font-mono);
     font-weight: 500;
     letter-spacing: 0.025em;
   }
 
-  /* Button styles */
   .btn {
     padding: 0.5rem 1rem;
     border-radius: 0.375rem;
-    font-weight: 500;
+    font-weight: 600;
     transition:
-      background-color 200ms ease-in-out,
-      color 200ms ease-in-out,
-      border-color 200ms ease-in-out;
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease;
   }
-
-  /* .btn-primary / .btn-secondary live un-layered near the top of this file. */
 
   .btn-ghost {
     display: inline-flex;
@@ -320,8 +277,8 @@ main {
     color: var(--color-text-secondary);
     border-radius: 0.5rem;
     transition:
-      background-color 200ms ease-in-out,
-      color 200ms ease-in-out;
+      background-color 160ms ease,
+      color 160ms ease;
   }
 
   .btn-ghost:hover {
@@ -329,11 +286,10 @@ main {
     background: var(--color-surface-raised);
   }
 
-  /* Tag styles */
   .tag {
     display: inline-flex;
     align-items: center;
-    padding: 0.25rem 0.75rem;
+    padding: 0.25rem 0.7rem;
     border-radius: 9999px;
     font-size: 0.875rem;
     font-weight: 500;
@@ -341,22 +297,21 @@ main {
     color: var(--color-accent);
     border: 1px solid rgba(var(--color-accent-rgb), 0.25);
     transition:
-      background-color 200ms ease-in-out,
-      border-color 200ms ease-in-out;
+      background-color 160ms ease,
+      border-color 160ms ease;
   }
 
   .tag:hover {
-    background: rgba(var(--color-accent-rgb), 0.2);
+    background: rgba(var(--color-accent-rgb), 0.18);
   }
 
-  /* Blog post content */
   .prose {
     max-width: none;
   }
 
   .prose p {
     margin-bottom: 1rem;
-    line-height: 1.625;
+    line-height: 1.65;
   }
 
   .prose a {
@@ -365,49 +320,25 @@ main {
   }
 
   .prose a:hover {
-    color: var(--color-accent);
     opacity: 0.8;
   }
 }
 
-/* Custom utility classes */
 @layer utilities {
   .text-accent {
     color: var(--color-accent);
   }
 
   .bg-card {
-    background-color: var(--color-light-900);
+    background-color: var(--color-surface-raised);
   }
 
   .border-border {
     border-color: var(--color-card-border);
   }
 
-  /* Enhanced responsive utilities */
-  /* Responsive text sizes */
-  /* Responsive spacing */
-  /* Responsive grid layouts */
-  /* Mobile-first button improvements */
-  /* Enhanced focus states for accessibility */
-
-  /* Smooth scrolling for anchor links */
-  html {
-    scroll-behavior: smooth;
-  }
-
-  /* Hide scrollbar but keep functionality */
   .scrollbar-hidden::-webkit-scrollbar {
     display: none;
-  }
-
-  /* Shared public-surface tokens */
-  :root {
-    --ledger-shell: 1120px;
-    --ledger-gutter: clamp(1rem, 4vw, 3rem);
-    --ledger-section-space: clamp(3.5rem, 8vw, 7rem);
-    --ledger-record-space: clamp(1.5rem, 3vw, 2.5rem);
-    --color-danger-surface: color-mix(in srgb, var(--color-danger) 10%, transparent);
   }
 
   section[id] {
@@ -421,34 +352,8 @@ main {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .editorial-article-row,
-    .editorial-header__actions svg,
-    .featured-record__link svg,
-    .reading-path-record h4 a,
-    .case-record__links svg,
-    .channel-record svg,
-    .related-post-card__action svg {
-      transition: none;
-    }
-  }
-
-  :root.professional-light .btn-primary,
-  :root.light .btn-primary,
-  :root.professional-light .skip-to-main,
-  :root.light .skip-to-main {
-    color: var(--color-accent-foreground);
-  }
-
-  :root.professional-light .btn-primary:hover,
-  :root.light .btn-primary:hover {
-    background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text-primary));
-    color: var(--color-accent-foreground);
-  }
 }
 
-/* NativeModal (article demo details): scroll stays inside the dialog. */
 .native-modal {
   border: 1px solid var(--color-card-border);
   color: var(--color-text-primary);

@@ -10,6 +10,7 @@ import SeriesRail from '../../components/SeriesRail.astro';
 import Layout from '../../layouts/Layout.astro';
 import { generateCanonicalUrl } from '../../utils/og-generator';
 import { selectBlogRecommendations, toBlogPostSlug } from '../../utils/blog-recommendations';
+import { estimateReadingTime, formatArticleDate, toPostSlug } from '../../utils/published-posts';
 import { getSeriesContext } from '../../utils/series';
 import { createSocialCardMetadata } from '../../utils/social-card';
 import { getSocialCardManifest } from '../../utils/social-card-manifest';
@@ -18,7 +19,6 @@ export const prerender = true;
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
-  const toPostSlug = (id: string) => id.replace(/\/index$/, '').replace(/\.(md|mdx)$/, '');
   return posts.map((post) => ({
     params: { slug: toPostSlug(post.id) },
     props: { post },
@@ -27,7 +27,7 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const currentSlug = Astro.params.slug ?? post.id.replace(/\/index$/, '').replace(/\.(md|mdx)$/, '');
+const currentSlug = Astro.params.slug ?? toPostSlug(post.id);
 const postBody = post.body ?? '';
 const { Content, headings } = await render(post);
 const tableOfContentsHeadings = headings.filter(({ depth }) => depth === 2 || depth === 3);
@@ -50,23 +50,15 @@ const nextBest = nextBestRecommendation
       title: nextBestRecommendation.entry.data.title,
       description: nextBestRecommendation.entry.data.description,
       date: nextBestRecommendation.entry.data.date,
-      readingTime: Math.ceil((nextBestRecommendation.entry.body ?? '').trim().split(/\s+/).length / 200),
+      readingTime: estimateReadingTime(nextBestRecommendation.entry.body),
       matchingTags: nextBestRecommendation.matchingTags,
       similarity: nextBestRecommendation.similarity,
     }
   : undefined;
 
-// Calculate reading time (rough estimate)
-const readingTime = Math.ceil(postBody.split(' ').length / 200);
+const readingTime = estimateReadingTime(postBody);
 const displayDate = updatedDate || date;
 const dateLabel = updatedDate ? 'Updated' : 'Published';
-const formatArticleDate = (value: Date) =>
-  value.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
 
 const baseUrl = import.meta.env.DEV ? Astro.url.origin : Astro.site?.toString() || 'https://piyushmehta.com';
 const socialImage = createSocialCardMetadata({
@@ -95,7 +87,7 @@ const articleSchema = {
   dateModified: (updatedDate || date).toISOString(),
   url: canonicalUrl,
   keywords: typedTags.join(', '),
-  wordCount: postBody.split(' ').length,
+  wordCount: postBody.trim().split(/\s+/).filter(Boolean).length,
   timeRequired: `PT${readingTime}M`,
   inLanguage: 'en-US',
   isAccessibleForFree: true,
@@ -623,57 +615,44 @@ const articleSchema = {
     white-space: pre;
   }
 
-  .blog-post-content :global(pre code span[style*='#768390']) {
-    color: #a8b2c0 !important;
-  }
-
-  :global(:root.professional-light) .blog-post-content :global(.code-block),
-  :global(:root.light) .blog-post-content :global(.code-block) {
+  :global(:root[data-theme='light']) .blog-post-content :global(.code-block) {
     background: var(--color-surface-raised);
   }
 
-  :global(:root.professional-light) .blog-post-content :global(.code-block__bar),
-  :global(:root.light) .blog-post-content :global(.code-block__bar) {
+  :global(:root[data-theme='light']) .blog-post-content :global(.code-block__bar) {
     background: var(--color-surface-2);
   }
 
-  :global(:root.professional-light) .blog-post-content :global(pre.astro-code),
-  :global(:root.light) .blog-post-content :global(pre.astro-code) {
-    background-color: var(--color-surface-raised) !important;
-    color: var(--shiki-light) !important;
+  :global(:root[data-theme='light']) .blog-post-content :global(pre.astro-code),
+  :global(:root[data-theme='light']) .blog-post-content :global(pre.astro-code span) {
+    color: var(--shiki-light);
+    background-color: transparent;
   }
 
-  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span),
-  :global(:root.light) .blog-post-content :global(pre.astro-code span) {
-    color: var(--shiki-light) !important;
+  :global(:root[data-theme='dark']) .blog-post-content :global(pre.astro-code),
+  :global(:root[data-theme='dark']) .blog-post-content :global(pre.astro-code span) {
+    color: var(--shiki-dark);
+    background-color: transparent;
   }
 
-  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#6A737D']),
-  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#6A737D']),
-  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#6a737d']),
-  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#6a737d']) {
-    color: #57606a !important;
+  :global(:root[data-theme='light']) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#6a737d' i]) {
+    color: #57606a;
   }
 
-  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#D73A49']),
-  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#D73A49']),
-  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#d73a49']),
-  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#d73a49']) {
-    color: #b91c1c !important;
+  :global(:root[data-theme='light']) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#d73a49' i]) {
+    color: #b91c1c;
   }
 
-  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#E36209']),
-  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#E36209']),
-  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#e36209']),
-  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#e36209']) {
-    color: #9a3412 !important;
+  :global(:root[data-theme='light']) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#e36209' i]) {
+    color: #9a3412;
   }
 
-  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#22863A']),
-  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#22863A']),
-  :global(:root.professional-light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#22863a']),
-  :global(:root.light) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#22863a']) {
-    color: #166534 !important;
+  :global(:root[data-theme='light']) .blog-post-content :global(pre.astro-code span[style*='--shiki-light:#22863a' i]) {
+    color: #166534;
+  }
+
+  :global(:root[data-theme='dark']) .blog-post-content :global(pre.astro-code span[style*='--shiki-dark:#768390' i]) {
+    color: #a8b2c0;
   }
 
   .blog-post-content :global(:is(h2, h3)[id]) {

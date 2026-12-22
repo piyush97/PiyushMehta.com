@@ -275,22 +275,10 @@ const commentId = `giscus-${Math.random().toString(36).slice(2, 11)}`;
     }
 
     private getCurrentTheme(): string {
-      // Map site themes to Giscus themes
-      const themeMap: Record<string, string> = {
-        'professional-light': 'light',
-        'professional-dark': 'dark',
-        'minimalist': 'light',
-        'retro-tech': 'dark_dimmed',
-        'high-contrast': 'dark',
-        'custom-theme': 'preferred_color_scheme'
-      };
-
-      const root = document.documentElement;
-      const currentSiteTheme = Object.keys(themeMap).find(theme => 
-        root.classList.contains(theme)
-      );
-
-      return currentSiteTheme ? themeMap[currentSiteTheme] : 'preferred_color_scheme';
+      const theme = document.documentElement.dataset.theme;
+      if (theme === 'light') return 'light';
+      if (theme === 'dark') return 'dark_dimmed';
+      return 'preferred_color_scheme';
     }
 
     private setupThemeListener() {
@@ -402,13 +390,8 @@ const commentId = `giscus-${Math.random().toString(36).slice(2, 11)}`;
     border-radius: 0.5rem;
   }
 
-  /* Theme-specific adjustments */
-  .professional-light .giscus-container {
-    --giscus-bg: #ffffff;
-  }
-
-  .professional-dark .giscus-container {
-    --giscus-bg: #1a1b26;
+  .giscus-container {
+    --giscus-bg: var(--color-surface-raised);
   }
 
   /* Mobile optimizations */

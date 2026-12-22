@@ -28,7 +28,7 @@ ogTheme: 'dark'
 draft: false
 ---
 
-import SystemComparison from '@/components/blog/SystemComparison.tsx';
+import SystemComparison from '@/components/blog/SystemComparison.astro';
 import SetupShowcase from '@/components/blog/SetupShowcase.tsx';
 
 ## From macOS to Arch Linux with Omarchy: A Developer's Journey to True Productivity
@@ -362,7 +362,7 @@ export const costData = {
   },
 };
 
-<SystemComparison macosData={costData.macosData} archData={costData.archData} client:visible />
+<SystemComparison macosData={costData.macosData} archData={costData.archData} />
 
 ### Total Cost of Ownership (3 years)
 

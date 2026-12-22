@@ -35,11 +35,11 @@ const { eyebrow = 'Currently building' } = Astro.props;
 
 <style>
   .understory-band {
-    --band-ink: var(--home-ink, var(--color-text-primary));
-    --band-muted: var(--home-muted, var(--color-text-secondary));
-    --band-rule: var(--home-rule, var(--color-card-border));
-    --band-accent: var(--home-wine, var(--color-accent));
-    width: var(--home-shell, min(1120px, calc(100% - clamp(2rem, 5vw, 3rem))));
+    --band-ink: var(--color-text-primary);
+    --band-muted: var(--color-text-secondary);
+    --band-rule: var(--color-card-border);
+    --band-accent: var(--color-accent);
+    width: min(var(--ledger-shell, 1120px), calc(100% - clamp(2rem, 5vw, 3rem)));
     margin-inline: auto;
     padding-block: clamp(3.25rem, 6vw, 5.25rem);
     border-top: 1px solid var(--band-rule);
