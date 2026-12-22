@@ -1,20 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-const METRICS = ['30%', '35–40%', '1,500+'];
-
 test.describe('site motion', () => {
-  test('home metrics show their authored values', async ({ page }) => {
-    // Given the homepage is opened
-    await page.goto('/', { waitUntil: 'networkidle' });
-
-    // Then each metric reads as written in the markup
-    await expect(page.locator('[data-home-section="metrics"] strong')).toHaveText(METRICS);
-  });
-
   test('only the clicked title morphs into the article h1', async ({ page }) => {
     // Given the blog index with motion initialized
     await page.goto('/blog/', { waitUntil: 'networkidle' });
-    await page.waitForFunction(() => Boolean(window.__portfolioMotionState));
     const row = page.locator('[data-post-card] h3 a').first();
     const href = await row.getAttribute('href');
     const slug = href!.replace(/^\/blog\//, '').replace(/\/$/, '');

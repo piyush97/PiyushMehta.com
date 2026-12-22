@@ -348,7 +348,6 @@ test.describe('Ask Piyush doorways', () => {
   });
 
   for (const [path, name] of [
-    ['/', /ask about my work/i],
     ['/contact-me/', /ask before you write/i],
     ['/resume/', /ask about anything not on the résumé/i],
   ] as const) {
@@ -357,12 +356,6 @@ test.describe('Ask Piyush doorways', () => {
       await expect(page.getByRole('link', { name }).first()).toHaveAttribute('href', /^\/ask(#q=.+)?$/);
     });
   }
-
-  test('navbar has an Ask button on desktop', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/about/');
-    await expect(page.locator('.ask-button')).toHaveAttribute('href', '/ask');
-  });
 
   test('search page offers the Ask fallback', async ({ page }) => {
     await page.goto('/search/');

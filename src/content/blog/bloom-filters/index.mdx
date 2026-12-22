@@ -14,7 +14,7 @@ image:
 ---
 
 import { BloomFilterDemo } from '../../../components/blog/BloomFilterDemo.tsx';
-import { TechComparison } from '../../../components/blog/TechComparison.tsx';
+import TechComparison from '../../../components/blog/TechComparison.astro';
 import { InteractiveQuiz } from '../../../components/blog/InteractiveQuiz.tsx';
 
 **Netflix can tell you if a movie exists in 0.1 seconds across 15,000 titles. Your computer takes 10 seconds to find one file on your desktop.**
@@ -101,7 +101,7 @@ Why is this useful? Because **false negatives are catastrophic, but false positi
 
 ## How Big Tech Uses This "Broken" System
 
-<TechComparison client:visible />
+<TechComparison />
 
 ### Netflix: Finding Your Next Binge
 

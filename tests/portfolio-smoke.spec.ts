@@ -10,7 +10,6 @@ const smokeRoutes = [
   '/services/',
   '/uses/',
   '/videos/',
-  '/react-developer/',
 ];
 
 test.describe('portfolio smoke', () => {
@@ -71,15 +70,12 @@ test.describe('portfolio smoke', () => {
 
     await expect(page.getByRole('heading', { name: /reliable web platforms and production AI tooling/i })).toBeVisible();
     await expect(
-      page.locator('[data-home-section="evidence"]').getByRole('heading', { level: 2, name: 'Understory' })
+      page.getByRole('region', { name: 'Selected work' }).getByRole('heading', { level: 3, name: 'Understory' })
     ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Recent writing' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Selected systems' })).toHaveCount(0);
 
-    const notebookSection = page.locator('section').filter({
-      has: page.getByRole('heading', { name: 'Recent writing' }),
-    });
-    const articles = notebookSection.locator('article');
+    const articles = page.getByRole('region', { name: 'Recent writing' }).getByRole('listitem');
     const articleLinks = articles.locator('h3 a');
     const hrefs = await articleLinks.evaluateAll((links) =>
       links.map((link) => link.getAttribute('href')).filter((href): href is string => Boolean(href))
@@ -88,11 +84,11 @@ test.describe('portfolio smoke', () => {
       times.map((time) => Date.parse(time.getAttribute('datetime') ?? ''))
     );
 
-    await expect(articles).toHaveCount(3);
-    await expect(articleLinks).toHaveCount(3);
-    expect(new Set(hrefs).size).toBe(3);
+    await expect(articles).toHaveCount(5);
+    await expect(articleLinks).toHaveCount(5);
+    expect(new Set(hrefs).size).toBe(5);
     expect(hrefs.every((href) => href.startsWith('/blog/'))).toBeTruthy();
-    expect(timestamps).toHaveLength(3);
+    expect(timestamps).toHaveLength(5);
     expect(timestamps.every((timestamp) => Number.isFinite(timestamp))).toBeTruthy();
     expect(timestamps).toEqual([...timestamps].sort((a, b) => b - a));
 

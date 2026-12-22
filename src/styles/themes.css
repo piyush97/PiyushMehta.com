@@ -1,137 +1,76 @@
-/* Portfolio transformation foundation */
+/* Single-layer semantic theme tokens.
+   Light (warm paper) is the default; dark uses warm charcoal/ink instead of generic navy/gold. */
 :root,
-:root.professional-dark,
-:root.dark {
+:root[data-theme='light'] {
   --motion-fast: 150ms;
-  --motion-base: 240ms;
-  --motion-slow: 560ms;
-  --motion-page: 420ms;
+  --motion-base: 220ms;
   --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --color-bg: #171a2f;
-  --color-bg-rgb: 23, 26, 47;
-  --color-surface-raised: #222640;
-  --color-text: #c8cbe8;
-  --color-text-primary: #f6f7ff;
-  --color-text-secondary: #b4bad8;
-  --color-text-muted: #8f96ba;
-  --color-card-border: #343a5f;
-  /* Form field boundaries need 3:1 (WCAG 1.4.11); hairlines can stay faint. 4.09:1 on bg. */
-  --color-input-border: #717aa3;
-  --color-accent: #ffcc68;
-  --color-accent-rgb: 255, 204, 104;
-  --color-success: #a8e6b8;
-  --color-success-rgb: 168, 230, 184;
-  --color-danger: #ff8585;
-  --color-info: #9cc7ff;
-  --color-surface-2: #2a2f4f;
-  --color-surface-sunken: #0f1221;
-  --color-accent-foreground: #171a2f;
-  --color-darker: #0f1221;
-  --color-darker-rgb: 15, 18, 33;
-  --color-navbar-bg: rgba(23, 26, 47, 0.9);
-  --color-shadow: rgba(255, 204, 104, 0.25);
-  --color-shadow-dark: rgba(0, 0, 0, 0.25);
-  /* RGB triples for legacy component styles (rgb(var(--surface) / …)) */
-  --text: 246, 247, 255; /* --color-text-primary */
-  --surface: 34, 38, 64; /* --color-surface-raised */
-  --border: 52, 58, 95; /* --color-card-border */
-  --accent: 255, 204, 104; /* --color-accent */
-}
 
-:root.professional-light,
-:root.light {
-  --color-danger: #b42318;
   --color-bg: #f6f3ea;
   --color-bg-rgb: 246, 243, 234;
+  --color-bg-secondary: #efe8da;
   --color-surface-raised: #fffaf0;
-  --color-text: #364057;
-  --color-text-primary: #121827;
-  --color-text-secondary: #4b5871;
-  --color-text-muted: #656d80;
-  --color-card-border: #ddd3c2;
-  --color-input-border: #857a69; /* 3.80:1 on bg */
-  --color-accent: #8d3d1f;
-  --color-accent-rgb: 141, 61, 31;
-  --color-success: #176b3a;
-  --color-success-rgb: 23, 107, 58;
-  --color-info: #1f5c99;
   --color-surface-2: #efe8da;
-  --color-surface-sunken: #efe8da;
-  --color-accent-foreground: #fffaf0;
+  --color-surface-sunken: #ece5d5;
   --color-darker: #fffaf0;
   --color-darker-rgb: 255, 250, 240;
-  --color-navbar-bg: rgba(246, 243, 234, 0.9);
-  --color-shadow: rgba(141, 61, 31, 0.25);
-  --color-shadow-dark: rgba(0, 0, 0, 0.25);
-  /* RGB triples for legacy component styles */
-  --text: 18, 24, 39; /* --color-text-primary */
-  --surface: 255, 250, 240; /* --color-surface-raised */
-  --border: 221, 211, 194; /* --color-card-border */
-  --accent: 141, 61, 31; /* --color-accent */
+
+  --color-text: #323947;
+  --color-text-primary: #14171f;
+  --color-text-secondary: #4a5365;
+  --color-text-muted: #646c7d;
+
+  --color-card-border: #dcd2c0;
+  --color-input-border: #857a69;
+  --color-accent: #8d3d1f;
+  --color-accent-rgb: 141, 61, 31;
+  --color-accent-foreground: #fffaf0;
+
+  --color-success: #176b3a;
+  --color-success-rgb: 23, 107, 58;
+  --color-danger: #b42318;
+  --color-info: #1f5c99;
+
+  --color-navbar-bg: rgba(246, 243, 234, 0.92);
+  --color-accent-darker: color-mix(in srgb, var(--color-accent) 78%, black);
+  --color-card-border-hover: color-mix(in srgb, var(--color-card-border) 70%, var(--color-accent));
 }
 
-/* Theme Variables */
-:root {
-  /* Compatibility palette for legacy text-light utilities */
-  --color-lighter: #fff;
-  --color-light-100: #dcdff7;
-  --color-light-200: #c8cbe8;
-  --color-light-300: #adb2dc;
-  --color-light-400: #6870af;
-  --color-light-500: #343c7a;
-  --color-light-600: #2f3568;
-  --color-light-700: #2e3360;
-  --color-light-800: #282e5e;
-  --color-light-900: #22264a;
-  --color-light-950: #1f2347;
-  --color-success: #a8e6b8;
+:root[data-theme='dark'] {
+  --color-bg: #141413;
+  --color-bg-rgb: 20, 20, 19;
+  --color-bg-secondary: #0e0e0d;
+  --color-surface-raised: #1c1c1a;
+  --color-surface-2: #242320;
+  --color-surface-sunken: #0e0e0d;
+  --color-darker: #0e0e0d;
+  --color-darker-rgb: 14, 14, 13;
 
-  /* Shared semantic fallbacks for legacy utility names */
-  --color-surface-100: var(--color-surface-raised, var(--color-light-900));
-  --color-surface-200: var(--color-surface-raised, var(--color-light-800));
-  --color-bg-secondary: var(--color-darker, var(--color-light-950));
-  --color-text-tertiary: var(--color-text-muted, var(--color-light-500));
-  --color-accent-darker: color-mix(in srgb, var(--color-accent) 75%, black);
-  --color-card-border-hover: color-mix(in srgb, var(--color-card-border) 75%, var(--color-accent));
-  --color-card-gradient-light: var(--color-surface-raised, var(--color-light-700));
-  --color-card-gradient-dark: var(--color-darker, var(--color-light-950));
+  --color-text: #d6d2c9;
+  --color-text-primary: #f3f1ec;
+  --color-text-secondary: #b5b1a8;
+  --color-text-muted: #8c887f;
+
+  --color-card-border: #2c2b28;
+  --color-input-border: #6c6860;
+  --color-accent: #e4a853;
+  --color-accent-rgb: 228, 168, 83;
+  --color-accent-foreground: #141413;
+
+  --color-success: #8dd1a0;
+  --color-success-rgb: 141, 209, 160;
+  --color-danger: #f28482;
+  --color-info: #8ec5fc;
+
+  --color-navbar-bg: rgba(20, 20, 19, 0.92);
+  --color-accent-darker: color-mix(in srgb, var(--color-accent) 80%, black);
+  --color-card-border-hover: color-mix(in srgb, var(--color-card-border) 70%, var(--color-accent));
 }
 
 .no-transition,
 .no-transition *,
-.no-transition *:before,
-.no-transition *:after {
+.no-transition *::before,
+.no-transition *::after {
   transition: none !important;
   animation: none !important;
-}
-
-/* Compatibility palettes for legacy text-light utilities */
-:root.professional-light,
-:root.light {
-  --color-lighter: #100f4d;
-  --color-light-100: #363b65;
-  --color-light-200: #445b8d;
-  --color-light-300: #535988;
-  --color-light-400: #4b547d;
-  --color-light-500: #d8d8e5;
-  --color-light-600: #e0e0ea;
-  --color-light-700: #e6e8f5;
-  --color-light-800: #f5f5f5;
-  --color-light-900: #efeff5;
-  --color-light-950: #f6f6f6;
-}
-
-:root.professional-dark,
-:root.dark {
-  --color-lighter: #fff;
-  --color-light-100: #dcdff7;
-  --color-light-200: #c8cbe8;
-  --color-light-300: #adb2dc;
-  --color-light-400: #6870af;
-  --color-light-500: #343c7a;
-  --color-light-600: #2f3568;
-  --color-light-700: #2e3360;
-  --color-light-800: #282e5e;
-  --color-light-900: #22264a;
-  --color-light-950: #1f2347;
 }

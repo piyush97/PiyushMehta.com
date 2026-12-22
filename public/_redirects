@@ -10,3 +10,7 @@
 /newsletter /blog 301
 /newsletter/ /blog 301
 /og/newsletter.png /og/blog.png 301
+/react-developer /projects 301
+/react-developer/ /projects 301
+/offline / 301
+/offline/ / 301

@@ -1,0 +1,161 @@
+---
+import speakerPhoto from '../../images/piyush-devfest.jpg';
+import speakerPhotoAvif320 from '../../images/responsive/piyush-devfest-320.avif';
+import speakerPhotoAvif640 from '../../images/responsive/piyush-devfest-640.avif';
+import speakerPhotoAvif960 from '../../images/responsive/piyush-devfest-960.avif';
+import speakerPhotoAvif1280 from '../../images/responsive/piyush-devfest-1280.avif';
+import speakerPhotoWebp320 from '../../images/responsive/piyush-devfest-320.webp';
+import speakerPhotoWebp640 from '../../images/responsive/piyush-devfest-640.webp';
+import speakerPhotoWebp960 from '../../images/responsive/piyush-devfest-960.webp';
+import speakerPhotoWebp1280 from '../../images/responsive/piyush-devfest-1280.webp';
+import speakerPhotoJpg320 from '../../images/responsive/piyush-devfest-320.jpg';
+import speakerPhotoJpg640 from '../../images/responsive/piyush-devfest-640.jpg';
+import speakerPhotoJpg960 from '../../images/responsive/piyush-devfest-960.jpg';
+
+interface Props {
+  portraitAvifSrcset?: string;
+  portraitSizes: string;
+}
+
+const {
+  portraitAvifSrcset = `${speakerPhotoAvif320.src} 320w, ${speakerPhotoAvif640.src} 640w, ${speakerPhotoAvif960.src} 960w, ${speakerPhotoAvif1280.src} 1280w`,
+  portraitSizes,
+} = Astro.props;
+---
+
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="home-hero__copy">
+    <p class="home-hero__location">Ontario, Canada · Senior Software Engineer</p>
+    <h1 id="home-title">
+      Building reliable web platforms and production AI tooling
+    </h1>
+    <p class="home-hero__lede">
+      I work across TypeScript, React, Node.js, and Cloudflare Workers. Lately I've been building{' '}
+      <a href="/projects/understory">Understory</a> and <a href="/projects/agentgate">agentgate</a>,
+      and writing about what breaks in production.
+    </p>
+    <div class="home-hero__actions">
+      <a class="btn-primary" href="/blog">Read writing</a>
+      <a class="btn-secondary" href="/contact-me">Get in touch</a>
+    </div>
+  </div>
+
+  <figure class="home-hero__portrait">
+    <picture>
+      <source type="image/avif" srcset={portraitAvifSrcset} sizes={portraitSizes} />
+      <source
+        type="image/webp"
+        srcset={`${speakerPhotoWebp320.src} 320w, ${speakerPhotoWebp640.src} 640w, ${speakerPhotoWebp960.src} 960w, ${speakerPhotoWebp1280.src} 1280w`}
+        sizes={portraitSizes}
+      />
+      <source
+        type="image/jpeg"
+        srcset={`${speakerPhotoJpg320.src} 320w, ${speakerPhotoJpg640.src} 640w, ${speakerPhotoJpg960.src} 960w, ${speakerPhoto.src} 1280w`}
+        sizes={portraitSizes}
+      />
+      <img
+        src={speakerPhoto.src}
+        width={speakerPhoto.width}
+        height={speakerPhoto.height}
+        alt="Piyush Mehta speaking on stage at a developer conference"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+      />
+    </picture>
+  </figure>
+</section>
+
+<style>
+  .home-hero {
+    width: min(var(--ledger-shell, 1120px), calc(100% - clamp(2rem, 5vw, 3rem)));
+    margin-inline: auto;
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  .home-hero__location {
+    margin: 0 0 1rem;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .home-hero h1 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: clamp(2.25rem, 4vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .home-hero__lede {
+    max-width: 38rem;
+    margin: 1.35rem 0 0;
+    color: var(--color-text-secondary);
+    font-size: 1.1rem;
+    line-height: 1.65;
+  }
+
+  .home-hero__lede a {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--color-card-border);
+    text-underline-offset: 0.2em;
+  }
+
+  .home-hero__lede a:hover {
+    color: var(--color-accent);
+    text-decoration-color: var(--color-accent);
+  }
+
+  .home-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .home-hero__portrait {
+    margin: 0;
+    aspect-ratio: 4 / 5;
+    max-height: 27rem;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--color-card-border);
+    border-radius: 10px;
+    background: var(--color-surface-raised);
+  }
+
+  .home-hero__portrait picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .home-hero__portrait img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+
+  @media (max-width: 820px) {
+    .home-hero {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .home-hero__portrait {
+      aspect-ratio: 16 / 10;
+      max-height: 20rem;
+    }
+  }
+</style>

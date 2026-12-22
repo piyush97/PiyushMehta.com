@@ -1,38 +1,27 @@
 (() => {
+  const normalizeTheme = (value) => {
+    if (value === 'light' || value === 'professional-light') return 'light';
+    if (value === 'dark' || value === 'professional-dark') return 'dark';
+    return undefined;
+  };
+
   const applyTheme = () => {
-    let savedTheme;
+    let saved;
     try {
-      savedTheme = localStorage.getItem('theme');
+      saved = normalizeTheme(localStorage.getItem('theme'));
     } catch {}
-    if (!['professional-light', 'professional-dark'].includes(savedTheme)) savedTheme = undefined;
-    const preferredTheme =
-      savedTheme ||
-      (window.matchMedia('(prefers-color-scheme: light)').matches
-        ? 'professional-light'
-        : 'professional-dark');
-    const colorScheme = preferredTheme === 'professional-light' ? 'light' : 'dark';
-    document.documentElement.classList.remove(
-      'professional-dark',
-      'professional-light',
-      'light',
-      'dark',
-    );
-    document.documentElement.classList.add(preferredTheme);
-    document.documentElement.style.colorScheme = colorScheme;
-    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', colorScheme);
-    if (preferredTheme === 'professional-light') {
-      document.documentElement.classList.add('light');
-    }
+    const theme =
+      saved ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme);
   };
 
   applyTheme();
   if (document.documentElement.dataset.themeInitBound !== 'true') {
     document.documentElement.dataset.themeInitBound = 'true';
-    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
-    document.addEventListener('astro:after-swap', () => {
-      applyTheme();
-      // Entrance animations (e.g. nav slide-in) are for first load only.
-      document.documentElement.dataset.navigated = '';
-    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+    document.addEventListener('astro:after-swap', applyTheme);
   }
 })();

@@ -1,45 +1,140 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import '../../styles/home-notebook.css';
+import { formatArticleDate, toPostSlug } from '../../utils/published-posts';
 
 interface Props {
   posts: CollectionEntry<'blog'>[];
 }
 
 const { posts } = Astro.props;
-const toPostHref = (id: string) =>
-  `/blog/${id.replace(/\/index$/, '').replace(/\.(md|mdx)$/, '')}`;
 ---
 
-<section class="notebook" aria-labelledby="notebook-title">
-  <header class="section-intro" data-reveal>
-    <p class="folio">Latest writing</p>
-    <h2 id="notebook-title">Recent writing</h2>
-    <p>Practical notes on systems, software, and decisions worth making visible.</p>
+<section class="writing-section" aria-labelledby="writing-title">
+  <header class="writing-section__head">
+    <h2 id="writing-title">Recent writing</h2>
+    <a href="/blog">All articles</a>
   </header>
 
-  {posts.length > 0 && (
-    <div class="notebook__grid">
-      {posts.map((post, index) => (
-        <article class:list={['note', { 'note--lead': index === 0 }]} data-reveal data-reveal-stagger={String(index * 70)}>
-          <div class="note__meta">
-            <span>{post.data.tags?.[0] ?? 'Engineering'}</span>
-            <time datetime={post.data.date.toISOString()}>
-              {post.data.date.toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric',
-                timeZone: 'UTC',
-              })}
-            </time>
-          </div>
-          <h3 data-vt-title={`post-title-${toPostHref(post.id).replace('/blog/', '')}`}><a href={toPostHref(post.id)}>{post.data.title}</a></h3>
-          {post.data.description && <p>{post.data.description}</p>}
-          <a class="note__link" href={toPostHref(post.id)} aria-label={`Read ${post.data.title}`}>
-            Read note <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-      ))}
-    </div>
-  )}
+  {
+    posts.length > 0 && (
+      <ol class="writing-list">
+        {posts.map((post) => {
+          const slug = toPostSlug(post.id);
+          return (
+            <li class="writing-row">
+              <time class="writing-row__date" datetime={post.data.date.toISOString()}>
+                {formatArticleDate(post.data.date)}
+              </time>
+              <div class="writing-row__body">
+                <h3 data-vt-title={`post-title-${slug}`}>
+                  <a href={`/blog/${slug}`}>{post.data.title}</a>
+                </h3>
+                {post.data.description && <p>{post.data.description}</p>}
+              </div>
+              {post.data.tags?.[0] && <span class="writing-row__tag">{post.data.tags[0]}</span>}
+            </li>
+          );
+        })}
+      </ol>
+    )
+  }
 </section>
+
+<style>
+  .writing-section {
+    width: min(var(--ledger-shell, 1120px), calc(100% - clamp(2rem, 5vw, 3rem)));
+    margin-inline: auto;
+    padding-block: clamp(2.5rem, 5vw, 3.75rem);
+    border-top: 1px solid var(--color-card-border);
+  }
+
+  .writing-section__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .writing-section__head h2 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .writing-section__head a {
+    color: var(--color-accent);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .writing-section__head a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .writing-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-card-border);
+  }
+
+  .writing-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+    gap: 0.5rem 1.75rem;
+    align-items: baseline;
+    margin: 0;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--color-card-border);
+  }
+
+  .writing-row__date {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+
+  .writing-row__body h3 {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .writing-row__body h3 a {
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+
+  .writing-row__body h3 a:hover {
+    color: var(--color-accent);
+  }
+
+  .writing-row__body p {
+    margin: 0.35rem 0 0;
+    max-width: 46rem;
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .writing-row__tag {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 720px) {
+    .writing-row {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+  }
+</style>

@@ -17,7 +17,6 @@ export async function GET(context) {
     '/projects',
     '/contact-me',
     '/services',
-    '/react-developer',
     '/resume',
     '/videos',
     '/uses',

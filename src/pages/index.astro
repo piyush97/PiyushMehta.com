@@ -6,83 +6,64 @@ import speakerPhotoAvif640 from '../images/responsive/piyush-devfest-640.avif';
 import speakerPhotoAvif960 from '../images/responsive/piyush-devfest-960.avif';
 import speakerPhotoAvif1280 from '../images/responsive/piyush-devfest-1280.avif';
 import HomeContactBand from '../components/home/HomeContactBand.astro';
-import HomeHeroLedger, { type HeroProofItem } from '../components/home/HomeHeroLedger.astro';
-import HomeLabStrip from '../components/home/HomeLabStrip.astro';
+import HomeHero from '../components/home/HomeHero.astro';
+import HomeProjects, { type SelectedProject } from '../components/home/HomeProjects.astro';
 import HomeRecentWriting from '../components/home/HomeRecentWriting.astro';
-import MostRead from '../components/MostRead.astro';
 import SubscribeForm from '../components/SubscribeForm.astro';
-import UnderstoryFallback from '../components/UnderstoryFallback.astro';
-import UnderstoryFeature from '../components/UnderstoryFeature.astro';
 import Layout from '../layouts/Layout.astro';
 import { labDemos } from '../data/lab';
-import { toPostSlug } from '../utils/social-card-manifest';
+import { toPostSlug } from '../utils/published-posts';
 
 export const prerender = true;
 
 const published = await getCollection('blog', ({ data }) => data.draft !== true);
 const latestPosts = [...published]
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
-const publishedTitles = new Map(published.map((post) => [toPostSlug(post.id), post.data.title]));
-const publishedDemos = labDemos.filter((demo) => publishedTitles.has(demo.postSlug));
-const homeStripSlugs = new Set(['cache-channel', 'asterisk-chain', 'moe-decode-budget']);
-const homeDemos = publishedDemos.filter((demo) => homeStripSlugs.has(demo.slug)).slice(0, 3);
+  .slice(0, 5);
+const publishedSlugs = new Set(published.map((post) => toPostSlug(post.id)));
+const publishedLabCount = labDemos.filter((demo) => publishedSlugs.has(demo.postSlug)).length;
 
 const caseHref = (title: string) => {
   const study = caseStudies.find((candidate) => candidate.title === title);
   return study ? caseStudyHref(study) : '/projects';
 };
 
-const proofItems: HeroProofItem[] = [
+const selectedProjects: SelectedProject[] = [
   {
-    id: 'understory',
-    indexLabel: '01',
-    tabLabel: 'Understory',
     title: 'Understory',
-    constraint: 'engineering blogs skip mechanism and trade-offs',
-    decision: 'two Workers + D1 + Zod-validated AI pipeline off the read path',
-    outcome: '11 reviewed explainers live on Cloudflare free plan',
+    summary: 'Reviewed explainers of engineering blog posts with mechanisms, diagrams, and cited claims.',
+    detail: 'Two Cloudflare Workers, D1, and a Zod-validated pipeline kept off the read path.',
     caseHref: caseHref('Understory'),
-    externalLinks: [
+    links: [
       { label: 'Live', href: 'https://understory.piyushmehta.com/' },
       { label: 'Repo', href: 'https://github.com/piyush97/understory' },
     ],
   },
   {
-    id: 'agentgate',
-    indexLabel: '02',
-    tabLabel: 'agentgate',
     title: 'agentgate',
-    constraint: 'SAST misses PRs that weaken tests or edit guardrails',
-    decision: 'zero-dep GitHub Action reading .agentgate.json from base commit',
-    outcome: 'blocks 5 bypass classes with human-only label override',
+    summary: 'Zero-dependency GitHub Action that catches PRs weakening tests or editing guardrails.',
+    detail: 'Reads .agentgate.json from the base commit and blocks 5 bypass classes.',
     caseHref: caseHref('agentgate'),
-    externalLinks: [
+    links: [
       { label: 'Repo', href: 'https://github.com/piyush97/agentgate' },
       { label: 'Simulator', href: '/lab/agent-gate' },
     ],
   },
   {
-    id: 'enterprise-ai',
-    indexLabel: '03',
-    tabLabel: 'Enterprise AI',
     title: 'Enterprise AI Workflows',
-    constraint: 'fragmented manual processes',
-    decision: 'workflow-first AI with security guardrails',
-    outcome: '30% greater workflow efficiency',
+    summary: 'Production AI workflow automation with explicit security boundaries and auditability.',
+    detail: 'Improved workflow efficiency by ~30% while cutting security findings by 35%.',
     caseHref: caseHref('Enterprise AI Workflows'),
   },
 ];
 
 const portraitAvifSrcset = `${speakerPhotoAvif320.src} 320w, ${speakerPhotoAvif640.src} 640w, ${speakerPhotoAvif960.src} 960w, ${speakerPhotoAvif1280.src} 1280w`;
-// On phones, account for the 1.2× zoom and the width needed to cover the 15rem frame.
-const portraitSizes =
-  '(max-width: 640px) max(27rem, calc((100vw - 2rem) * 0.8556)), (max-width: 900px) min(760px, calc(100vw - 2rem)), 42vw';
+const portraitSizes = '(max-width: 820px) calc(100vw - 2rem), 420px';
 ---
 
 <Layout
   title="Piyush Mehta — Senior Software Engineer"
-  description="Piyush Mehta, senior software engineer in Canada, builds reliable web platforms and AI workflows with TypeScript, React, Node.js, and cloud infrastructure."
+  description="Piyush Mehta, senior software engineer in Canada, builds reliable web platforms and AI tooling with TypeScript, React, Node.js, and cloud infrastructure."
   keywords={[
     'Piyush Mehta',
     'Senior Software Engineer',
@@ -99,31 +80,12 @@ const portraitSizes =
   preloadImageSizes={portraitSizes}
   compactFooter
 >
-  <div class="home" data-home-ledger>
-    <HomeHeroLedger
-      enterpriseAiHref={caseHref('Enterprise AI Workflows')}
-      scalablePlatformHref={caseHref('Scalable Product Platform')}
-      devEducationHref={caseHref('Developer Education and Talks')}
-      proofItems={proofItems}
-      portraitAvifSrcset={portraitAvifSrcset}
-      portraitSizes={portraitSizes}
-    />
-
-    <UnderstoryFeature server:defer eyebrow="Currently building">
-      <UnderstoryFallback slot="fallback" eyebrow="Currently building" />
-    </UnderstoryFeature>
-
-    <HomeLabStrip demos={homeDemos} totalCount={publishedDemos.length} />
-
+  <div class="home">
+    <HomeHero portraitAvifSrcset={portraitAvifSrcset} portraitSizes={portraitSizes} />
+    <HomeProjects projects={selectedProjects} labCount={publishedLabCount} />
     <HomeRecentWriting posts={latestPosts} />
 
-    <div class="most-read-slot">
-      <MostRead server:defer compact>
-        <div slot="fallback" aria-hidden="true"></div>
-      </MostRead>
-    </div>
-
-    <div class="subscribe-band">
+    <div class="home-subscribe">
       <SubscribeForm />
     </div>
 
@@ -133,54 +95,18 @@ const portraitSizes =
 
 <style>
   .home {
-    --home-shell: min(1120px, calc(100% - clamp(2rem, 5vw, 3rem)));
-    --home-paper: var(--color-bg);
-    --home-paper-deep: var(--color-surface-raised);
-    --home-ink: var(--color-text-primary);
-    --home-muted: var(--color-text-secondary);
-    --home-rule: var(--color-card-border);
-    --home-wine: var(--color-accent);
-    --home-motion-enter: 560ms;
-    --home-motion-rule: 420ms;
-    --home-motion-nudge: 0.22rem;
-    color: var(--home-ink);
-    background: var(--home-paper);
-    font-family: var(--font-sans);
+    color: var(--color-text-primary);
+    background: var(--color-bg);
   }
 
-  .home :global(:is(a, button):focus-visible) {
-    outline: 2px solid var(--home-wine);
-    outline-offset: 4px;
-  }
-
-  /* Same column as .notebook / .contact. Padding and rule sit on the island output so an
-     empty island (no Redis, no views) adds no gap. */
-  .most-read-slot {
-    width: var(--home-shell);
+  .home-subscribe {
+    width: min(var(--ledger-shell, 1120px), calc(100% - clamp(2rem, 5vw, 3rem)));
     margin-inline: auto;
-    min-height: 1px;
-  }
-
-  .most-read-slot :global(.most-read) {
     padding-block: clamp(2rem, 4vw, 3rem);
-    border-top: 1px solid var(--home-rule);
+    border-top: 1px solid var(--color-card-border);
   }
 
-  .most-read-slot :global(.most-read__list) {
-    border-top-color: var(--home-ink);
-    border-bottom-color: var(--home-ink);
-  }
-
-  /* The subscribe band already draws its own top rule; drop the form's boxed rules here so the
-     band is not a stack of hairlines with an empty strip before the next section. */
-  .subscribe-band {
-    width: var(--home-shell);
-    margin-inline: auto;
-    padding-block: clamp(2.5rem, 5vw, 3.75rem);
-    border-top: 1px solid var(--home-rule);
-  }
-
-  .subscribe-band :global(.subscribe) {
+  .home-subscribe :global(.subscribe) {
     margin-top: 0;
     padding-block: 0;
     border-block: 0;

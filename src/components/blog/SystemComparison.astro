@@ -1,0 +1,231 @@
+---
+interface SystemData {
+  hardware: number;
+  software: number;
+  maintenance: number;
+  yearly: number;
+}
+
+interface Props {
+  macosData: SystemData;
+  archData: SystemData;
+}
+
+const { macosData, archData } = Astro.props;
+const timeframes = [1, 3, 5] as const;
+
+const calculateTotal = (data: SystemData, years: number) =>
+  data.hardware + data.software * years + data.maintenance + data.yearly * (years - 1);
+
+const formatCurrency = (amount: number) => `$${amount.toLocaleString()}`;
+---
+
+<div class="not-prose sys-cmp" data-sys-cmp>
+  <div class="sys-cmp__head">
+    <h3>Total Cost Comparison</h3>
+    <div class="sys-cmp__tabs" role="tablist" aria-label="Timeframe">
+      {
+        timeframes.map((years) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={years === 3 ? 'true' : 'false'}
+            data-sys-tab={String(years)}
+            class="sys-cmp__tab"
+          >
+            {years} year{years > 1 ? 's' : ''}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    timeframes.map((years) => {
+      const macosTotal = calculateTotal(macosData, years);
+      const archTotal = calculateTotal(archData, years);
+      const savings = macosTotal - archTotal;
+      const savingsPercent = Math.round((savings / macosTotal) * 100);
+      return (
+        <div role="tabpanel" data-sys-panel={String(years)} hidden={years !== 3}>
+          <div class="sys-cmp__grid">
+            <div class="sys-cmp__card">
+              <h4>macOS Setup</h4>
+              <dl>
+                <div><dt>Hardware</dt><dd>{formatCurrency(macosData.hardware)}</dd></div>
+                <div><dt>Software/year</dt><dd>{formatCurrency(macosData.software)}</dd></div>
+                <div><dt>Maintenance</dt><dd>{formatCurrency(macosData.maintenance)}</dd></div>
+                <div><dt>Yearly costs</dt><dd>{formatCurrency(macosData.yearly)}</dd></div>
+                <div class="sys-cmp__total"><dt>{years} Year Total</dt><dd>{formatCurrency(macosTotal)}</dd></div>
+              </dl>
+            </div>
+            <div class="sys-cmp__card">
+              <h4>Arch Linux Setup</h4>
+              <dl>
+                <div><dt>Hardware</dt><dd>{formatCurrency(archData.hardware)}</dd></div>
+                <div><dt>Software/year</dt><dd class="sys-cmp__good">{formatCurrency(archData.software)} (Free)</dd></div>
+                <div><dt>Maintenance</dt><dd class="sys-cmp__good">{formatCurrency(archData.maintenance)} (DIY)</dd></div>
+                <div><dt>Yearly costs</dt><dd>{formatCurrency(archData.yearly)}</dd></div>
+                <div class="sys-cmp__total"><dt>{years} Year Total</dt><dd>{formatCurrency(archTotal)}</dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="sys-cmp__summary">
+            <strong>{formatCurrency(savings)} saved</strong>
+            <span>
+              {savingsPercent}% less over {years} year{years > 1 ? 's' : ''} ({formatCurrency(Math.round(savings / (years * 12)))}/mo)
+            </span>
+          </div>
+        </div>
+      );
+    })
+  }
+
+  <p class="sys-cmp__note">
+    * macOS costs include hardware, software licenses, AppleCare, and yearly upgrades. Arch Linux
+    costs include hardware and minimal yearly expenses for paid services.
+  </p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-sys-cmp]').forEach((root) => {
+    if (root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sys-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-sys-panel]'));
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.sysTab;
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.sysTab === target)));
+        panels.forEach((p) => {
+          p.hidden = p.dataset.sysPanel !== target;
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .sys-cmp {
+    margin-block: 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 8px;
+    background: var(--color-surface-raised);
+  }
+  .sys-cmp__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .sys-cmp__head h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  .sys-cmp__tabs {
+    display: flex;
+    gap: 0.35rem;
+    padding: 0.25rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 6px;
+    background: var(--color-bg);
+  }
+  .sys-cmp__tab {
+    padding: 0.35rem 0.75rem;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sys-cmp__tab[aria-selected='true'] {
+    background: var(--color-accent);
+    color: var(--color-accent-foreground);
+  }
+  .sys-cmp__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .sys-cmp__card {
+    padding: 1rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 6px;
+    background: var(--color-bg);
+  }
+  .sys-cmp__card h4 {
+    margin: 0 0 0.85rem;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .sys-cmp__card dl {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .sys-cmp__card dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.92rem;
+  }
+  .sys-cmp__card dt {
+    color: var(--color-text-secondary);
+  }
+  .sys-cmp__card dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    color: var(--color-text-primary);
+  }
+  .sys-cmp__good {
+    color: var(--color-success) !important;
+  }
+  .sys-cmp__total {
+    margin-top: 0.35rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--color-card-border);
+    font-weight: 700;
+  }
+  .sys-cmp__total dt {
+    color: var(--color-text-primary);
+  }
+  .sys-cmp__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--color-success) 45%, transparent);
+    border-radius: 6px;
+    background: var(--color-success-tint);
+  }
+  .sys-cmp__summary strong {
+    font-size: 1.25rem;
+    color: var(--color-success);
+  }
+  .sys-cmp__summary span {
+    color: var(--color-text-secondary);
+    font-size: 0.92rem;
+  }
+  .sys-cmp__note {
+    margin: 0.85rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  @media (max-width: 680px) {
+    .sys-cmp__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

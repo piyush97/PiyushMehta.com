@@ -1,0 +1,273 @@
+---
+interface CompanyExample {
+  name: string;
+  use_case: string;
+  details: string;
+  impact: string;
+  stats: string;
+}
+
+const companies: CompanyExample[] = [
+  {
+    name: 'Netflix',
+    use_case: 'Content Discovery',
+    details:
+      'Instantly filters out irrelevant movies/shows before expensive database searches. Powers the "Continue Watching" and recommendation systems.',
+    impact: 'Sub-second search across 15,000+ titles',
+    stats: '99.7% faster content lookup',
+  },
+  {
+    name: 'Google',
+    use_case: 'Web Crawling',
+    details:
+      'Prevents crawlers from revisiting the same URLs. Bloom filters check if a URL has been crawled before hitting the massive URL database.',
+    impact: 'Crawls 50+ billion pages efficiently',
+    stats: '90% reduction in duplicate crawls',
+  },
+  {
+    name: 'Instagram',
+    use_case: 'Username Validation',
+    details:
+      'Quick check if username "might be taken" before querying user database. Prevents most database hits during username selection.',
+    impact: 'Handles 100M+ username checks daily',
+    stats: '85% of checks never hit database',
+  },
+  {
+    name: 'Facebook',
+    use_case: 'Spam Detection',
+    details:
+      'Instantly identifies known spam patterns and malicious content before expensive ML model inference.',
+    impact: 'Filters billions of posts in real-time',
+    stats: '1000x faster than pure ML approach',
+  },
+  {
+    name: 'Bitcoin',
+    use_case: 'Transaction Filtering',
+    details:
+      'Lightweight clients use Bloom filters to identify relevant transactions without downloading entire blockchain.',
+    impact: 'Enables mobile Bitcoin wallets',
+    stats: '99.9% bandwidth reduction',
+  },
+  {
+    name: 'Chrome',
+    use_case: 'Safe Browsing',
+    details:
+      "Local Bloom filter checks URLs against known malicious sites before querying Google's servers.",
+    impact: 'Protects 3+ billion users instantly',
+    stats: '95% of checks happen offline',
+  },
+];
+---
+
+<div class="not-prose tech-cmp" data-tech-cmp>
+  <h3 class="tech-cmp__title">How Big Tech Uses Bloom Filters</h3>
+
+  <div class="tech-cmp__tabs" role="tablist" aria-label="Company examples">
+    {
+      companies.map((company, idx) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-tech-tab={String(idx)}
+          class="tech-cmp__tab"
+        >
+          {company.name}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    companies.map((company, idx) => (
+      <div class="tech-cmp__panel" role="tabpanel" data-tech-panel={String(idx)} hidden={idx !== 0}>
+        <div class="tech-cmp__head">
+          <h4>{company.name}</h4>
+          <span class="tech-cmp__use">{company.use_case}</span>
+        </div>
+        <div class="tech-cmp__grid">
+          <div>
+            <h5>How they use it</h5>
+            <p>{company.details}</p>
+          </div>
+          <div class="tech-cmp__metrics">
+            <div class="tech-cmp__stat tech-cmp__stat--accent">
+              <h5>Business impact</h5>
+              <p>{company.impact}</p>
+            </div>
+            <div class="tech-cmp__stat">
+              <h5>Performance</h5>
+              <p class="tech-cmp__mono">{company.stats}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    ))
+  }
+
+  <div class="tech-cmp__vs">
+    <h4>Traditional database vs. Bloom filter</h4>
+    <div class="tech-cmp__grid">
+      <div class="tech-cmp__box tech-cmp__box--danger">
+        <h5>Without Bloom filter</h5>
+        <ul>
+          <li>Every check hits database</li>
+          <li>O(log n) lookup time</li>
+          <li>High server load</li>
+          <li>Expensive at scale</li>
+        </ul>
+      </div>
+      <div class="tech-cmp__box">
+        <h5>With Bloom filter</h5>
+        <ul>
+          <li>Most checks avoid database</li>
+          <li>O(1) constant time</li>
+          <li>Minimal memory usage</li>
+          <li>Scales to billions of items</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tech-cmp]').forEach((root) => {
+    if (root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tech-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-tech-panel]'));
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t, i) => t.setAttribute('aria-selected', String(i === idx)));
+        panels.forEach((p, i) => {
+          p.hidden = i !== idx;
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .tech-cmp {
+    margin-block: 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 8px;
+    background: var(--color-surface-raised);
+  }
+  .tech-cmp__title {
+    margin: 0 0 1.25rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+  .tech-cmp__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .tech-cmp__tab {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 6px;
+    background: var(--color-surface-2);
+    color: var(--color-text-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tech-cmp__tab[aria-selected='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-accent-foreground);
+  }
+  .tech-cmp__panel {
+    padding: 1.25rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 8px;
+    background: var(--color-bg);
+  }
+  .tech-cmp__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+  }
+  .tech-cmp__head h4 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+  .tech-cmp__use {
+    color: var(--color-accent);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .tech-cmp__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .tech-cmp h5 {
+    margin: 0 0 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+  .tech-cmp p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .tech-cmp__metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .tech-cmp__stat {
+    padding: 0.85rem;
+    border: 1px solid var(--color-card-border);
+    border-radius: 6px;
+    background: var(--color-surface-raised);
+  }
+  .tech-cmp__stat--accent {
+    border-color: rgba(var(--color-accent-rgb), 0.35);
+    background: rgba(var(--color-accent-rgb), 0.08);
+  }
+  .tech-cmp__mono {
+    font-family: var(--font-mono);
+    color: var(--color-accent) !important;
+  }
+  .tech-cmp__vs {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-card-border);
+  }
+  .tech-cmp__vs h4 {
+    margin: 0 0 0.85rem;
+    font-size: 1rem;
+  }
+  .tech-cmp__box {
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(var(--color-accent-rgb), 0.35);
+    border-radius: 6px;
+    background: var(--color-surface-2);
+  }
+  .tech-cmp__box--danger {
+    border-color: color-mix(in srgb, var(--color-danger) 45%, transparent);
+    background: var(--color-danger-tint);
+  }
+  .tech-cmp__box ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.2rem;
+    color: var(--color-text-primary);
+    font-size: 0.9rem;
+  }
+  @media (max-width: 680px) {
+    .tech-cmp__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

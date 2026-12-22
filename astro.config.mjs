@@ -114,7 +114,7 @@ export default defineConfig({
         light: 'github-light',
         dark: 'github-dark-dimmed',
       },
-      defaultColor: 'dark',
+      defaultColor: false,
       wrap: false,
     },
   },
@@ -156,8 +156,6 @@ export default defineConfig({
   },
 
   build: {
-    // Keep content rendering sequential.
-    concurrency: 1,
     // Inline small CSS (under 4KB) directly into HTML to reduce render-blocking
     // round-trips on first paint. Layout.css (108KB) stays external so it
     // can be cached and parallel-downloaded.

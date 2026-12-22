@@ -9,7 +9,7 @@ test('crawler discovery URLs agree with canonical HTML', async ({ request }) => 
   const xml = await sitemap.text();
   const links = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   expect(links.length).toBeGreaterThan(11);
-  for (const route of ['/services', '/resume', '/react-developer']) {
+  for (const route of ['/services', '/resume']) {
     expect(links).toContain(`https://piyushmehta.com${route}`);
   }
   for (const link of links) {

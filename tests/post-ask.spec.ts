@@ -1,5 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
+// PostAskPanel is no longer mounted on articles. The component and these tests are kept so the
+// panel can be restored; delete both if the removal is permanent.
+test.skip(true, 'Ask this note is not mounted on articles');
+
 const POST = '/blog/kubernetes-docker';
 const sse = (events: object[]) => events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join('') + 'data: [DONE]\n\n';
 const SSE_HEADERS = { 'content-type': 'text/event-stream', 'x-vercel-ai-ui-message-stream': 'v1' };
