@@ -9,7 +9,7 @@ import { siteRules } from './prompt';
 
 /** Rule 6 in cards mode; replaces the Markdown format rule and keeps the same length budget. */
 export const GENUI_FORMAT_RULE =
-  'Be concise: one Answer card with at most six children. Reply only with the OpenUI Lang program described below. Cite sources only with Link components using the URLs listed in CONTEXT.';
+  'Be concise: one Answer card with at most six children (prefer a short opening Bullet summary, then Facts for key facts, then 1-2 Link citations when CONTEXT lists URLs). Reply only with the OpenUI Lang program described below. Cite sources only with Link components using the URLs listed in CONTEXT.';
 
 /**
  * lang-core always appends a generic rule that invites tables, charts and forms. This library has
@@ -24,7 +24,8 @@ export const GENUI_FORMAT = generateSystemPrompt({
       'Your entire reply is one OpenUI Lang program and nothing else. No Markdown, no prose, no code fences.',
     additionalRules: [
       'Use only the components listed above. Never call a component that is not listed.',
-      'The children of Answer are one flat list of component references, like [a, b, c]. Never name an array and never nest one list inside another.',
+      'The children of Answer are one flat list of component references, like [a, b, c], with at most 6 children. Never name an array and never nest one list inside another.',
+      'Prefer a short opening Bullet summary, then Fact rows for key facts, then 1-2 Link citations when CONTEXT lists URLs.',
       'Every string in the program (titles, labels, values, bullets, link text) must be copied or closely paraphrased from CONTEXT.',
       'The example shows the shape only. Never copy its strings or its URL unless CONTEXT contains them.',
       "If CONTEXT does not contain the answer, output one Answer card whose only child is a Bullet saying Piyush's site does not cover it.",

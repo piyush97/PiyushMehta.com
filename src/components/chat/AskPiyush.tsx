@@ -80,6 +80,183 @@ const STATE_TEXT = {
   blocked: 'blocked',
 } as const;
 
+const MCP_DATA_KINDS = [
+  'profile summary',
+  'top 8 non-archived repos',
+  'latest 5 RSS posts',
+  'curated decisions',
+] as const;
+
+const OPTION_COPY = {
+  mcp: {
+    label: 'Attach my MCP',
+    composerDesc:
+      'Reads profile-mcp data in-process (profile, GitHub repos, RSS posts, curated decisions): github.com and blog citations, no extra request to /mcp, cost, or tracking; cache misses fetch GitHub/RSS (2.5s). Off uses this site’s own pages.',
+    railDesc:
+      'Live GitHub repos, RSS posts, and curated decisions in-process (plus profile). Off uses site pages only.',
+    defaultState: 'On by default',
+    flow: 'Attach → live lookup → cited answer',
+    withItems: [
+      'Reads the same live data the public MCP server (piyushmehta.com/mcp, 10 tools) exposes, in-process — without calling the MCP server or its tools.',
+      'No request to /mcp or back to this site (no self-fetch loop), no extra cost, and no tracking; on cache miss, the server may fetch GitHub or RSS directly (2.5s deadline).',
+      'Keyword-routes your question to 1 of 4 loaders alongside the static chat index, falling back to the index if a lookup fails or times out.',
+    ],
+    withoutItems: [
+      'Uses only this site’s indexed pages (static chat index).',
+      'Still grounded and cited, without live GitHub stats, recent pushes, or newer RSS posts.',
+    ],
+    examples: [
+      {
+        mode: 'MCP on',
+        question: 'Which of Piyush’s repos use TypeScript and were pushed recently?',
+      },
+      {
+        mode: 'MCP on',
+        question: 'What are Piyush’s latest posts?',
+      },
+      {
+        mode: 'MCP on',
+        question: 'Why did he build agentgate?',
+      },
+      {
+        mode: 'MCP off',
+        question: 'What does Piyush do?',
+      },
+    ],
+    changes:
+      'Freshness and source types (adds 1 of the 4 live data kinds alongside static site pages).',
+    staysSame:
+      'Scope (Piyush only), safety checks, output guard, refusal rules, and cost (no /mcp request or tracking).',
+  },
+  cards: {
+    label: 'Structured cards (experimental)',
+    composerDesc:
+      'Renders answers as structured cards (facts, bullets, and links) with OpenUI Lang instead of plain Markdown. Experimental — if rendering fails, it falls back to Markdown.',
+    railDesc:
+      'OpenUI Lang cards (facts, bullets, Sources) instead of plain Markdown. Experimental; falls back to Markdown if needed.',
+    defaultState: 'Off by default',
+    flow: 'Question → structured render → fallback',
+    withItems: [
+      'Asks the model for OpenUI Lang using Answer, Fact, Bullet, and Link components.',
+      'Renders a card with a title, labeled facts, short bullets, and links under Sources.',
+      'Experimental: unrenderable replies fall back to plain Markdown.',
+    ],
+    withoutItems: [
+      'Renders plain Markdown prose with inline links.',
+      'Same facts and sources, with no card parser.',
+    ],
+    examples: [
+      {
+        mode: 'Cards on',
+        question: 'Tell me about FocusTube',
+      },
+      {
+        mode: 'Cards on',
+        question: 'How can I contact Piyush?',
+      },
+      {
+        mode: 'Cards off',
+        question: 'What did he write about AI agents?',
+      },
+    ],
+    changes: 'Presentation only (card with a Sources section instead of plain Markdown prose).',
+    staysSame:
+      'Facts, source material, scope, safety checks, output guard, and refusal rules. Cards never invent content.',
+    fallback:
+      "Unrenderable replies switch to plain Markdown with: “Cards couldn't render, so this answer is shown as text.” Cut-off or guard-blocked replies also display as plain text.",
+  },
+} as const;
+
+function OptionGuideItem({
+  title,
+  defaultState,
+  flow,
+  withItems,
+  withoutItems,
+  examples,
+  changes,
+  staysSame,
+  fallback,
+  loaders,
+}: {
+  title: string;
+  defaultState: string;
+  flow: string;
+  withItems: readonly string[];
+  withoutItems: readonly string[];
+  examples: readonly { mode: string; question: string }[];
+  changes: string;
+  staysSame: string;
+  fallback?: string;
+  loaders?: readonly string[];
+}) {
+  return (
+    <div className="ask__about-item">
+      <dt>
+        <span>{title}</span>
+        <span className="ask__about-default">{defaultState}</span>
+      </dt>
+      <dd>
+        <div className="ask__about-grid">
+          <div>
+            <p className="ask__about-subhead">With it on</p>
+            <ul className="ask__about-bullets">
+              {withItems.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="ask__about-subhead">With it off</p>
+            <ul className="ask__about-bullets">
+              {withoutItems.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div>
+          <p className="ask__about-subhead">Example questions to try</p>
+          <ul className="ask__about-examples" role="list">
+            {examples.map((ex) => (
+              <li key={ex.question}>
+                <span className="ask__about-tag">{ex.mode}</span>
+                <span>“{ex.question}”</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {loaders && (
+          <div>
+            <p className="ask__about-subhead">4 data kinds read in-process</p>
+            <ul className="ask__about-tools" role="list">
+              {loaders.map((loader) => (
+                <li key={loader}>
+                  <code>{loader}</code>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <p className="ask__about-meta">
+          <strong>What changes:</strong> {changes}
+        </p>
+        <p className="ask__about-meta">
+          <strong>What stays the same:</strong> {staysSame}
+        </p>
+        {fallback && (
+          <p className="ask__about-meta">
+            <strong>Fallback:</strong> {fallback}
+          </p>
+        )}
+        <p className="ask__how">
+          <span className="ask__how-label">How it works:</span> {flow}
+        </p>
+      </dd>
+    </div>
+  );
+}
+
 function partsOf(m: ChatUIMessage) {
   const text = m.parts
     .filter((p) => p.type === 'text')
@@ -325,6 +502,11 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
                     <Answer text={readable} />
                   )}
                 </Suspense>
+                {cards && plainCards.has(m.id) && (
+                  <p className="ask__card-fallback">
+                    Cards couldn't render, so this answer is shown as text.
+                  </p>
+                )}
                 {trace && (
                   <p className="ask__trace">
                     <span>{SCOPE_LABEL[trace.scope]}</span>
@@ -471,6 +653,7 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
                   className="ask__ghost"
                   onClick={() => {
                     setMessages([]);
+                    setPlainCards(new Set());
                     clearError();
                     setPicked(null);
                     setInput('');
@@ -515,16 +698,13 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
                     aria-describedby={mcpComposerDescId}
                     onChange={(e) => setMcp(e.target.checked)}
                   />
-                  <span>Attach my MCP</span>
+                  <span>{OPTION_COPY.mcp.label}</span>
                 </label>
                 <p id={mcpComposerDescId} className="ask__option-desc">
-                  Grounds answers in the live profile-mcp server (GitHub repos, RSS posts, and
-                  curated decisions) alongside this site’s chat index — giving fresher repo and post
-                  data with github.com and blog citations. Runs in-process with no extra request,
-                  cost, or tracking. When off, answers use only this site’s own pages.
+                  {OPTION_COPY.mcp.composerDesc}
                 </p>
                 <p className="ask__mcp-note">
-                  Live from https://piyushmehta.com/mcp — profile-mcp 1.1.0, 10 tools
+                  Same data as https://piyushmehta.com/mcp — profile-mcp 1.1.0, 10 tools
                 </p>
               </div>
               <div className="ask__option">
@@ -537,47 +717,46 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
                     aria-describedby={cardsComposerDescId}
                     onChange={(e) => setGenui(e.target.checked)}
                   />
-                  <span>Structured cards (experimental)</span>
+                  <span>{OPTION_COPY.cards.label}</span>
                 </label>
                 <p id={cardsComposerDescId} className="ask__option-desc">
-                  Renders answers as structured cards (facts, bullets, and links) using OpenUI Lang
-                  instead of plain Markdown. When off, answers render as plain Markdown.
-                  Experimental — falls back to Markdown if structured output cannot render.
+                  {OPTION_COPY.cards.composerDesc}
                 </p>
               </div>
             </div>
             <details className="ask__about">
               <summary>About these options</summary>
-              <dl className="ask__about-list">
-                <div className="ask__about-item">
-                  <dt>Attach my MCP</dt>
-                  <dd>
-                    <p>
-                      On by default. Combines indexed site pages with live GitHub repos, RSS posts,
-                      and curated decisions in-process — private and free, with no extra HTTP
-                      request. Turn off to answer from site pages only.
-                    </p>
-                    <p className="ask__how">
-                      <span className="ask__how-label">How it works:</span> Attach → live lookup →
-                      cited answer
-                    </p>
-                  </dd>
-                </div>
-                <div className="ask__about-item">
-                  <dt>Structured cards (experimental)</dt>
-                  <dd>
-                    <p>
-                      Off by default. Prompts the model to emit OpenUI Lang cards (facts, bullets,
-                      and links) instead of plain Markdown, and falls back to plain Markdown if a
-                      reply cannot render as cards.
-                    </p>
-                    <p className="ask__how">
-                      <span className="ask__how-label">How it works:</span> Question → structured
-                      render → fallback
-                    </p>
-                  </dd>
-                </div>
-              </dl>
+              <div className="ask__about-panel">
+                <p className="ask__about-overview">
+                  Both toggles are independent and persist in this browser (localStorage). Attach my
+                  MCP keeps the same assistant scope either way; Structured cards only change
+                  presentation, not facts.
+                </p>
+                <dl className="ask__about-list">
+                  <OptionGuideItem
+                    title={OPTION_COPY.mcp.label}
+                    defaultState={OPTION_COPY.mcp.defaultState}
+                    flow={OPTION_COPY.mcp.flow}
+                    withItems={OPTION_COPY.mcp.withItems}
+                    withoutItems={OPTION_COPY.mcp.withoutItems}
+                    examples={OPTION_COPY.mcp.examples}
+                    changes={OPTION_COPY.mcp.changes}
+                    staysSame={OPTION_COPY.mcp.staysSame}
+                    loaders={MCP_DATA_KINDS}
+                  />
+                  <OptionGuideItem
+                    title={OPTION_COPY.cards.label}
+                    defaultState={OPTION_COPY.cards.defaultState}
+                    flow={OPTION_COPY.cards.flow}
+                    withItems={OPTION_COPY.cards.withItems}
+                    withoutItems={OPTION_COPY.cards.withoutItems}
+                    examples={OPTION_COPY.cards.examples}
+                    changes={OPTION_COPY.cards.changes}
+                    staysSame={OPTION_COPY.cards.staysSame}
+                    fallback={OPTION_COPY.cards.fallback}
+                  />
+                </dl>
+              </div>
             </details>
           </details>
         </form>
@@ -622,10 +801,10 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
                 aria-describedby={mcpRailDescId}
                 onChange={(e) => setMcp(e.target.checked)}
               />
-              <span>Attach my MCP</span>
+              <span>{OPTION_COPY.mcp.label}</span>
             </label>
             <p id={mcpRailDescId} className="ask__rail-option-desc">
-              Live GitHub repos, RSS posts, and decisions in-process; off uses site pages only.
+              {OPTION_COPY.mcp.railDesc}
             </p>
           </div>
           <div className="ask__rail-option">
@@ -638,10 +817,10 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
                 aria-describedby={cardsRailDescId}
                 onChange={(e) => setGenui(e.target.checked)}
               />
-              <span>Structured cards (experimental)</span>
+              <span>{OPTION_COPY.cards.label}</span>
             </label>
             <p id={cardsRailDescId} className="ask__rail-option-desc">
-              OpenUI Lang cards instead of plain Markdown; falls back to Markdown if needed.
+              {OPTION_COPY.cards.railDesc}
             </p>
           </div>
         </div>
