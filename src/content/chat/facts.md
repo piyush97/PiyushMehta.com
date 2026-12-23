@@ -1,6 +1,6 @@
 # Piyush Mehta: canonical facts
 
-Source of truth for the Ask Piyush assistant. Only facts verifiable on piyushmehta.com belong here. Do not add claims, clients, or metrics that are not published on the site.
+<!-- Source of truth for the Ask Piyush assistant. Only facts verifiable on piyushmehta.com belong here. Do not add claims, clients, or metrics that are not published on the site. Editor notes stay in this comment so they are not indexed. -->
 
 ## Identity
 

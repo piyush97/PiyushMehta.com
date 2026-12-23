@@ -70,13 +70,12 @@ export const DECISIONS: Decision[] = [
   },
   {
     id: 'homelab-gitops',
-    title: '24-container homelab as GitOps, not folklore',
-    context:
-      'Proxmox homelab with media, monitoring, security, and business apps drifts when configured by hand.',
+    title: 'Keep the homelab in Git, not folklore',
+    context: 'A Proxmox homelab drifts when it is configured by hand.',
     decision:
-      'homelab-gitops: infrastructure as code with GitOps so the lab is reproducible from the repo, not from memory.',
+      'homelab-gitops: Terraform and Ansible for the lab, validated by GitHub Actions, with the running inventory documented separately.',
     tradeoff:
-      'More upfront YAML than a click; cheaper than rediscovering a config after a failure.',
+      'The declarations do not match the live inventory in all cases, so they need review before they are applied.',
     evidence: 'https://github.com/piyush97/homelab-gitops',
   },
   {
