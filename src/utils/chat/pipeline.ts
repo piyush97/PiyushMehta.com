@@ -243,6 +243,8 @@ function streamAnswer(
 export interface RunChatOptions {
   /** Cards mode: answer as one OpenUI Lang program instead of Markdown (ADR-0005). */
   genui?: boolean;
+  /** Live MCP grounding block (profile-mcp); appended after BM25 context. */
+  mcpContext?: string;
   /** Signs a completed answer (see `signTurn`); without it no follow-up context is offered. */
   signAnswer?: (answer: string) => Promise<string>;
 }
@@ -252,7 +254,7 @@ export async function runChat(
   history: ChatMessage[],
   deps: PipelineDeps,
   abortSignal?: AbortSignal,
-  { genui = false, signAnswer }: RunChatOptions = {},
+  { genui = false, signAnswer, mcpContext }: RunChatOptions = {},
 ): Promise<Response> {
   const { models, onEvent } = deps;
   // `history` holds only server-signed pairs. A Cards answer is a Lang program; give the model the
@@ -296,7 +298,7 @@ export async function runChat(
       system: genui ? genuiSystemPrompt : systemPrompt,
       genui,
       maxOutputTokens: genui ? MAX_GENUI_OUTPUT_TOKENS : undefined,
-      messages: buildMessages(turns, question, chunks),
+      messages: buildMessages(turns, question, chunks, mcpContext),
       sources: chunks,
       refusal: REFUSAL,
       unavailable: UNAVAILABLE,

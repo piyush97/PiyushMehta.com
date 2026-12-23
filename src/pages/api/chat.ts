@@ -8,6 +8,7 @@ import { createRatelimit, getClientIp, limitOrUnavailable, reactionRedis } from 
 import { getAssetFetcher } from '@/utils/chat/assets';
 import { chatModels } from '@/utils/chat/models';
 import { runChat } from '@/utils/chat/pipeline';
+import { buildMcpContext } from '@/utils/chat/mcp-context';
 import { isMetaQuestion, loadIndex, type Bm25 } from '@/utils/chat/retrieve';
 import { MAX_BODY_BYTES, parseChatRequest } from '@/utils/chat/schema';
 import { sanitizeUserText, MAX_MESSAGE_CHARS } from '@/utils/chat/sanitize';
@@ -65,6 +66,19 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
       if (!index) return json({ error: 'Chat unavailable.' }, 503);
     }
 
+    // Attach my MCP: same source of truth as https://piyushmehta.com/mcp, in-process.
+    // A failure here never fails the answer — BM25 grounding below still applies.
+    let mcpContext: string | undefined;
+    if (parsed.mcp === true) {
+      const ctx = await buildMcpContext(question, {
+        GITHUB_LOGIN: (cfEnv as Record<string, unknown>).GITHUB_LOGIN as string | undefined,
+        GITHUB_TOKEN: (cfEnv as Record<string, unknown>).GITHUB_TOKEN as string | undefined,
+        BLOG_RSS: (cfEnv as Record<string, unknown>).BLOG_RSS as string | undefined,
+        fetchRss: getAssetFetcher(cfEnv),
+      });
+      if (ctx) mcpContext = ctx.block;
+    }
+
     const models = chatModels({ ai: (cfEnv as { AI?: Ai }).AI, groqKey: ENV.GROQ_API_KEY });
     // Client-sent history is untrusted (assistant turns can be forged). Only question/answer pairs
     // this server signed for this client network are replayed as follow-up context.
@@ -82,6 +96,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
       request.signal,
       {
         genui: parsed.genui === true,
+        mcpContext,
         signAnswer: (answer) => signTurn(secret, ip, question, answer),
       },
     );

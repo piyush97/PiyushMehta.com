@@ -97,6 +97,15 @@ MCP clients there is no stream to reconnect to. Edit the curated decisions in
 that calls four of the tools from the browser and lists install commands. It reads the
 `structuredContent` keys `hits`, `decisions` and `repos`, so update it when those change.
 
+Ask Piyush has an "Attach my MCP" checkbox (default on, persisted in
+`localStorage`). When on, `/api/chat` sends `mcp: true`; `src/utils/chat/mcp-context.ts`
+then grounds the answer in the same live sources as `/mcp` — `src/utils/mcp/sources.ts`
+(GitHub REST + RSS, 5-minute per-isolate cache) and the curated `DECISIONS` —
+called in-process, never by HTTP round-trip, and capped at 8k chars. A failure
+falls back silently to the BM25-only path. The selector routes by intent
+(profile / repos / posts / decisions); the prompt demands a citation from the
+MCP block when one is present.
+
 ## Release verification
 
 1. Use a dedicated GitButler branch. Preserve other agents' working changes.
