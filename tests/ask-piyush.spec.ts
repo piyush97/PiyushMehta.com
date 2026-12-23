@@ -298,7 +298,8 @@ test.describe('Ask Piyush', () => {
     await expect(mcpDesc).toContainText(/github\.com/);
     await expect(mcpDesc).toContainText(/blog citations/);
     await expect(mcpDesc).toContainText(/in-process/);
-    await expect(mcpDesc).toContainText(/no extra request/i);
+    await expect(mcpDesc).toContainText(/no extra request to \/mcp/i);
+    await expect(mcpDesc).toContainText(/2\.5s/);
     await expect(mcpDesc).toContainText(/cost/i);
     await expect(mcpDesc).toContainText(/own pages/);
 
@@ -332,6 +333,51 @@ test.describe('Ask Piyush', () => {
     await expect(about).toHaveAttribute('open', '');
     await expect(about).toContainText('Attach → live lookup → cited answer');
     await expect(about).toContainText('Question → structured render → fallback');
+    await expect(about).toContainText('independent and persist in this browser (localStorage)');
+    await expect(about).toContainText('With it on');
+    await expect(about).toContainText('With it off');
+    await expect(about).toContainText('What changes:');
+    await expect(about).toContainText('What stays the same:');
+    await expect(about).toContainText('Which of Piyush’s repos use TypeScript and were pushed recently?');
+    await expect(about).toContainText('What are Piyush’s latest posts?');
+    await expect(about).toContainText('Why did he build agentgate?');
+    await expect(about).toContainText('What does Piyush do?');
+    await expect(about).toContainText("Cards couldn't render, so this answer is shown as text.");
+    await expect(about).toContainText(/no request to \/mcp/i);
+    await expect(about).toContainText(/2\.5s/);
+    await expect(about).not.toContainText(/\bCONTEXT\b/);
+    const exampleLists = about.locator('.ask__about-examples');
+    await expect(exampleLists).toHaveCount(2);
+    for (const list of await exampleLists.all()) {
+      await expect(list).toHaveAttribute('role', 'list');
+    }
+    const loaderLists = about.locator('.ask__about-tools');
+    await expect(loaderLists).toHaveCount(1);
+    await expect(loaderLists).toHaveAttribute('role', 'list');
+    for (const loader of [
+      'profile summary',
+      'top 8 non-archived repos',
+      'latest 5 RSS posts',
+      'curated decisions',
+    ]) {
+      await expect(about).toContainText(loader);
+    }
+    for (const uncalled of [
+      'contributions',
+      'homelab_status',
+      'decision_graph',
+      'get_repo',
+      'search_writing',
+      'ask_piyush',
+    ]) {
+      await expect(about).not.toContainText(uncalled);
+    }
+
+    const railPrefs = page.locator('.ask__rail-prefs');
+    if (await railPrefs.isVisible()) {
+      await expect(railPrefs).toContainText('Live GitHub repos, RSS posts, and curated decisions in-process');
+      await expect(railPrefs).toContainText('OpenUI Lang cards (facts, bullets, Sources)');
+    }
 
     for (const theme of ['light', 'dark'] as const) {
       await page.evaluate((t) => {
@@ -343,6 +389,68 @@ test.describe('Ask Piyush', () => {
         `axe violations in ${theme} theme`,
       ).toEqual([]);
     }
+  });
+
+  test('renders structured cards with Links grouped under Sources and falls back visibly on invalid Lang', async ({ page }) => {
+    const validCard = [
+      'root = Answer("What is FocusTube?", [l1, b, f])',
+      'b = Bullet("A browser extension that hides distracting cards.")',
+      'f = Fact("Stack", "TypeScript")',
+      'l1 = Link("Blog post", "https://piyushmehta.com/blog/building-focustube-typesafe-jev")',
+    ].join('\n');
+    const invalidCard = 'root = Answer("Broken", [UnknownCard("oops")])';
+    const headers = { 'content-type': 'text/event-stream', 'x-vercel-ai-ui-message-stream': 'v1' };
+    let call = 0;
+    await page.route('**/api/chat', (route) => {
+      call++;
+      const text = call === 1 ? validCard : invalidCard;
+      return route.fulfill({
+        headers,
+        body: sse([
+          { type: 'text-start', id: 't' },
+          { type: 'text-delta', id: 't', delta: text },
+          { type: 'text-end', id: 't' },
+          {
+            type: 'data-trace',
+            id: 'trace',
+            data: { scope: 'classifier', verdict: 'answered', sources: 1, provider: 'workers-ai', guard: 'passed', genui: true },
+          },
+        ]),
+      });
+    });
+
+    await openAsk(page);
+    await page.getByRole('button', { name: 'Tell me about FocusTube' }).click();
+    const card = page.locator('.ask-genui-card');
+    await expect(card).toBeVisible();
+    await expect(card.getByRole('heading', { name: 'What is FocusTube?', level: 2 })).toBeVisible();
+    await expect(card.locator('.ask-genui-card__body')).toContainText('A browser extension');
+    await expect(card.locator('.ask-genui-card__body')).toContainText('TypeScript');
+    const sourcesHeading = card.getByRole('heading', { name: 'Sources', level: 3 });
+    await expect(sourcesHeading).toBeVisible();
+    const link = card.locator('.ask-genui-sources').getByRole('link', { name: 'Blog post' });
+    await expect(link).toHaveAttribute('href', 'https://piyushmehta.com/blog/building-focustube-typesafe-jev');
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator('.ask__trace').first()).toContainText('cards');
+
+    for (const theme of ['light', 'dark'] as const) {
+      await page.evaluate((t) => {
+        document.documentElement.setAttribute('data-theme', t);
+      }, theme);
+      const results = await new AxeBuilder({ page }).include('.ask').analyze();
+      expect(
+        results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
+        `axe violations in ${theme} theme`,
+      ).toEqual([]);
+    }
+
+    const input = page.getByLabel('Your question about Piyush');
+    await input.fill('Trigger fallback');
+    await input.press('Enter');
+    const fallbackAnswer = page.getByRole('article', { name: 'Answer' }).nth(1);
+    await expect(fallbackAnswer).toContainText("Cards couldn't render, so this answer is shown as text.");
+    await expect(fallbackAnswer.locator('.ask__trace')).not.toContainText('cards');
+    await expect(fallbackAnswer).toContainText('oops');
   });
 
   test('Structured cards option is off by default, syncs composer and rail, and persists across reload', async ({ page }) => {

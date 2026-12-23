@@ -1,8 +1,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import { MockLanguageModelV4 } from 'ai/test';
+import { createElement, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import chatIndex from '../src/data/chat-index.json';
-import { askLibrary } from '../src/components/chat/openui-library';
+import { askLibrary, partitionAnswerChildren } from '../src/components/chat/openui-library';
 import { GENUI_FORMAT_RULE, genuiSystemPrompt } from '../src/utils/chat/openui';
 import { GENUI_SPEC } from '../src/utils/chat/openui-spec';
 import { langToMarkdown } from '../src/utils/chat/openui-text';
@@ -124,6 +126,15 @@ describe('genuiSystemPrompt', () => {
   it('does not leak the Markdown-mode rules', () => {
     assert.ok(!prompt.includes('**bold**'));
   });
+
+  it('guides card child order and keeps the six-child cap', () => {
+    assert.ok(GENUI_FORMAT_RULE.includes('at most six children'));
+    assert.ok(GENUI_FORMAT_RULE.includes('opening Bullet summary'));
+    assert.ok(GENUI_FORMAT_RULE.includes('Facts for key facts'));
+    assert.ok(GENUI_FORMAT_RULE.includes('1-2 Link citations'));
+    assert.ok(prompt.includes('with at most 6 children'));
+    assert.ok(prompt.includes('short opening Bullet summary, then Fact rows for key facts'));
+  });
 });
 
 describe('parseChatRequest genui flag', () => {
@@ -152,6 +163,112 @@ describe('cards library tolerance', () => {
     );
     assert.equal(meta.statementCount, 3);
     assert.deepEqual(meta.errors, []);
+  });
+
+  it('partitions Link nodes after non-link children while preserving order', async () => {
+    const { createParser } = await import('@openuidev/lang-core');
+    const parser = createParser(askLibrary.toJSONSchema(), 'Answer');
+    const parsed = parser.parse(
+      [
+        'root = Answer("Q", [b, l1, nested])',
+        'b = Bullet("Summary")',
+        'l1 = Link("About", "https://piyushmehta.com/about")',
+        'nested = [Fact("Role", "Engineer"), Link("GitHub", "https://github.com/piyush97")]',
+      ].join('\n'),
+    );
+    const { body, links } = partitionAnswerChildren(
+      parsed.root?.props.children as ReadonlyArray<unknown>,
+    );
+    assert.deepEqual(
+      body.map((n) => (n as { typeName: string }).typeName),
+      ['Bullet', 'Fact'],
+    );
+    assert.deepEqual(
+      links.map((n) => (n as { props: { text: string } }).props.text),
+      ['About', 'GitHub'],
+    );
+  });
+
+  it('renders Link children under a Sources heading and omits it when absent', async () => {
+    const { createParser } = await import('@openuidev/lang-core');
+    const parser = createParser(askLibrary.toJSONSchema(), 'Answer');
+    const renderNode = (node: unknown): ReactNode => {
+      const el = node as { typeName: string; props: Record<string, string> };
+      if (el.typeName === 'Link') return createElement('a', { href: el.props.url }, el.props.text);
+      if (el.typeName === 'Fact')
+        return createElement('span', null, `${el.props.label}: ${el.props.value}`);
+      return createElement('p', null, el.props.text);
+    };
+    const renderAnswer = (program: string) => {
+      const parsed = parser.parse(program);
+      const AnswerComp = askLibrary.components.Answer.component as (args: {
+        props: Record<string, unknown>;
+        renderNode: (node: unknown) => ReactNode;
+      }) => ReactNode;
+      return renderToStaticMarkup(
+        createElement(AnswerComp, {
+          props: parsed.root?.props ?? {},
+          renderNode,
+        }),
+      );
+    };
+
+    const withLinks = renderAnswer(
+      [
+        'root = Answer("FocusTube", [l1, b, f, l2])',
+        'b = Bullet("Summary line")',
+        'f = Fact("Stack", "TypeScript")',
+        'l1 = Link("Blog", "https://piyushmehta.com/blog")',
+        'l2 = Link("GitHub", "https://github.com/piyush97")',
+      ].join('\n'),
+    );
+    const bodyIdx = withLinks.indexOf('Summary line');
+    const factIdx = withLinks.indexOf('Stack: TypeScript');
+    const sourcesIdx = withLinks.indexOf('Sources');
+    const firstLinkIdx = withLinks.indexOf('https://piyushmehta.com/blog');
+    const secondLinkIdx = withLinks.indexOf('https://github.com/piyush97');
+    assert.ok(bodyIdx < factIdx && factIdx < sourcesIdx);
+    assert.ok(sourcesIdx < firstLinkIdx && firstLinkIdx < secondLinkIdx);
+    assert.match(withLinks, /<h2 class="ask-genui-card__title ask-genui-card__title--divided">FocusTube<\/h2>/);
+    assert.match(withLinks, /class="ask-genui-sources ask-genui-sources--divided"/);
+    assert.match(withLinks, /<h3[^>]*>Sources<\/h3>/);
+
+    const noLinks = renderAnswer(
+      'root = Answer("Only facts", [Fact("Role", "Senior Software Engineer")])',
+    );
+    assert.ok(noLinks.includes('ask-genui-card__title--divided'));
+    assert.ok(!noLinks.includes('Sources'));
+    assert.ok(!noLinks.includes('ask-genui-sources'));
+    assert.ok(noLinks.includes('Senior Software Engineer'));
+
+    const linksOnly = renderAnswer(
+      'root = Answer("Links only", [Link("Blog", "https://piyushmehta.com/blog")])',
+    );
+    assert.ok(!linksOnly.includes('ask-genui-card__title--divided'));
+    assert.ok(!linksOnly.includes('ask-genui-sources--divided'));
+    assert.match(linksOnly, /<h2 class="ask-genui-card__title">Links only<\/h2>/);
+    assert.match(linksOnly, /class="ask-genui-sources"/);
+    assert.match(linksOnly, /<h3[^>]*>Sources<\/h3>/);
+  });
+
+  it('renders title only for empty or missing Answer children', async () => {
+    const { createParser } = await import('@openuidev/lang-core');
+    const parser = createParser(askLibrary.toJSONSchema(), 'Answer');
+    const AnswerComp = askLibrary.components.Answer.component as (args: {
+      props: Record<string, unknown>;
+      renderNode: (node: unknown) => ReactNode;
+    }) => ReactNode;
+    for (const program of ['root = Answer("Title only")', 'root = Answer("Title only", [])']) {
+      const parsed = parser.parse(program);
+      assert.deepEqual(parsed.meta.errors, []);
+      const html = renderToStaticMarkup(
+        createElement(AnswerComp, {
+          props: parsed.root?.props ?? {},
+          renderNode: () => null,
+        }),
+      );
+      assert.equal(html, '<div class="ask-genui-card"><h2 class="ask-genui-card__title">Title only</h2></div>');
+    }
   });
 });
 

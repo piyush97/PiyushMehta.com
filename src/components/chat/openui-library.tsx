@@ -4,12 +4,40 @@
  * declaration order). tests/chat-openui.test.ts enforces the two stay in sync.
  */
 import { createLibrary, defineComponent } from '@openuidev/react-lang';
-import { Fragment } from 'react';
+import { Fragment, useId } from 'react';
 import { z } from 'zod';
 import { isAllowedUrl } from '../../utils/chat/guard';
 import { GENUI_SPEC } from '../../utils/chat/openui-spec';
 
 const { components: spec } = GENUI_SPEC;
+
+function isLinkNode(node: unknown): boolean {
+  return (
+    typeof node === 'object' &&
+    node !== null &&
+    'typeName' in node &&
+    (node as { typeName?: unknown }).typeName === 'Link'
+  );
+}
+
+/** Flattens one level of nested child arrays and separates Link nodes to render under Sources. */
+export function partitionAnswerChildren<T>(children?: ReadonlyArray<T | ReadonlyArray<T>>): {
+  body: T[];
+  links: T[];
+} {
+  const body: T[] = [];
+  const links: T[] = [];
+  if (!Array.isArray(children)) return { body, links };
+  for (const entry of children) {
+    const flat = Array.isArray(entry) ? entry : [entry];
+    for (const child of flat) {
+      if (child == null) continue;
+      if (isLinkNode(child)) links.push(child);
+      else body.push(child);
+    }
+  }
+  return { body, links };
+}
 
 const Fact = defineComponent({
   name: 'Fact',
@@ -55,6 +83,46 @@ const Link = defineComponent({
 
 const CHILDREN = [Fact.ref, Bullet.ref, Link.ref] as const;
 
+function AnswerCard({
+  title,
+  items,
+  renderNode,
+}: {
+  title: string;
+  items?: ReadonlyArray<unknown>;
+  renderNode: (node: unknown) => React.ReactNode;
+}) {
+  const sourcesId = useId();
+  const { body, links } = partitionAnswerChildren(items);
+  const hasBody = body.length > 0;
+  return (
+    <div className="ask-genui-card">
+      <h2 className={`ask-genui-card__title${hasBody ? ' ask-genui-card__title--divided' : ''}`}>
+        {title}
+      </h2>
+      {hasBody && (
+        <div className="ask-genui-card__body">
+          {body.map((child, i) => (
+            <Fragment key={i}>{renderNode(child)}</Fragment>
+          ))}
+        </div>
+      )}
+      {links.length > 0 && (
+        <div className={`ask-genui-sources${hasBody ? ' ask-genui-sources--divided' : ''}`}>
+          <h3 id={sourcesId} className="ask-genui-sources__title">
+            Sources
+          </h3>
+          <ul className="ask-genui-sources__list" aria-labelledby={sourcesId} role="list">
+            {links.map((child, i) => (
+              <li key={i}>{renderNode(child)}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const Answer = defineComponent({
   name: 'Answer',
   description: spec.Answer.description,
@@ -68,12 +136,7 @@ const Answer = defineComponent({
       .describe('Fact, Bullet or Link children'),
   }),
   component: ({ props, renderNode }) => (
-    <div className="ask-genui-card">
-      <h3 className="ask-genui-card__title">{props.title}</h3>
-      {props.children?.flat().map((child, i) => (
-        <Fragment key={i}>{renderNode(child)}</Fragment>
-      ))}
-    </div>
+    <AnswerCard title={props.title} items={props.children} renderNode={renderNode} />
   ),
 });
 
