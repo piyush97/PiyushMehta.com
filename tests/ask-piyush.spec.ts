@@ -250,27 +250,149 @@ test.describe('Ask Piyush', () => {
       await expect.poll(() => flags.length).toBe(count + 1);
       await expect(page.getByRole('button', { name: 'New chat', exact: true })).toBeVisible();
     };
-    const showPrefs = async () => {
-      const summary = page.getByText('Display options');
-      if (await summary.isVisible()) await summary.click();
-    };
-    // The rail and the mobile disclosure each hold a copy; only one is visible.
-    const box = page.locator('label:visible', { hasText: 'Attach my MCP' }).getByRole('checkbox');
+    const box = page.locator('.ask__prefs').getByRole('checkbox', { name: 'Attach my MCP' });
+    const rail = page.locator('.ask__rail-prefs');
+    const railBox = rail.getByRole('checkbox', { name: 'Attach my MCP' });
 
     await openAsk(page);
-    await showPrefs();
+    await expect(box).toBeVisible();
     await expect(box).toBeChecked();
+    if (await rail.isVisible()) await expect(railBox).toBeChecked();
     await ask();
     await box.uncheck();
+    if (await rail.isVisible()) await expect(railBox).not.toBeChecked();
     await ask();
     await page.reload();
     await expect(page.locator('astro-island[component-url*="AskPiyush"]:not([ssr])')).toBeAttached();
-    await showPrefs();
+    await expect(box).toBeVisible();
     await expect(box).not.toBeChecked();
+    if (await rail.isVisible()) await expect(railBox).not.toBeChecked();
     await ask();
     await box.check();
+    if (await rail.isVisible()) await expect(railBox).toBeChecked();
     await ask();
     expect(flags).toEqual([true, undefined, undefined, true]);
+  });
+
+  test('explains both options on first load in the composer and expands About these options', async ({ page }) => {
+    await openAsk(page);
+    const prefs = page.locator('.ask__prefs');
+    await expect(prefs).toBeVisible();
+    await expect(prefs).toHaveAttribute('open', '');
+
+    const mcpBox = prefs.getByRole('checkbox', { name: 'Attach my MCP' });
+    const cardsBox = prefs.getByRole('checkbox', { name: 'Structured cards (experimental)' });
+    await expect(mcpBox).toBeVisible();
+    await expect(mcpBox).toBeChecked();
+    await expect(cardsBox).toBeVisible();
+    await expect(cardsBox).not.toBeChecked();
+
+    const mcpDescId = await mcpBox.getAttribute('aria-describedby');
+    expect(mcpDescId).toBeTruthy();
+    const mcpDesc = page.locator(`[id="${mcpDescId}"]`);
+    await expect(mcpDesc).toBeVisible();
+    await expect(mcpDesc).toContainText(/profile-mcp/);
+    await expect(mcpDesc).toContainText(/GitHub repos/);
+    await expect(mcpDesc).toContainText(/RSS posts/);
+    await expect(mcpDesc).toContainText(/curated decisions/);
+    await expect(mcpDesc).toContainText(/github\.com/);
+    await expect(mcpDesc).toContainText(/blog citations/);
+    await expect(mcpDesc).toContainText(/in-process/);
+    await expect(mcpDesc).toContainText(/no extra request/i);
+    await expect(mcpDesc).toContainText(/cost/i);
+    await expect(mcpDesc).toContainText(/own pages/);
+
+    const cardsDescId = await cardsBox.getAttribute('aria-describedby');
+    expect(cardsDescId).toBeTruthy();
+    const cardsDesc = page.locator(`[id="${cardsDescId}"]`);
+    await expect(cardsDesc).toBeVisible();
+    await expect(cardsDesc).toContainText(/structured cards \(facts, bullets, and links\)/i);
+    await expect(cardsDesc).toContainText(/OpenUI Lang/);
+    await expect(cardsDesc).toContainText(/plain Markdown/);
+    await expect(cardsDesc).toContainText(/Experimental/);
+    await expect(cardsDesc).toContainText(/falls back to Markdown/);
+
+    const versionNote = page.getByText('profile-mcp 1.1.0, 10 tools');
+    await expect(versionNote).toHaveCount(1);
+    await expect(prefs.getByText('profile-mcp 1.1.0, 10 tools')).toBeVisible();
+
+    const optionLabels = prefs.locator('.ask__genui');
+    await expect(optionLabels).toHaveCount(2);
+    for (const label of await optionLabels.all()) {
+      expect((await label.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+    const prefsSummary = prefs.locator(':scope > summary');
+    const about = prefs.locator('.ask__about');
+    const aboutSummary = about.locator(':scope > summary');
+    expect((await prefsSummary.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await aboutSummary.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+
+    await expect(about).not.toHaveAttribute('open');
+    await aboutSummary.click();
+    await expect(about).toHaveAttribute('open', '');
+    await expect(about).toContainText('Attach → live lookup → cited answer');
+    await expect(about).toContainText('Question → structured render → fallback');
+
+    for (const theme of ['light', 'dark'] as const) {
+      await page.evaluate((t) => {
+        document.documentElement.setAttribute('data-theme', t);
+      }, theme);
+      const results = await new AxeBuilder({ page }).include('.ask').analyze();
+      expect(
+        results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
+        `axe violations in ${theme} theme`,
+      ).toEqual([]);
+    }
+  });
+
+  test('Structured cards option is off by default, syncs composer and rail, and persists across reload', async ({ page }) => {
+    const flags: unknown[] = [];
+    await page.route('**/api/chat', (route) => {
+      flags.push(route.request().postDataJSON().genui);
+      return route.fulfill({
+        headers: { 'content-type': 'text/event-stream', 'x-vercel-ai-ui-message-stream': 'v1' },
+        body: answer('Piyush built FocusTube.'),
+      });
+    });
+    const ask = async () => {
+      const count = flags.length;
+      const input = page.getByLabel('Your question about Piyush');
+      await input.fill('Tell me about FocusTube');
+      await input.press('Enter');
+      await expect.poll(() => flags.length).toBe(count + 1);
+      await expect(page.getByRole('button', { name: 'New chat', exact: true })).toBeVisible();
+    };
+    const composerBox = page
+      .locator('.ask__prefs')
+      .getByRole('checkbox', { name: 'Structured cards (experimental)' });
+    const rail = page.locator('.ask__rail-prefs');
+    const railBox = rail.getByRole('checkbox', { name: 'Structured cards (experimental)' });
+
+    await openAsk(page);
+    await expect(composerBox).toBeVisible();
+    await expect(composerBox).not.toBeChecked();
+    const railVisible = await rail.isVisible();
+    if (railVisible) await expect(railBox).not.toBeChecked();
+
+    await composerBox.check();
+    if (railVisible) await expect(railBox).toBeChecked();
+    await ask();
+
+    await page.reload();
+    await expect(page.locator('astro-island[component-url*="AskPiyush"]:not([ssr])')).toBeAttached();
+    await expect(composerBox).toBeChecked();
+    if (railVisible) await expect(railBox).toBeChecked();
+
+    if (railVisible) await railBox.uncheck();
+    else await composerBox.uncheck();
+    await expect(composerBox).not.toBeChecked();
+    await ask();
+
+    await page.reload();
+    await expect(page.locator('astro-island[component-url*="AskPiyush"]:not([ssr])')).toBeAttached();
+    await expect(composerBox).not.toBeChecked();
+    if (railVisible) await expect(railBox).not.toBeChecked();
+    expect(flags).toEqual([true, undefined]);
   });
 
   test('option checkboxes cannot be changed before hydration', async ({ page }) => {
