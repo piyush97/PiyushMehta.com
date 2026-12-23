@@ -20,14 +20,18 @@ export const summaryKey = (slug: string, digest: string) =>
 export type SummaryRead = { ok: true; text: string | null } | { ok: false };
 
 /** `ok: false` means the store failed; callers must not call the model in that case. */
-export async function readSummary(key: string, store: SummaryStore | null): Promise<SummaryRead> {
+export async function readSummary(
+  key: string,
+  store: SummaryStore | null,
+  extraAllowed?: Iterable<string>,
+): Promise<SummaryRead> {
   if (!store) return { ok: false };
   try {
     const value = await store.get(key);
     // A value that is not a clean string, or that no longer passes the output guard, is a miss.
     if (typeof value !== 'string' || value.length === 0 || value.length > MAX_SUMMARY_CHARS)
       return { ok: true, text: null };
-    return { ok: true, text: checkOutput(value, 'CANARY-cache') ? null : value };
+    return { ok: true, text: checkOutput(value, 'CANARY-cache', extraAllowed) ? null : value };
   } catch {
     return { ok: false };
   }

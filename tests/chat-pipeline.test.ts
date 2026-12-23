@@ -193,6 +193,49 @@ describe('runChat', () => {
     assert.equal(r.trace?.sources, 0);
   });
 
+  it('threads non-static URLs from chunk text into the stream guard without promoting raw mcpContext', async () => {
+    const customIndex = new Bm25([
+      {
+        id: 'proj:demo',
+        title: 'Demo Project',
+        url: '/work/demo',
+        text: 'Demo Project live at https://demo-chunk.example.app/live.',
+      },
+    ]);
+    const okChunk = await read(
+      await runChat('Tell me about Demo Project', [], {
+        models: [{ name: 'm', model: model({ deltas: ['Live: https://demo-chunk.example.app/live'] }) }],
+        index: customIndex,
+      }),
+    );
+    assert.equal(okChunk.trace?.guard, 'passed');
+    assert.equal(okChunk.text, 'Live: https://demo-chunk.example.app/live');
+
+    const blockedMcp = await read(
+      await runChat(
+        'Tell me about Demo Project',
+        [],
+        {
+          models: [{ name: 'm', model: model({ deltas: ['Docs: https://demo-mcp.example.app/docs'] }) }],
+          index: customIndex,
+        },
+        undefined,
+        { mcpContext: 'Reference: https://demo-mcp.example.app/docs' },
+      ),
+    );
+    assert.equal(blockedMcp.trace?.guard, 'blocked');
+    assert.ok(!blockedMcp.raw.includes('demo-mcp.example.app'));
+
+    const blocked = await read(
+      await runChat('Tell me about Demo Project', [], {
+        models: [{ name: 'm', model: model({ deltas: ['See https://demo-chunk.example.app/other now'] }) }],
+        index: customIndex,
+      }),
+    );
+    assert.equal(blocked.trace?.guard, 'blocked');
+    assert.ok(!blocked.raw.includes('/other'));
+  });
+
   it('treats an empty completion as a provider failure and falls back', async () => {
     const res = await runChat('Tell me about FocusTube', [], {
       models: [
@@ -503,5 +546,59 @@ describe('post scope', () => {
     assert.equal(r.text, 'Cached text.');
     assert.equal(r.sources, 1);
     assert.deepEqual({ scope: r.trace?.scope, provider: r.trace?.provider }, { scope: 'post', provider: 'cache' });
+  });
+
+  it('allows non-static URLs from note prose in summary and ask, but blocks URLs found only in code blocks', async () => {
+    const customNote: PostNote = {
+      slug: 'demo-post',
+      title: 'Demo Post',
+      description: 'desc',
+      digest: '0123456789abcdef',
+      sections: [
+        {
+          level: 2,
+          heading: 'Docs',
+          text: 'Reference: https://note-prose.example.app/guide.',
+          code: ['curl https://note-code.example.app/example'],
+        },
+      ],
+    };
+    const classifier = async () => 'yes' as const;
+
+    let cachedSummary: string | undefined;
+    const summaryOk = await read(
+      await runPostChat(
+        { mode: 'summary', note: customNote, onSummary: async (t) => { cachedSummary = t; } },
+        { models: [{ name: 'm', model: model({ deltas: ['See https://note-prose.example.app/guide.'] }), classifier }] },
+      ),
+    );
+    assert.equal(summaryOk.trace?.guard, 'passed');
+    assert.equal(cachedSummary, 'See https://note-prose.example.app/guide.');
+
+    let blockedSummary: string | undefined;
+    const summaryCode = await read(
+      await runPostChat(
+        { mode: 'summary', note: customNote, onSummary: async (t) => { blockedSummary = t; } },
+        { models: [{ name: 'm', model: model({ deltas: ['See https://note-code.example.app/example'] }), classifier }] },
+      ),
+    );
+    assert.equal(summaryCode.trace?.guard, 'blocked');
+    assert.equal(blockedSummary, undefined);
+
+    const askOk = await read(
+      await runPostChat(
+        { mode: 'ask', note: customNote, question: 'where are the docs?' },
+        { models: [{ name: 'm', model: model({ deltas: ['See https://note-prose.example.app/guide'] }), classifier }] },
+      ),
+    );
+    assert.equal(askOk.trace?.guard, 'passed');
+
+    const askCode = await read(
+      await runPostChat(
+        { mode: 'ask', note: customNote, question: 'what is in the code block?' },
+        { models: [{ name: 'm', model: model({ deltas: ['See https://note-code.example.app/example'] }), classifier }] },
+      ),
+    );
+    assert.equal(askCode.trace?.guard, 'blocked');
   });
 });

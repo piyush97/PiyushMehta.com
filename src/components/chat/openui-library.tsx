@@ -49,7 +49,7 @@ const Link = defineComponent({
         {props.text}
       </a>
     ) : (
-      <span className="ask-genui-link">{props.text}</span>
+      <span className="ask-genui-link--text">{props.text}</span>
     ),
 });
 

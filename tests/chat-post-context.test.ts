@@ -4,7 +4,8 @@ import chatIndex from '../src/data/chat-index.json';
 import postSections from '../src/data/post-sections.json';
 import slugs from '../src/data/published-post-slugs.json';
 import { Bm25, type Chunk } from '../src/utils/chat/retrieve';
-import { fetchPostNote, resolvePostNote, noteHeadings, noteText, fallbackChunks, postUrl, type PostNote } from '../src/utils/chat/post-context';
+import { collectContextUrls } from '../src/utils/chat/guard';
+import { fetchPostNote, resolvePostNote, noteHeadings, noteProseText, noteText, fallbackChunks, postUrl, type PostNote } from '../src/utils/chat/post-context';
 import { postContextBlock } from '../src/utils/chat/prompt';
 import { readSummary, summaryKey, writeSummary, SUMMARY_TTL_SECONDS } from '../src/utils/chat/summary-cache';
 import { parsePostChatRequest } from '../src/utils/chat/schema';
@@ -136,6 +137,63 @@ describe('summary cache', () => {
     assert.equal(SUMMARY_TTL_SECONDS, 2_592_000);
     assert.equal(await writeSummary('k', 'text', { get: async () => null, set: async () => { throw new Error('down'); } }), false);
     assert.equal(await writeSummary('k', '', null), false);
+  });
+
+  it('round-trips summaries citing non-static note prose URLs while rejecting code-only URLs', async () => {
+    const data = new Map<string, string>();
+    const store = {
+      get: async (k: string) => data.get(k) ?? null,
+      set: async (k: string, v: string) => { data.set(k, v); },
+    };
+    const note: PostNote = {
+      slug: 'demo-post',
+      title: 'Demo Post',
+      description: 'desc',
+      digest: '0123456789abcdef',
+      sections: [
+        {
+          level: 2,
+          heading: 'Overview',
+          text: 'See https://prose-ref.example.app/guide for details.',
+          code: ['curl https://code-only.example.app/example'],
+        },
+      ],
+    };
+    const proseUrls = collectContextUrls(noteProseText(note));
+    assert.ok(proseUrls.includes('https://prose-ref.example.app/guide'));
+    assert.ok(!proseUrls.includes('https://code-only.example.app/example'));
+
+    const proseKey = summaryKey(note.slug, note.digest);
+    const proseSummary = 'Summary referencing https://prose-ref.example.app/guide.';
+    assert.equal(await writeSummary(proseKey, proseSummary, store), true);
+    assert.deepEqual(await readSummary(proseKey, store), { ok: true, text: null });
+    assert.deepEqual(await readSummary(proseKey, store, proseUrls), { ok: true, text: proseSummary });
+
+    const codeKey = summaryKey(note.slug, 'fedcba9876543210');
+    const codeSummary = 'Summary referencing https://code-only.example.app/example.';
+    assert.equal(await writeSummary(codeKey, codeSummary, store), true);
+    assert.deepEqual(await readSummary(codeKey, store, proseUrls), { ok: true, text: null });
+  });
+});
+
+describe('noteProseText', () => {
+  it('excludes fenced code blocks while keeping headings, prose, and the noteText cutoff', () => {
+    const bigCode = 'x'.repeat(40_100);
+    const note: PostNote = {
+      slug: 'cutoff-post',
+      title: 'Cutoff',
+      description: '',
+      digest: '0123456789abcdef',
+      sections: [
+        { level: 2, heading: 'First', text: 'Lead https://first.example.app', code: ['const u = "https://code.example.app";'] },
+        { level: 2, heading: 'Heavy', text: 'Should be omitted', code: [bigCode] },
+      ],
+    };
+    const prose = noteProseText(note);
+    assert.ok(prose.includes('## First'));
+    assert.ok(prose.includes('https://first.example.app'));
+    assert.ok(!prose.includes('https://code.example.app'));
+    assert.ok(!prose.includes('Should be omitted'));
   });
 });
 

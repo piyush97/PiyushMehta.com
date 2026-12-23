@@ -406,8 +406,10 @@ describe('/mcp', () => {
     assert.equal((await ask('See https://piyushmehta.com/blog/made-up')).mode, 'retrieval');
     assert.equal((await ask('Anything', 'NO')).mode, 'retrieval');
     // Sentence punctuation after a bare URL is not part of it; a lookalike host still fails.
-    const punctuated = await ask('See https://piyushmehta.com/blog/agent-cost, then ask.');
-    assert.equal(punctuated.mode, 'model');
+    for (const punct of ['.', ',', ';', ':']) {
+      const punctuated = await ask(`See https://piyushmehta.com/blog/agent-cost${punct} then ask.`);
+      assert.equal(punctuated.mode, 'model', punct);
+    }
     assert.equal((await ask('See https://piyushmehta.com.evil.test/x.')).mode, 'retrieval');
     // A contact link written in the context is one the model was shown.
     const facts = new Bm25([
@@ -435,6 +437,32 @@ describe('/mcp', () => {
       },
     ]);
     assert.equal(contact.mode, 'model');
+    // A non-static HTTPS URL present in chunk text passes both checkOutput and linksOnlyTo.
+    const external = new Bm25([
+      { id: 'case:ext:0', title: 'External', url: '/projects', text: 'Spec: https://demo-spec.example.app/v1.' },
+    ]);
+    const externalAnswer = await askPiyush('spec', external, async () => [
+      {
+        name: 'mock',
+        model: new MockLanguageModelV4({
+          doGenerate: async ({ prompt }) =>
+            ({
+              content: [
+                {
+                  type: 'text',
+                  text: JSON.stringify(prompt).includes('<context>')
+                    ? 'See https://demo-spec.example.app/v1.'
+                    : 'YES',
+                },
+              ],
+              finishReason: { unified: 'stop', raw: 'stop' },
+              usage: { inputTokens: { total: 1 }, outputTokens: { total: 1 } },
+              warnings: [],
+            }) as never,
+        }),
+      },
+    ]);
+    assert.equal(externalAnswer.mode, 'model');
   });
 
   it('ask_piyush answers a who-is question from the profile when no model is available', async () => {

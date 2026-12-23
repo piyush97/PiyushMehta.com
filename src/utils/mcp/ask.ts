@@ -1,6 +1,6 @@
 /** ask_piyush: BM25 retrieval, an optional grounded model answer, and citations either way. */
 import { generateText } from 'ai';
-import { checkOutput } from '@/utils/chat/guard';
+import { checkOutput, collectContextUrls } from '@/utils/chat/guard';
 import { NO_THINKING, classifyScope, isFallbackError } from '@/utils/chat/models';
 import { newCanary, systemPrompt } from '@/utils/chat/prompt';
 import { Bm25, tokenize, type Chunk } from '@/utils/chat/retrieve';
@@ -88,11 +88,10 @@ async function modelAnswer(
       });
       const answer = text.trim();
       if (!answer || finishReason !== 'stop') return null;
-      // The shared guard reads "https://piyushmehta.com," as another host; end sentence URLs first.
-      const guarded = answer.replace(/https?:\/\/[^\s)>\]"']+/g, (url) =>
-        url.replace(/[.,;:]+$/, ' $&'),
-      );
-      return checkOutput(guarded, canary) || !linksOnlyTo(answer, chunks) ? null : answer;
+      const extraAllowed = collectContextUrls(...chunks.map((c) => c.text));
+      return checkOutput(answer, canary, extraAllowed) || !linksOnlyTo(answer, chunks)
+        ? null
+        : answer;
     } catch (err) {
       if (!isFallbackError(err)) return null;
     }
