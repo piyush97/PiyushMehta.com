@@ -60,7 +60,9 @@ export interface ChatTurn {
 }
 export type ChatUIMessage = UIMessage<unknown, { trace: ChatTrace; turn: ChatTurn }>;
 
-const MAX_OUTPUT_TOKENS = 400;
+// Enough headroom for dense multi-chunk answers (observed ~500 tokens on case studies) to finish
+// cleanly with `finishReason: 'stop'`; shorter answers stop naturally earlier at no extra cost.
+export const MAX_OUTPUT_TOKENS = 800;
 // Lang programs carry component scaffolding around the same facts, so they need headroom.
 const MAX_GENUI_OUTPUT_TOKENS = 800;
 const NO_STORE = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };

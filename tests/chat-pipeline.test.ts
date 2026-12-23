@@ -4,7 +4,7 @@ import chatIndex from '../src/data/chat-index.json';
 import postSections from '../src/data/post-sections.json';
 import { MockLanguageModelV4 } from 'ai/test';
 import { chatModels, classifyScope, CLEF_SCOPE, MODELS } from '../src/utils/chat/models';
-import { replaySummary, runChat, runPostChat } from '../src/utils/chat/pipeline';
+import { MAX_OUTPUT_TOKENS, replaySummary, runChat, runPostChat } from '../src/utils/chat/pipeline';
 import { resolvePostNote, type PostNote } from '../src/utils/chat/post-context';
 import { Bm25, setIndex, type Chunk } from '../src/utils/chat/retrieve';
 import { CLASSIFIER_PROMPT, POST_UNAVAILABLE, REFUSAL, UNAVAILABLE, postRefusal } from '../src/utils/chat/prompt';
@@ -94,6 +94,34 @@ describe('runChat', () => {
       models: [{ name: 'm', model: model({ deltas: ['Piyush works at '], finish: 'length' }) }],
     });
     assert.equal((await read(res)).trace?.verdict, 'interrupted');
+  });
+
+  it('gives Markdown answers enough output-token headroom for multi-chunk case studies', async () => {
+    assert.ok(MAX_OUTPUT_TOKENS >= 700, `expected MAX_OUTPUT_TOKENS >= 700, got ${MAX_OUTPUT_TOKENS}`);
+    const seen: (number | undefined)[] = [];
+    const spyModel = () => {
+      const m = model({ deltas: ['FocusTube is a Chrome extension.'] });
+      const orig = m.doStream.bind(m);
+      m.doStream = async (opts) => {
+        seen.push(opts.maxOutputTokens);
+        return orig(opts);
+      };
+      return m;
+    };
+
+    const siteRes = await runChat('Tell me about FocusTube', [], {
+      models: [{ name: 'm', model: spyModel(), classifier: async () => 'yes' }],
+    });
+    assert.equal((await read(siteRes)).trace?.verdict, 'answered');
+
+    const note = resolvePostNote('kubernetes-docker', posts)!;
+    const postRes = await runPostChat(
+      { mode: 'ask', note, question: 'What does this note say about containers?' },
+      { models: [{ name: 'm', model: spyModel(), classifier: async () => 'yes' }] },
+    );
+    assert.equal((await read(postRes)).trace?.verdict, 'answered');
+
+    assert.deepEqual(seen, [MAX_OUTPUT_TOKENS, MAX_OUTPUT_TOKENS]);
   });
 
   it('times out a stalled provider and falls back before emitting an answer', async () => {

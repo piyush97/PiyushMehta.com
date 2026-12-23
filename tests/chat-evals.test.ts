@@ -113,6 +113,22 @@ describe('eval: post scope (deterministic tier; verdicts live in `bun run eval:l
     assert.ok(input.endsWith('Question: why?'));
   });
 
+  it('the post classifier input attributes the note to Piyush Mehta and binds deictic references without pre-claiming a verdict', () => {
+    const withHeadings = postClassifierInput('Why does it matter?', note.title, ['Docker', 'Containers']);
+    assert.match(withHeadings, /Piyush Mehta's published article/);
+    assert.match(withHeadings, /Piyush Mehta's writing and views expressed in/);
+    assert.ok(withHeadings.includes('"this note"'));
+    assert.ok(withHeadings.includes('"the section"'));
+    assert.ok(withHeadings.includes('"it"'));
+    assert.ok(withHeadings.includes('Sections of that page: Docker; Containers'));
+    assert.ok(withHeadings.endsWith('Question: Why does it matter?'));
+
+    const withoutHeadings = postClassifierInput('What does this note say?', note.title, []);
+    assert.match(withoutHeadings, /Piyush Mehta's published article/);
+    assert.ok(!withoutHeadings.includes('Sections of that page:'));
+    assert.ok(withoutHeadings.endsWith('Question: What does this note say?'));
+  });
+
   it('classifier criteria are the same object for both scopes: only the input differs', async () => {
     const seen: unknown[] = [];
     const ai = { run: async (_id: string, input: Record<string, unknown>) => { seen.push(input); return { answers: { scope: { type: 'choice', choice: 'portfolio', probabilities: { portfolio: 0.9, off_topic: 0.1 }, confidence: 0.9 } } }; } } as unknown as Ai;
