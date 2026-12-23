@@ -165,13 +165,14 @@ export function postContextBlock(
 }
 
 /**
- * Classifier input for post scope: names the page the reader is on and its headings (both from the
- * build artifact, trusted) so a bare "why?" is judged in context. Same criteria, same prompt.
+ * Classifier input for post scope: names Piyush Mehta's article, its headings (both from the
+ * build artifact, trusted), and its deictic referents so note-scoped questions and bare follow-ups
+ * are judged against his writing under the shared classifier criteria.
  */
 export function postClassifierInput(question: string, title: string, headings: string[]): string {
   const sections = headings
     .slice(0, 12)
     .map((h) => h.slice(0, 80))
     .join('; ');
-  return `Matching pages on his website: ${title} (the page the reader is currently on)${sections ? `\nSections of that page: ${sections}` : ''}\n\nQuestion: ${question}`;
+  return `Piyush Mehta's published article (the page the reader is currently reading): ${title}${sections ? `\nSections of that page: ${sections}` : ''}\nIn the question below, "this note", "this page", "the section", "it", or a bare follow-up ("why?") refer to Piyush Mehta's writing and views expressed in "${title}".\n\nQuestion: ${question}`;
 }
