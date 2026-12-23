@@ -1,0 +1,436 @@
+---
+import PageMasthead from '../../components/PageMasthead.astro';
+import Layout from '../../layouts/Layout.astro';
+
+export const prerender = true;
+
+const endpoint = 'https://piyushmehta.com/mcp';
+
+const presets = [
+  { label: 'Roast my profile', tool: 'profile_summary', input: '' },
+  { label: 'What did Piyush decide about SVGs?', tool: 'get_decision', input: 'svg' },
+  { label: 'Find homelab projects', tool: 'list_repos', input: 'homelab' },
+  { label: 'Interview me', tool: 'get_decision', input: '' },
+];
+
+// `arg` is the tool argument the text field fills; profile_summary takes none.
+const tools = [
+  { name: 'search_writing', arg: 'query', label: 'Search query', min: 2 },
+  { name: 'get_decision', arg: 'topic', label: 'Topic (blank for all)', min: 0 },
+  { name: 'list_repos', arg: 'query', label: 'Repo search (blank for all)', min: 0 },
+  { name: 'profile_summary', arg: '', label: 'No input needed', min: 0 },
+];
+
+const installs = [
+  { name: 'Pi', where: 'Run in a shell', code: `pi mcp add piyush97 --url ${endpoint}` },
+  {
+    name: 'Claude Code',
+    where: 'Run in a shell',
+    code: `claude mcp add --transport http piyush97 ${endpoint}`,
+  },
+  {
+    name: 'OpenCode',
+    where: 'Add to opencode.json',
+    code: JSON.stringify(
+      { mcp: { piyush97: { type: 'remote', url: endpoint, enabled: true } } },
+      null,
+      2,
+    ),
+  },
+];
+---
+
+<Layout
+  title="MCP playground - Piyush Mehta"
+  description="Call the piyushmehta.com MCP server from the browser: search writing, look up engineering decisions, and list repos, then install it in your own agent."
+  type="website"
+>
+  <div class="play">
+    <PageMasthead
+      eyebrow="MCP playground"
+      title="Query my work from the browser."
+      description="Each run sends one JSON-RPC tools/call to the public MCP server and shows what an agent would get back. It is read-only and needs no key."
+    />
+    <p class="play-endpoint">Endpoint <code>POST {endpoint}</code></p>
+
+    <section aria-labelledby="play-try">
+      <h2 id="play-try">Try a tool</h2>
+      <div class="play-presets" role="group" aria-label="Preset prompts">
+        {
+          presets.map((preset) => (
+            <button
+              type="button"
+              class="btn-secondary"
+              data-preset
+              data-tool={preset.tool}
+              data-input={preset.input}
+            >
+              {preset.label}
+            </button>
+          ))
+        }
+      </div>
+      <p class="play-note">
+        “Roast my profile” and “Interview me” return the facts an agent would work from. Writing the
+        roast or the questions is your model’s job.
+      </p>
+
+      <form id="play-form" class="play-form">
+        <label>
+          Tool
+          <select name="tool">
+            {
+              tools.map((tool) => (
+                <option value={tool.name} data-arg={tool.arg} data-label={tool.label} data-min={tool.min}>
+                  {tool.name}
+                </option>
+              ))
+            }
+          </select>
+        </label>
+        <label>
+          <span data-input-label>{tools[0].label}</span>
+          <input name="input" type="text" maxlength="100" minlength="2" required autocomplete="off" />
+        </label>
+        <button type="submit" class="btn-primary">Run</button>
+      </form>
+      <noscript>JavaScript is required to run a tool here. The install commands below work without it.</noscript>
+
+      <p id="play-status" class="play-note" role="status"></p>
+      <div id="play-result" class="play-result"></div>
+      <details id="play-raw" class="play-raw" hidden>
+        <summary>Request and response JSON</summary>
+        <pre tabindex="0"><code></code></pre>
+      </details>
+    </section>
+
+    <section aria-labelledby="play-install">
+      <h2 id="play-install">Install it in your agent</h2>
+      {
+        installs.map((install) => (
+          <div class="play-install">
+            <div class="play-install__head">
+              <h3>{install.name}</h3>
+              <span>{install.where}</span>
+              <button type="button" class="btn-secondary" data-copy aria-label={`Copy ${install.name} snippet`}>
+                Copy
+              </button>
+            </div>
+            <pre tabindex="0"><code>{install.code}</code></pre>
+          </div>
+        ))
+      }
+      <p class="play-note">
+        Other clients are covered in the <a href="https://github.com/piyush97/profile-mcp#install">profile-mcp install guide</a>.
+      </p>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  type Json = Record<string, unknown>;
+
+  const isObject = (value: unknown): value is Json =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+  const isUrl = (value: unknown): value is string =>
+    typeof value === 'string' && /^https?:\/\//.test(value);
+
+  function element(tag: string, content?: string | Node) {
+    const node = document.createElement(tag);
+    if (content !== undefined) node.append(content);
+    return node;
+  }
+
+  function link(href: string, text = href) {
+    const anchor = document.createElement('a');
+    anchor.href = href;
+    anchor.textContent = text;
+    return anchor;
+  }
+
+  const sentence = (key: string) =>
+    key.replace(/([A-Z])/g, ' $1').replace(/^./, (first) => first.toUpperCase());
+
+  function fields(data: Json) {
+    const list = element('dl');
+    for (const [key, value] of Object.entries(data)) {
+      if (value === null || value === '' || (Array.isArray(value) && !value.length)) continue;
+      const detail = element('dd');
+      if (isObject(value)) detail.append(fields(value));
+      else if (isUrl(value)) detail.append(link(value));
+      else detail.append(Array.isArray(value) ? value.join(', ') : String(value));
+      list.append(element('dt', sentence(key)), detail);
+    }
+    return list;
+  }
+
+  /** One card per hit, decision, or repo; the profile is a single card. */
+  function card(item: Json) {
+    const { id: _id, title, name, url, htmlUrl, ...rest } = item;
+    const heading = String(title ?? name ?? 'Result');
+    const href = url ?? htmlUrl;
+    const article = element('article');
+    article.append(element('h3', isUrl(href) ? link(href, heading) : heading), fields(rest));
+    return article;
+  }
+
+  function setup() {
+    const form = document.querySelector<HTMLFormElement>('#play-form');
+    if (!form || form.dataset.ready) return;
+    form.dataset.ready = 'true';
+
+    const select = form.querySelector('select')!;
+    const input = form.querySelector('input')!;
+    const submit = form.querySelector('button')!;
+    const inputLabel = form.querySelector('[data-input-label]')!;
+    const status = document.querySelector<HTMLElement>('#play-status')!;
+    const result = document.querySelector<HTMLElement>('#play-result')!;
+    const raw = document.querySelector<HTMLDetailsElement>('#play-raw')!;
+
+    const syncInput = () => {
+      const { arg, label, min } = select.selectedOptions[0].dataset;
+      inputLabel.textContent = label ?? '';
+      input.disabled = !arg;
+      input.required = Number(min) > 0;
+      input.minLength = Number(min);
+      if (!arg) input.value = '';
+    };
+
+    const run = async () => {
+      if (submit.disabled) return;
+      const tool = select.value;
+      const { arg } = select.selectedOptions[0].dataset;
+      const value = input.value.trim();
+      const request = {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: { name: tool, arguments: arg && value ? { [arg]: value } : {} },
+      };
+      submit.disabled = true;
+      result.replaceChildren();
+      raw.hidden = true;
+      status.textContent = `Calling ${tool}…`;
+      try {
+        const response = await fetch('/mcp', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json, text/event-stream',
+          },
+          body: JSON.stringify(request),
+          signal: AbortSignal.timeout(20_000),
+        });
+        if (!response.ok) throw new Error(`the server returned HTTP ${response.status}`);
+        const body = await response.json();
+        raw.querySelector('code')!.textContent = JSON.stringify({ request, response: body }, null, 2);
+        raw.hidden = false;
+        if (body.error) throw new Error(body.error.message);
+
+        const { content, structuredContent: data, isError } = body.result;
+        const list = data && (data.hits ?? data.decisions ?? data.repos);
+        if (isError || (list && !list.length)) {
+          status.textContent = data?.repos ? 'No repo matches that search.' : content[0].text;
+          return;
+        }
+        const items: Json[] = list ?? [data];
+        status.textContent = `${tool} returned ${items.length} ${items.length === 1 ? 'result' : 'results'}.`;
+        result.replaceChildren(...items.map(card));
+      } catch (error) {
+        const timedOut = error instanceof DOMException && error.name === 'TimeoutError';
+        const reason = timedOut ? 'it took longer than 20 seconds' : (error as Error).message;
+        status.textContent = `The call failed: ${reason}.`;
+      } finally {
+        submit.disabled = false;
+      }
+    };
+
+    select.addEventListener('change', syncInput);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      void run();
+    });
+    for (const preset of document.querySelectorAll<HTMLButtonElement>('[data-preset]'))
+      preset.addEventListener('click', () => {
+        if (submit.disabled) return;
+        select.value = preset.dataset.tool!;
+        input.value = preset.dataset.input!;
+        syncInput();
+        void run();
+      });
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]'))
+      button.addEventListener('click', async () => {
+        const code = button.closest('.play-install')!.querySelector('code')!;
+        try {
+          await navigator.clipboard.writeText(code.textContent!);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Copy failed';
+        }
+        setTimeout(() => (button.textContent = 'Copy'), 2000);
+      });
+    syncInput();
+  }
+
+  document.addEventListener('astro:page-load', setup);
+</script>
+
+<style>
+  .play {
+    width: min(100% - 2rem, 860px);
+    margin: 0 auto;
+    padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3rem, 8vw, 6rem);
+  }
+  .play section {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  .play h2 {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  .play-endpoint {
+    margin: 1.25rem 0 0;
+    color: var(--color-text-secondary);
+  }
+  .play-endpoint code {
+    margin-left: 0.4rem;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+  .play-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .play-note {
+    margin: 1rem 0 0;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .play-note a {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+  .play-form {
+    display: grid;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: end;
+    margin-top: 1.5rem;
+  }
+  .play-form label {
+    display: grid;
+    gap: 0.4rem;
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+  .play-form select,
+  .play-form input {
+    width: 100%;
+    min-height: 2.75rem;
+    border: 1px solid var(--color-input-border);
+    border-radius: 0.375rem;
+    background: var(--color-surface-raised);
+    padding: 0.5rem 0.75rem;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+  .play-form :disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .play-result {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  /* The result cards are built in the script, so scoped selectors do not reach them. */
+  .play-result :global(article) {
+    min-width: 0;
+    border: 1px solid var(--color-card-border);
+    border-radius: 0.5rem;
+    background: var(--color-surface-raised);
+    padding: 1.1rem 1.25rem;
+  }
+  .play-result :global(h3) {
+    margin: 0 0 0.75rem;
+    font-size: 1.125rem;
+    line-height: 1.3;
+  }
+  .play-result :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+  .play-result :global(dl) {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 0.4rem 1rem;
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .play-result :global(dt) {
+    color: var(--color-text-secondary);
+    font-weight: 700;
+  }
+  .play-result :global(dd) {
+    margin: 0;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+  }
+  .play-raw {
+    margin-top: 1rem;
+  }
+  .play-raw[hidden] {
+    display: none;
+  }
+  .play-raw summary {
+    cursor: pointer;
+    color: var(--color-text-secondary);
+  }
+  .play-raw pre {
+    max-height: 26rem;
+    margin-top: 0.75rem;
+    overflow: auto;
+  }
+  .play pre {
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+  .play-install {
+    margin-top: 1.5rem;
+  }
+  .play-install__head {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+  .play-install__head h3 {
+    margin: 0;
+    font-size: 1.0625rem;
+  }
+  .play-install__head span {
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs);
+  }
+  .play-install__head button {
+    width: auto;
+    margin-left: auto;
+  }
+  @media (max-width: 640px) {
+    .play-form,
+    .play-result :global(dl) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .play-result :global(dt) {
+      margin-top: 0.4rem;
+    }
+  }
+</style>

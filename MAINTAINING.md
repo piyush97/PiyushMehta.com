@@ -83,6 +83,20 @@ characters and applies a five-attempt/ten-minute address limit. Rotate its passw
 after any suspected exposure. Cloudflare log/trace sampling is 10%; retention is a
 provider setting, not a Wrangler retention field.
 
+## MCP endpoint
+
+`POST /mcp` serves the public profile MCP server (Streamable HTTP, stateless) from
+`src/pages/mcp.ts` and `src/utils/mcp/`. It reads GitHub live and this deployment's own
+`/rss.xml` through the `ASSETS` binding. Optional runtime bindings: `GITHUB_TOKEN` (raises the
+GitHub rate limit), `GITHUB_LOGIN` (default `piyush97`) and `BLOG_RSS` (overrides the feed URL).
+Plain `GET` returns a JSON hint; `GET` with `Accept: text/event-stream` returns 405, which tells
+MCP clients there is no stream to reconnect to. Edit the curated decisions in
+`src/utils/mcp/data.ts`.
+
+[`/mcp/play`](https://piyushmehta.com/mcp/play) (`src/pages/mcp/play.astro`) is a prerendered page
+that calls four of the tools from the browser and lists install commands. It reads the
+`structuredContent` keys `hits`, `decisions` and `repos`, so update it when those change.
+
 ## Release verification
 
 1. Use a dedicated GitButler branch. Preserve other agents' working changes.
