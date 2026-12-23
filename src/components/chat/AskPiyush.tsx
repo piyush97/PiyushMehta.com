@@ -194,6 +194,7 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
     setMcp,
   } = useAskPiyush(siteKey);
   const [hydrated, setHydrated] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(true);
   const [input, setInput] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
   // Cards answers that fell back to Markdown; their trace must not claim cards.
@@ -201,6 +202,14 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const hintId = useId();
+  const mcpComposerId = useId();
+  const mcpComposerDescId = useId();
+  const cardsComposerId = useId();
+  const cardsComposerDescId = useId();
+  const mcpRailId = useId();
+  const mcpRailDescId = useId();
+  const cardsRailId = useId();
+  const cardsRailDescId = useId();
   const busy = status === 'submitted' || status === 'streaming';
   // `busy` comes from the last render; a ref blocks a second Enter in the same tick.
   const inFlight = useRef(false);
@@ -489,32 +498,87 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
               )}
             </div>
           </div>
-          <details className="ask__prefs">
+          <details
+            className="ask__prefs"
+            open={prefsOpen}
+            onToggle={(e) => setPrefsOpen(e.currentTarget.open)}
+          >
             <summary>Display options</summary>
-            <label
-              className="ask__genui"
-              title="Ground answers in live repos, posts, and decisions from https://piyushmehta.com/mcp"
-            >
-              <input
-                type="checkbox"
-                checked={mcp}
-                disabled={!hydrated}
-                onChange={(e) => setMcp(e.target.checked)}
-              />
-              Attach my MCP
-              <span className="ask__mcp-note">
-                Live from https://piyushmehta.com/mcp — profile-mcp 1.1.0, 10 tools
-              </span>
-            </label>
-            <label className="ask__genui" title="Render answers as structured cards (experimental)">
-              <input
-                type="checkbox"
-                checked={genui}
-                disabled={!hydrated}
-                onChange={(e) => setGenui(e.target.checked)}
-              />
-              Structured cards (experimental)
-            </label>
+            <div className="ask__options" role="group" aria-label="Answer options">
+              <div className="ask__option">
+                <label className="ask__genui" htmlFor={mcpComposerId}>
+                  <input
+                    id={mcpComposerId}
+                    type="checkbox"
+                    checked={mcp}
+                    disabled={!hydrated}
+                    aria-describedby={mcpComposerDescId}
+                    onChange={(e) => setMcp(e.target.checked)}
+                  />
+                  <span>Attach my MCP</span>
+                </label>
+                <p id={mcpComposerDescId} className="ask__option-desc">
+                  Grounds answers in the live profile-mcp server (GitHub repos, RSS posts, and
+                  curated decisions) alongside this site’s chat index — giving fresher repo and post
+                  data with github.com and blog citations. Runs in-process with no extra request,
+                  cost, or tracking. When off, answers use only this site’s own pages.
+                </p>
+                <p className="ask__mcp-note">
+                  Live from https://piyushmehta.com/mcp — profile-mcp 1.1.0, 10 tools
+                </p>
+              </div>
+              <div className="ask__option">
+                <label className="ask__genui" htmlFor={cardsComposerId}>
+                  <input
+                    id={cardsComposerId}
+                    type="checkbox"
+                    checked={genui}
+                    disabled={!hydrated}
+                    aria-describedby={cardsComposerDescId}
+                    onChange={(e) => setGenui(e.target.checked)}
+                  />
+                  <span>Structured cards (experimental)</span>
+                </label>
+                <p id={cardsComposerDescId} className="ask__option-desc">
+                  Renders answers as structured cards (facts, bullets, and links) using OpenUI Lang
+                  instead of plain Markdown. When off, answers render as plain Markdown.
+                  Experimental — falls back to Markdown if structured output cannot render.
+                </p>
+              </div>
+            </div>
+            <details className="ask__about">
+              <summary>About these options</summary>
+              <dl className="ask__about-list">
+                <div className="ask__about-item">
+                  <dt>Attach my MCP</dt>
+                  <dd>
+                    <p>
+                      On by default. Combines indexed site pages with live GitHub repos, RSS posts,
+                      and curated decisions in-process — private and free, with no extra HTTP
+                      request. Turn off to answer from site pages only.
+                    </p>
+                    <p className="ask__how">
+                      <span className="ask__how-label">How it works:</span> Attach → live lookup →
+                      cited answer
+                    </p>
+                  </dd>
+                </div>
+                <div className="ask__about-item">
+                  <dt>Structured cards (experimental)</dt>
+                  <dd>
+                    <p>
+                      Off by default. Prompts the model to emit OpenUI Lang cards (facts, bullets,
+                      and links) instead of plain Markdown, and falls back to plain Markdown if a
+                      reply cannot render as cards.
+                    </p>
+                    <p className="ask__how">
+                      <span className="ask__how-label">How it works:</span> Question → structured
+                      render → fallback
+                    </p>
+                  </dd>
+                </div>
+              </dl>
+            </details>
           </details>
         </form>
       </div>
@@ -547,30 +611,39 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
           </>
         )}
         <div className="ask__rail-prefs">
-          <label
-            className="ask__genui"
-            title="Ground answers in live repos, posts, and decisions from https://piyushmehta.com/mcp"
-          >
-            <input
-              type="checkbox"
-              checked={mcp}
-              disabled={!hydrated}
-              onChange={(e) => setMcp(e.target.checked)}
-            />
-            Attach my MCP
-            <span className="ask__mcp-note">
-              Live from https://piyushmehta.com/mcp — profile-mcp 1.1.0, 10 tools
-            </span>
-          </label>
-          <label className="ask__genui" title="Render answers as structured cards (experimental)">
-            <input
-              type="checkbox"
-              checked={genui}
-              disabled={!hydrated}
-              onChange={(e) => setGenui(e.target.checked)}
-            />
-            Structured cards (experimental)
-          </label>
+          <h3>Options</h3>
+          <div className="ask__rail-option">
+            <label className="ask__genui" htmlFor={mcpRailId}>
+              <input
+                id={mcpRailId}
+                type="checkbox"
+                checked={mcp}
+                disabled={!hydrated}
+                aria-describedby={mcpRailDescId}
+                onChange={(e) => setMcp(e.target.checked)}
+              />
+              <span>Attach my MCP</span>
+            </label>
+            <p id={mcpRailDescId} className="ask__rail-option-desc">
+              Live GitHub repos, RSS posts, and decisions in-process; off uses site pages only.
+            </p>
+          </div>
+          <div className="ask__rail-option">
+            <label className="ask__genui" htmlFor={cardsRailId}>
+              <input
+                id={cardsRailId}
+                type="checkbox"
+                checked={genui}
+                disabled={!hydrated}
+                aria-describedby={cardsRailDescId}
+                onChange={(e) => setGenui(e.target.checked)}
+              />
+              <span>Structured cards (experimental)</span>
+            </label>
+            <p id={cardsRailDescId} className="ask__rail-option-desc">
+              OpenUI Lang cards instead of plain Markdown; falls back to Markdown if needed.
+            </p>
+          </div>
         </div>
       </aside>
       <div ref={turnstileHost} className="ask__turnstile" />
