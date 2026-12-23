@@ -384,7 +384,7 @@ describe('Clef scope boundary', () => {
     assert.equal(await classifyScope([...providers({}), { name: 'fallback', model: model({}) }], 'what does he do'), 'error');
   });
 
-  it('Clef criteria and fallback prompt cover GitHub repos, languages, recent pushes, MCP, and guide examples', async () => {
+  it('Clef criteria and fallback prompt cover GitHub repos, languages, recent pushes, and guide examples', async () => {
     let seenScope: { criteria?: { portfolio?: string; off_topic?: string } } | undefined;
     const ai = {
       run: async (_id: string, input: Record<string, unknown>) => {
@@ -409,11 +409,14 @@ describe('Clef scope boundary', () => {
       assert.match(source, /\bactivity\b/i, `${label} should mention activity`);
       assert.match(source, /\bstars?\b/i, `${label} should mention stars`);
       assert.match(source, /\bcontributions?\b/i, `${label} should mention contributions`);
-      assert.match(source, /\bhomelab\b/i, `${label} should mention homelab projects`);
-      assert.match(source, /\bmcp\b/i, `${label} should mention the MCP server`);
-      assert.match(source, /\bposts?\b/i, `${label} should mention blog posts`);
       assert.match(source, /\bagentgate\b/i, `${label} should mention agentgate`);
     }
+    // The Clef criteria stays lean: extra terms (homelab, MCP) measurably shifted Clef
+    // probabilities and refused previously-passing questions. The text fallback prompt
+    // may keep them — it is a different model.
+    assert.match(CLASSIFIER_PROMPT, /\bhomelab\b/i, 'CLASSIFIER_PROMPT should mention homelab projects');
+    assert.match(CLASSIFIER_PROMPT, /\bmcp\b/i, 'CLASSIFIER_PROMPT should mention the MCP server');
+    assert.match(CLASSIFIER_PROMPT, /\bposts?\b/i, 'CLASSIFIER_PROMPT should mention blog posts');
     assert.match(offTopic, /code generation/i, 'CLEF_SCOPE off_topic should keep code generation refusal');
 
     assert.ok(
