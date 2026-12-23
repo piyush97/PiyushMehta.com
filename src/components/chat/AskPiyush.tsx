@@ -495,14 +495,24 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
               className="ask__genui"
               title="Ground answers in live repos, posts, and decisions from https://piyushmehta.com/mcp"
             >
-              <input type="checkbox" checked={mcp} onChange={(e) => setMcp(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={mcp}
+                disabled={!hydrated}
+                onChange={(e) => setMcp(e.target.checked)}
+              />
               Attach my MCP
               <span className="ask__mcp-note">
                 Live from https://piyushmehta.com/mcp — profile-mcp 1.1.0, 10 tools
               </span>
             </label>
             <label className="ask__genui" title="Render answers as structured cards (experimental)">
-              <input type="checkbox" checked={genui} onChange={(e) => setGenui(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={genui}
+                disabled={!hydrated}
+                onChange={(e) => setGenui(e.target.checked)}
+              />
               Structured cards (experimental)
             </label>
           </details>
@@ -541,14 +551,24 @@ export default function AskPiyush({ siteKey }: { siteKey: string }) {
             className="ask__genui"
             title="Ground answers in live repos, posts, and decisions from https://piyushmehta.com/mcp"
           >
-            <input type="checkbox" checked={mcp} onChange={(e) => setMcp(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={mcp}
+              disabled={!hydrated}
+              onChange={(e) => setMcp(e.target.checked)}
+            />
             Attach my MCP
             <span className="ask__mcp-note">
               Live from https://piyushmehta.com/mcp — profile-mcp 1.1.0, 10 tools
             </span>
           </label>
           <label className="ask__genui" title="Render answers as structured cards (experimental)">
-            <input type="checkbox" checked={genui} onChange={(e) => setGenui(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={genui}
+              disabled={!hydrated}
+              onChange={(e) => setGenui(e.target.checked)}
+            />
             Structured cards (experimental)
           </label>
         </div>

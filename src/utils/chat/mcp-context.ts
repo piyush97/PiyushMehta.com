@@ -7,8 +7,10 @@
  * This is an in-process call — no HTTP round-trip to /mcp, so no self-fetch
  * loop. The public endpoint stays the machine face; this is the same data.
  */
-import { DECISIONS, PROFILE, findDecisions } from '@/utils/mcp/data';
+import { DECISIONS, PROFILE } from '@/utils/mcp/data';
 import { fetchPosts, fetchProfile, fetchRepos, type Env } from '@/utils/mcp/sources';
+import { isAllowedUrl } from './guard';
+import { Bm25 } from './retrieve';
 
 export type McpSelection = 'profile' | 'repos' | 'posts' | 'decisions';
 
@@ -23,11 +25,11 @@ export interface McpContext {
 /** Pick the MCP tool family by question intent, cheaply — no model call. */
 export function selectMcpContext(question: string): McpSelection {
   const q = question.toLowerCase();
-  if (/\b(decision|decided|decide|trade-?off|why did|chose|choice|rationale)\b/.test(q))
+  if (/\b(decisions?|decided?|trade-?offs?|why did|chose|choose|choices?|rationale)\b/.test(q))
     return 'decisions';
-  if (/\b(post|blog|write|writing|written|article|field note|note|essay|published)\b/.test(q))
+  if (/\b(posts?|blogs?|write|writing|written|wrote|articles?|notes?|essays?|published)\b/.test(q))
     return 'posts';
-  if (/\b(repos?|projects?|github|stars?|homelab|build|built|shipped|tool|app)\b/.test(q))
+  if (/\b(repos?|projects?|github|stars?|homelab|build|built|shipped|tool|apps?)\b/.test(q))
     return 'repos';
   return 'profile';
 }
@@ -38,26 +40,57 @@ function truncate(s: string): string {
   return s.length <= MAX_BLOCK_CHARS ? s : `${s.slice(0, MAX_BLOCK_CHARS)}\n…(truncated)`;
 }
 
+/**
+ * Repo and feed text is untrusted. Without angle brackets it cannot close the block, and without
+ * off-allowlist URLs a quoted description cannot trip the output guard and lose the answer.
+ */
 function esc(s: string): string {
-  return s.replaceAll('</mcp_context>', '');
+  return s
+    .replace(/[<>]/g, '')
+    .replace(/https?:\/\/[^\s)\]"']+/gi, (url) => (isAllowedUrl(url) ? url : ''));
 }
+
+/** The answer waits for this block, so a stalled source must not hold it up. */
+const SOURCE_TIMEOUT_MS = 2_500;
+
+async function withDeadline<T>(load: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new DOMException('Source timed out', 'TimeoutError')), ms);
+  });
+  try {
+    return await Promise.race([load, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const decisionIndex = new Bm25(
+  DECISIONS.map((d) => ({
+    id: d.id,
+    title: d.title,
+    url: d.evidence,
+    text: `${d.id.replaceAll('-', ' ')} ${d.context} ${d.decision} ${d.tradeoff}`,
+  })),
+);
 
 export async function buildMcpContext(
   question: string,
   env: Env,
   onEvent?: (event: string, detail?: Record<string, unknown>) => void,
+  timeoutMs = SOURCE_TIMEOUT_MS,
 ): Promise<McpContext | null> {
   const selection = selectMcpContext(question);
   try {
     let body = '';
     const sources: string[] = [];
     if (selection === 'profile') {
-      const live = await fetchProfile(env).catch(() => null);
+      const live = await withDeadline(fetchProfile(env), timeoutMs).catch(() => null);
       body = [
         `Curated profile (from profile-mcp): ${PROFILE.name}, ${PROFILE.role}, ${PROFILE.location}.`,
         `Current: ${PROFILE.current}. Previous: ${PROFILE.previous.join(', ')}.`,
         `Stack: ${PROFILE.stack.join(', ')}. Open to: ${PROFILE.openTo}.`,
-        `Site: ${PROFILE.site} · Resume: ${PROFILE.resume} · LinkedIn: ${PROFILE.linkedin} · Book a call: ${PROFILE.bookACall}`,
+        `Site: ${PROFILE.site} · Resume: ${PROFILE.resume} · LinkedIn: ${PROFILE.linkedin} · Contact: ${PROFILE.site}/contact-me`,
       ].join('\n');
       if (live && typeof live === 'object') {
         const l = live as Record<string, unknown>;
@@ -66,7 +99,9 @@ export async function buildMcpContext(
       }
       sources.push(PROFILE.site, PROFILE.resume, 'https://github.com/piyush97');
     } else if (selection === 'repos') {
-      const repos = (await fetchRepos(env)).filter((r) => !r.archived).slice(0, 8);
+      const repos = (await withDeadline(fetchRepos(env), timeoutMs))
+        .filter((r) => !r.archived)
+        .slice(0, 8);
       body = repos
         .map(
           (r) =>
@@ -76,7 +111,7 @@ export async function buildMcpContext(
       sources.push(...repos.map((r) => r.htmlUrl));
       if (!body) return null;
     } else if (selection === 'posts') {
-      const posts = (await fetchPosts(env)).slice(0, 5);
+      const posts = (await withDeadline(fetchPosts(env), timeoutMs)).slice(0, 5);
       body = posts
         .map(
           (p) =>
@@ -86,13 +121,9 @@ export async function buildMcpContext(
       sources.push(...posts.map((p) => p.url));
       if (!body) return null;
     } else {
-      // Prefer decisions matching a content word; fall back to all seven.
-      const words = question
-        .toLowerCase()
-        .split(/[^a-z0-9]+/)
-        .filter((w) => w.length > 3);
-      const hits = words.length ? findDecisions(words.join(' ')) : [];
-      const use = hits.length ? hits : findDecisions();
+      // The best matches for the question; all of them when it names none.
+      const ids = decisionIndex.search(question, 3).map((h) => h.chunk.id);
+      const use = ids.length ? DECISIONS.filter((d) => ids.includes(d.id)) : DECISIONS;
       body = use
         .map(
           (d) =>
@@ -109,5 +140,3 @@ export async function buildMcpContext(
     return null;
   }
 }
-
-export { DECISIONS };

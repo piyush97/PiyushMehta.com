@@ -92,8 +92,8 @@ export function useAskPiyush(siteKey: string) {
     mcpRef.current = on;
     setMcpState(on);
     try {
-      if (on) localStorage.setItem(MCP_KEY, '1');
-      else localStorage.removeItem(MCP_KEY);
+      // On is the default, so off must be stored: a missing key reads back as on.
+      localStorage.setItem(MCP_KEY, on ? '1' : '0');
     } catch {
       // Storage blocked: the toggle applies to this visit only.
     }

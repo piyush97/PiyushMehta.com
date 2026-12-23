@@ -66,16 +66,25 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
       if (!index) return json({ error: 'Chat unavailable.' }, 503);
     }
 
+    const onEvent = (e: string, detail?: Record<string, unknown>) =>
+      console.info('[chat]', e, JSON.stringify(detail ?? {}));
+
     // Attach my MCP: same source of truth as https://piyushmehta.com/mcp, in-process.
     // A failure here never fails the answer — BM25 grounding below still applies.
     let mcpContext: string | undefined;
-    if (parsed.mcp === true) {
-      const ctx = await buildMcpContext(question, {
-        GITHUB_LOGIN: (cfEnv as Record<string, unknown>).GITHUB_LOGIN as string | undefined,
-        GITHUB_TOKEN: (cfEnv as Record<string, unknown>).GITHUB_TOKEN as string | undefined,
-        BLOG_RSS: (cfEnv as Record<string, unknown>).BLOG_RSS as string | undefined,
-        fetchRss: getAssetFetcher(cfEnv),
-      });
+    if (parsed.mcp === true && !isMetaQuestion(question)) {
+      const rss = (cfEnv as Record<string, unknown>).BLOG_RSS as string | undefined;
+      const ctx = await buildMcpContext(
+        question,
+        {
+          GITHUB_LOGIN: (cfEnv as Record<string, unknown>).GITHUB_LOGIN as string | undefined,
+          GITHUB_TOKEN: (cfEnv as Record<string, unknown>).GITHUB_TOKEN as string | undefined,
+          BLOG_RSS: rss,
+          // ASSETS holds only this site's files; an explicit BLOG_RSS is fetched over the network.
+          fetchRss: rss ? undefined : getAssetFetcher(cfEnv),
+        },
+        onEvent,
+      );
       if (ctx) mcpContext = ctx.block;
     }
 
@@ -91,7 +100,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
       {
         models,
         index,
-        onEvent: (e, detail) => console.info('[chat]', e, JSON.stringify(detail ?? {})),
+        onEvent,
       },
       request.signal,
       {

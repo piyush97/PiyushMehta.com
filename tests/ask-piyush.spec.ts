@@ -233,6 +233,56 @@ test.describe('Ask Piyush', () => {
     expect(bytes).toBeLessThanOrEqual(16_384);
   });
 
+  test('Attach my MCP is on by default and stays off after a reload', async ({ page }) => {
+    const flags: unknown[] = [];
+    await page.route('**/api/chat', (route) => {
+      flags.push(route.request().postDataJSON().mcp);
+      return route.fulfill({
+        headers: { 'content-type': 'text/event-stream', 'x-vercel-ai-ui-message-stream': 'v1' },
+        body: answer('Piyush built FocusTube.'),
+      });
+    });
+    const ask = async () => {
+      const count = flags.length;
+      const input = page.getByLabel('Your question about Piyush');
+      await input.fill('Tell me about FocusTube');
+      await input.press('Enter');
+      await expect.poll(() => flags.length).toBe(count + 1);
+      await expect(page.getByRole('button', { name: 'New chat', exact: true })).toBeVisible();
+    };
+    const showPrefs = async () => {
+      const summary = page.getByText('Display options');
+      if (await summary.isVisible()) await summary.click();
+    };
+    // The rail and the mobile disclosure each hold a copy; only one is visible.
+    const box = page.locator('label:visible', { hasText: 'Attach my MCP' }).getByRole('checkbox');
+
+    await openAsk(page);
+    await showPrefs();
+    await expect(box).toBeChecked();
+    await ask();
+    await box.uncheck();
+    await ask();
+    await page.reload();
+    await expect(page.locator('astro-island[component-url*="AskPiyush"]:not([ssr])')).toBeAttached();
+    await showPrefs();
+    await expect(box).not.toBeChecked();
+    await ask();
+    await box.check();
+    await ask();
+    expect(flags).toEqual([true, undefined, undefined, true]);
+  });
+
+  test('option checkboxes cannot be changed before hydration', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.requestIdleCallback = () => 0;
+    });
+    await page.goto('/ask');
+    const boxes = page.locator('.ask__genui input');
+    await expect(boxes).toHaveCount(4);
+    for (const box of await boxes.all()) await expect(box).toBeDisabled();
+  });
+
   test('ignores corrupted or unsafe saved messages', async ({ page }) => {
     await openAsk(page);
     for (const saved of ['{bad json', JSON.stringify([{ id: 'x', role: 'assistant', parts: [{ type: 'source-url', sourceId: 's', url: 'javascript:alert(1)', title: 'unsafe' }] }])]) {
