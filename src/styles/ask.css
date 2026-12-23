@@ -832,6 +832,10 @@
   color: var(--color-accent);
   text-decoration: underline;
 }
+.ask-genui-link--text {
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
 @media (max-width: 640px) {
   .ask-genui-card {
     padding: 0.75rem 0.8rem;

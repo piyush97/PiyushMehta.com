@@ -1,13 +1,17 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import { MockLanguageModelV4 } from 'ai/test';
+import chatIndex from '../src/data/chat-index.json';
 import { askLibrary } from '../src/components/chat/openui-library';
 import { GENUI_FORMAT_RULE, genuiSystemPrompt } from '../src/utils/chat/openui';
 import { GENUI_SPEC } from '../src/utils/chat/openui-spec';
 import { langToMarkdown } from '../src/utils/chat/openui-text';
-import { MARKDOWN_FORMAT_RULE, systemPrompt } from '../src/utils/chat/prompt';
+import { MARKDOWN_FORMAT_RULE, REFUSAL, systemPrompt } from '../src/utils/chat/prompt';
 import { runChat } from '../src/utils/chat/pipeline';
+import { Bm25, setIndex, type Chunk } from '../src/utils/chat/retrieve';
 import { parseChatRequest } from '../src/utils/chat/schema';
+
+setIndex(new Bm25(chatIndex.docs as Chunk[]));
 
 const usage = { inputTokens: { total: 1 }, outputTokens: { total: 1 } };
 const finish = { unified: 'stop', raw: 'stop' } as const;
@@ -189,6 +193,44 @@ describe('runChat genui mode', () => {
     assert.equal(final?.guard, 'blocked');
     assert.equal(final?.genui, true);
     assert.ok(!r.text.includes('evil.example'));
+  });
+
+  it('allows the Indian Food Recommends Vercel link inside a Lang program without refusal', async () => {
+    const program = [
+      'root = Answer("Indian Food Recommends", [l])\n',
+      'l = Link("Live site", "https://indian-food-re',
+      'commends.vercel.app")\n',
+    ];
+    const res = await runChat(
+      'tell me about Indian Food Recommends',
+      [],
+      { models: [{ name: 'm', model: captureModel(program, {}) }] },
+      undefined,
+      { genui: true },
+    );
+    const r = await read(res);
+    const final = r.traces.at(-1);
+    assert.equal(final?.guard, 'passed');
+    assert.equal(final?.genui, true);
+    assert.ok(!r.text.includes(REFUSAL));
+    assert.equal(r.text, program.join(''));
+  });
+
+  it('allows the Indian Food Recommends Vercel link in Markdown mode without refusal', async () => {
+    const answer = [
+      'Indian Food Recommends is live at ',
+      '[Indian Food Recommends](https://indian-food-re',
+      'commends.vercel.app).',
+    ];
+    const res = await runChat('tell me about Indian Food Recommends', [], {
+      models: [{ name: 'm', model: captureModel(answer, {}) }],
+    });
+    const r = await read(res);
+    const final = r.traces.at(-1);
+    assert.equal(final?.guard, 'passed');
+    assert.equal(final?.genui, undefined);
+    assert.ok(!r.text.includes(REFUSAL));
+    assert.equal(r.text, answer.join(''));
   });
 });
 

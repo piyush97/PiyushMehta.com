@@ -13,9 +13,10 @@ import {
 } from '@/utils/redis';
 import { isPublishedPostSlug } from '@/utils/published-posts';
 import { getAssetFetcher } from '@/utils/chat/assets';
+import { collectContextUrls } from '@/utils/chat/guard';
 import { chatModels } from '@/utils/chat/models';
 import { replaySummary, runPostChat } from '@/utils/chat/pipeline';
-import { fetchPostNote } from '@/utils/chat/post-context';
+import { fetchPostNote, noteProseText } from '@/utils/chat/post-context';
 import { loadIndex } from '@/utils/chat/retrieve';
 import { MAX_BODY_BYTES, parsePostChatRequest } from '@/utils/chat/schema';
 import { MAX_MESSAGE_CHARS, sanitizeUserText } from '@/utils/chat/sanitize';
@@ -96,7 +97,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     if (mode === 'summary') {
       const key = summaryKey(note.slug, note.digest);
       const store = redis as unknown as SummaryStore;
-      const cached = await readSummary(key, store);
+      const cached = await readSummary(key, store, collectContextUrls(noteProseText(note)));
       // A broken cache must not turn every open into a model call.
       if (!cached.ok) return json({ error: 'Chat unavailable.' }, 503, { 'Retry-After': '30' });
       if (cached.text !== null) return replaySummary(cached.text, note);

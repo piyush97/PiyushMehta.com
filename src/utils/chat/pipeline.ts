@@ -8,7 +8,7 @@ import {
   createUIMessageStreamResponse,
   streamText,
 } from 'ai';
-import { createStreamGuard } from './guard';
+import { collectContextUrls, createStreamGuard } from './guard';
 import { NO_THINKING, chatModels, classifyScope, isFallbackError } from './models';
 import { genuiSystemPrompt } from './openui';
 import { langToMarkdown } from './openui-text';
@@ -29,6 +29,7 @@ import {
 import {
   fallbackChunks,
   noteHeadings,
+  noteProseText,
   noteSource,
   noteText,
   postUrl,
@@ -88,6 +89,8 @@ interface AnswerPlan {
   system: (canary: string) => string;
   messages: { role: 'user' | 'assistant'; content: string }[];
   sources: Chunk[];
+  /** Additional grounded text whose HTTPS URLs may be cited verbatim. */
+  allowedTexts?: string[];
   refusal: string;
   unavailable: string;
   genui?: boolean;
@@ -107,6 +110,10 @@ function streamAnswer(
   const { onEvent } = deps;
   const { scope, sources: chunks } = plan;
   const canary = newCanary();
+  const extraAllowedUrls = collectContextUrls(
+    ...chunks.flatMap((c) => [c.text, `https://piyushmehta.com${c.url}`]),
+    ...(plan.allowedTexts ?? []),
+  );
 
   // Stream from the first provider that starts; fall through only on quota/capacity errors.
   const stream = createUIMessageStream<ChatUIMessage>({
@@ -126,8 +133,11 @@ function streamAnswer(
         });
       trace();
       for (const [i, { name, model }] of models.entries()) {
-        const guard = createStreamGuard(canary, '\n\n' + plan.refusal, (v) =>
-          onEvent?.('output_blocked', { violation: v, provider: name }),
+        const guard = createStreamGuard(
+          canary,
+          '\n\n' + plan.refusal,
+          (v) => onEvent?.('output_blocked', { violation: v, provider: name }),
+          extraAllowedUrls,
         );
         let started = false;
         let shown = '';
@@ -343,6 +353,7 @@ export async function runPostChat(
     });
 
   const self = { title: note.title, url: postUrl(note), text: noteText(note) };
+  const prose = noteProseText(note);
 
   if (mode === 'summary')
     return streamAnswer(
@@ -351,6 +362,7 @@ export async function runPostChat(
         system: postSummarySystemPrompt,
         messages: [{ role: 'user', content: `${postContextBlock(self)}\n\nWrite the summary.` }],
         sources: [noteSource(note)],
+        allowedTexts: [prose],
         refusal: postRefusal(note.title),
         unavailable: POST_UNAVAILABLE,
         onAnswered: input.onSummary,
@@ -396,6 +408,7 @@ export async function runPostChat(
         },
       ],
       sources: [noteSource(note), ...related],
+      allowedTexts: [prose, ...facts.map((c) => c.text)],
       refusal: postRefusal(note.title),
       unavailable: POST_UNAVAILABLE,
     },

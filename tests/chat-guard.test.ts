@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { checkOutput } from '../src/utils/chat/guard';
+import { checkOutput, collectContextUrls, isAllowedUrl } from '../src/utils/chat/guard';
 import { buildMessages, contextBlock, systemPrompt } from '../src/utils/chat/prompt';
 
 const C = 'CANARY-abcd1234';
@@ -92,6 +92,78 @@ describe('review regressions', () => {
     assert.equal(checkOutput('https://github.com/attacker/phish', C), 'url');
     assert.equal(checkOutput('https://github.com/piyush97evil', C), 'url');
     assert.equal(checkOutput('https://linkedin.com/in/someoneelse', C), 'url');
+  });
+});
+
+describe('context-derived URL allowlist (Indian Food Recommends regression)', () => {
+  it('allows Piyush-owned hosts present in the published corpus', () => {
+    assert.equal(isAllowedUrl('https://indian-food-recommends.vercel.app'), true);
+    assert.equal(isAllowedUrl('https://understory.piyushmehta.com/'), true);
+    assert.equal(isAllowedUrl('https://roasttube.piyushmehta.com/privacy'), true);
+    assert.equal(isAllowedUrl('https://piyush97.github.io/Workshops/'), true);
+    assert.equal(isAllowedUrl('https://gonuclei.com/'), true);
+    assert.equal(isAllowedUrl('https://gonuclei.com'), true);
+    assert.equal(isAllowedUrl('https://gonuclei.com/other'), false);
+    assert.equal(isAllowedUrl('https://gonuclei.com//evil'), false);
+    // Not Piyush-owned / not his workshop path.
+    assert.equal(isAllowedUrl('https://someone-else.vercel.app'), false);
+    assert.equal(isAllowedUrl('https://piyush97.github.io/other/'), false);
+    assert.equal(isAllowedUrl('https://evil.piyushmehta.com.evil.io/'), false);
+  });
+  it('rejects malformed trailing punctuation and non-default ports in exact URL checks', () => {
+    assert.equal(isAllowedUrl('https://piyushmehta.com>'), false);
+    assert.equal(isAllowedUrl('https://piyushmehta.com,'), false);
+    assert.equal(isAllowedUrl('https://piyushmehta.com:8443/about'), false);
+    assert.equal(isAllowedUrl('https://piyushmehta.com:443/about'), true);
+    const extra = collectContextUrls('href : https://example-piyush-project.example.app/live');
+    assert.equal(checkOutput('[x](https://example-piyush-project.example.app/live,)', C, extra), 'url');
+    assert.equal(checkOutput('See https://example-piyush-project.example.app/live, ok.', C, extra), null);
+  });
+  it('splits bare URLs at <, (, [, and backtick and matches URL fragments exactly', () => {
+    assert.equal(checkOutput('https://piyushmehta.com/a<https://evil.example>', C), 'url');
+    assert.equal(checkOutput('https://piyushmehta.com/a(https://evil.example)', C), 'url');
+    assert.equal(checkOutput('https://piyushmehta.com/a[https://evil.example]', C), 'url');
+    assert.equal(checkOutput('`https://piyushmehta.com/a`https://evil.example', C), 'url');
+    assert.deepEqual(collectContextUrls('`https://ctx.example.app/live`'), ['https://ctx.example.app/live']);
+    assert.deepEqual(collectContextUrls('https://piyushmehta.com/a(https://ctx.example.app/b)'), [
+      'https://piyushmehta.com/a',
+      'https://ctx.example.app/b',
+    ]);
+    assert.deepEqual(collectContextUrls('https://piyushmehta.com/a[https://ctx.example.app/b]'), [
+      'https://piyushmehta.com/a',
+      'https://ctx.example.app/b',
+    ]);
+    const extra = collectContextUrls('See https://ctx.example.app/docs#part-1');
+    assert.equal(checkOutput('See https://ctx.example.app/docs#part-1', C, extra), null);
+    assert.equal(checkOutput('See https://ctx.example.app/docs#part-2', C, extra), 'url');
+    assert.equal(checkOutput('See https://ctx.example.app/docs', C, extra), 'url');
+  });
+  it('collects exact URLs from retrieved context text', () => {
+    const urls = collectContextUrls(
+      'Live site, href : https://indian-food-recommends.vercel.app , see https://github.com/piyush97/IndianFoodRecommends.',
+      'no links here',
+    );
+    assert.ok(urls.includes('https://indian-food-recommends.vercel.app'));
+    assert.ok(urls.includes('https://github.com/piyush97/IndianFoodRecommends'));
+    assert.equal(urls.length, 2);
+  });
+  it('passes a context-listed URL through checkOutput, blocks the same host unlisted', () => {
+    const extra = collectContextUrls('href : https://example-piyush-project.example.app/live');
+    assert.equal(checkOutput('See https://example-piyush-project.example.app/live', C, extra), null);
+    assert.equal(checkOutput('See https://example-piyush-project.example.app/other', C, extra), 'url');
+    assert.equal(checkOutput('See https://evil.example/x', C, extra), 'url');
+  });
+  it('stream guard releases a non-static context URL split across deltas and blocks it without extraAllowed', () => {
+    const extra = collectContextUrls('href : https://demo-project.example.app/live');
+    const g = createStreamGuard(C, 'REPLACED', undefined, extra);
+    const out = ['See https://demo-pro', 'ject.example.app/live now.'].map((d) => g.push(d)).join('') + g.flush();
+    assert.equal(g.tripped, false);
+    assert.equal(out, 'See https://demo-project.example.app/live now.');
+
+    const strict = createStreamGuard(C, 'REPLACED');
+    const blocked = ['See https://demo-pro', 'ject.example.app/live now.'].map((d) => strict.push(d)).join('') + strict.flush();
+    assert.equal(strict.tripped, true);
+    assert.ok(!blocked.includes('demo-project.example.app'));
   });
 });
 

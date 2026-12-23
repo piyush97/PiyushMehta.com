@@ -82,26 +82,33 @@ export const noteSource = (note: PostNote): Chunk => ({
 export const noteHeadings = (note: PostNote): string[] =>
   note.sections.flatMap((s) => (s.heading ? [s.heading] : []));
 
-/** Every section in order with its code, bounded by MAX_NOTE_CHARS. */
-export function noteText(note: PostNote): string {
+function collectNote(note: PostNote, includeCode: boolean): string {
   const parts: string[] = [];
   let size = 0;
   for (const s of note.sections) {
-    const block = [
-      s.heading ? `${'#'.repeat(Math.max(2, s.level))} ${s.heading}` : '',
-      s.text,
-      ...s.code.map((c) => `\`\`\`\n${c}\n\`\`\``),
-    ]
+    const prose = [s.heading ? `${'#'.repeat(Math.max(2, s.level))} ${s.heading}` : '', s.text]
       .filter(Boolean)
       .join('\n');
-    if (size + block.length > MAX_NOTE_CHARS) {
-      parts.push('[The rest of the note is omitted for length.]');
+    const full = [prose, ...s.code.map((c) => `\`\`\`\n${c}\n\`\`\``)].filter(Boolean).join('\n');
+    if (size + full.length > MAX_NOTE_CHARS) {
+      if (includeCode) parts.push('[The rest of the note is omitted for length.]');
       break;
     }
-    parts.push(block);
-    size += block.length;
+    const block = includeCode ? full : prose;
+    if (includeCode || block) parts.push(block);
+    size += full.length;
   }
   return parts.join('\n\n');
+}
+
+/** Every section in order with its code, bounded by MAX_NOTE_CHARS. */
+export function noteText(note: PostNote): string {
+  return collectNote(note, true);
+}
+
+/** Headings and prose only (no fenced code blocks), covering the same sections as noteText. */
+export function noteProseText(note: PostNote): string {
+  return collectNote(note, false);
 }
 
 /**
