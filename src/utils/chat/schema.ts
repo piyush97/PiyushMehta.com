@@ -24,6 +24,8 @@ export const chatRequestSchema = z.object({
   messageId: z.string().max(100).optional(),
   turnstileToken: z.string().max(4_096).optional(),
   genui: z.boolean().optional(),
+  /** Attach the live profile-mcp server (https://piyushmehta.com/mcp) as extra grounding. */
+  mcp: z.boolean().optional(),
   context: z
     .array(
       z
@@ -57,6 +59,7 @@ export function parseChatRequest(raw: unknown):
       question: string;
       turnstileToken?: string;
       genui?: boolean;
+      mcp?: boolean;
       context: SignedTurn[];
     }
   | { ok: false; reason: string } {
@@ -79,6 +82,7 @@ export function parseChatRequest(raw: unknown):
     question: last.text,
     turnstileToken: parsed.data.turnstileToken,
     genui: parsed.data.genui,
+    mcp: parsed.data.mcp,
     context: parsed.data.context ?? [],
   };
 }

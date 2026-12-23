@@ -660,6 +660,14 @@
 .ask__genui:hover {
   color: var(--color-text-primary);
 }
+.ask__genui {
+  flex-wrap: wrap;
+}
+.ask__mcp-note {
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  letter-spacing: 0;
+}
 .ask-genui-card {
   margin: 0.4rem 0;
   padding: 0.9rem 1rem;

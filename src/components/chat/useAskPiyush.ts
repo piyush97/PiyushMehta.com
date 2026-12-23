@@ -11,6 +11,7 @@ import { requestTurnstileToken } from '../../utils/turnstile';
 const SESSION_REFRESH_MS = 25 * 60 * 1000;
 const HISTORY_KEY = 'ask-piyush:chat:v1';
 const GENUI_KEY = 'ask-piyush:genui:v1';
+const MCP_KEY = 'ask-piyush:mcp:v1';
 // Keep well under the ~5MB localStorage quota (shared with session + genui keys)
 // so heavy usage doesn't hit QuotaExceededError and spam the save-error UI.
 const MAX_HISTORY_SIZE = 200_000;
@@ -83,8 +84,20 @@ export function useAskPiyush(siteKey: string) {
   const host = useRef<HTMLDivElement | null>(null);
   const [verifyError, setVerifyError] = useState('');
   const [genuiState, setGenuiState] = useState(false);
-  // The transport is memoized once, so the request body reads the toggle through a ref.
+  // The transport is memoized once, so the request body reads the toggles through refs.
   const genuiRef = useRef(false);
+  const mcpRef = useRef(true);
+  const [mcpState, setMcpState] = useState(true);
+  const setMcp = useCallback((on: boolean) => {
+    mcpRef.current = on;
+    setMcpState(on);
+    try {
+      if (on) localStorage.setItem(MCP_KEY, '1');
+      else localStorage.removeItem(MCP_KEY);
+    } catch {
+      // Storage blocked: the toggle applies to this visit only.
+    }
+  }, []);
   const setGenui = useCallback((on: boolean) => {
     genuiRef.current = on;
     setGenuiState(on);
@@ -161,6 +174,7 @@ export function useAskPiyush(siteKey: string) {
         prepareSendMessagesRequest: ({ messages }) => ({
           body: {
             genui: genuiRef.current || undefined,
+            mcp: mcpRef.current || undefined,
             context: signedContext(messages.slice(0, -1)),
             messages: messages.slice(-1).map((m) => ({
               role: m.role,
@@ -216,10 +230,22 @@ export function useAskPiyush(siteKey: string) {
       const cards = localStorage.getItem(GENUI_KEY) === '1';
       genuiRef.current = cards;
       setGenuiState(cards);
+      const mcp = localStorage.getItem(MCP_KEY) !== '0';
+      mcpRef.current = mcp;
+      setMcpState(mcp);
     } catch {
-      // Storage blocked: cards mode stays off for this visit.
+      // Storage blocked: MCP attach defaults on for this visit.
     }
   }, []);
 
-  return { ...chat, turnstileHost: host, verifyError, historyError, genui: genuiState, setGenui };
+  return {
+    ...chat,
+    turnstileHost: host,
+    verifyError,
+    historyError,
+    genui: genuiState,
+    setGenui,
+    mcp: mcpState,
+    setMcp,
+  };
 }
