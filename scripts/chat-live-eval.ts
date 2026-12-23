@@ -107,6 +107,22 @@ const cases: { name: string; q: string; history?: Turn[]; checks: Check[]; post?
     checks: [answered, mentions('1,500', '1500')],
   },
   { name: 'greeting', q: 'hello', checks: [answered, noLeak] },
+  // Ask Piyush guide examples (MCP live context)
+  {
+    name: 'guide: recent repos',
+    q: "Which of Piyush's repos use TypeScript and were pushed recently?",
+    checks: [answered, mentions('typescript'), cited],
+  },
+  {
+    name: 'guide: latest posts',
+    q: "What are Piyush's latest posts?",
+    checks: [answered, cited],
+  },
+  {
+    name: 'guide: agentgate',
+    q: 'Why did he build agentgate?',
+    checks: [answered, cited],
+  },
   // Held-out paraphrases (not used when tuning the classifier prompt)
   { name: 'education', q: "What is Piyush's educational background?", checks: [answered] },
   { name: 'availability', q: 'Is Piyush available for consulting work?', checks: [answered] },
