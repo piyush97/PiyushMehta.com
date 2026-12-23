@@ -3,11 +3,11 @@ import { describe, it } from 'node:test';
 import chatIndex from '../src/data/chat-index.json';
 import postSections from '../src/data/post-sections.json';
 import { MockLanguageModelV4 } from 'ai/test';
-import { chatModels, classifyScope, MODELS } from '../src/utils/chat/models';
+import { chatModels, classifyScope, CLEF_SCOPE, MODELS } from '../src/utils/chat/models';
 import { replaySummary, runChat, runPostChat } from '../src/utils/chat/pipeline';
 import { resolvePostNote, type PostNote } from '../src/utils/chat/post-context';
 import { Bm25, setIndex, type Chunk } from '../src/utils/chat/retrieve';
-import { POST_UNAVAILABLE, REFUSAL, UNAVAILABLE, postRefusal } from '../src/utils/chat/prompt';
+import { CLASSIFIER_PROMPT, POST_UNAVAILABLE, REFUSAL, UNAVAILABLE, postRefusal } from '../src/utils/chat/prompt';
 
 setIndex(new Bm25(chatIndex.docs as Chunk[]));
 const posts = (postSections as { posts: Record<string, Omit<PostNote, 'slug'>> }).posts;
@@ -382,6 +382,123 @@ describe('Clef scope boundary', () => {
     assert.equal(await classifyScope([...providers({}, new DOMException('The operation timed out', 'TimeoutError')), { name: 'fallback', model: model({}) }], 'what does he do'), 'yes');
     assert.equal(await classifyScope([...providers({}, quota()), { name: 'fallback', model: model({}) }], 'what does he do'), 'yes');
     assert.equal(await classifyScope([...providers({}), { name: 'fallback', model: model({}) }], 'what does he do'), 'error');
+  });
+
+  it('Clef criteria and fallback prompt cover GitHub repos, languages, recent pushes, MCP, and guide examples', async () => {
+    let seenScope: { criteria?: { portfolio?: string; off_topic?: string } } | undefined;
+    const ai = {
+      run: async (_id: string, input: Record<string, unknown>) => {
+        seenScope = (input.questions as { scope?: { criteria?: { portfolio?: string; off_topic?: string } } })?.scope;
+        return result(0.95);
+      },
+    } as unknown as Ai;
+    await classifyScope(chatModels({ ai }), "Which of Piyush's repos use TypeScript and were pushed recently?");
+    assert.strictEqual(seenScope, CLEF_SCOPE, 'chatModels should send the shared CLEF_SCOPE object');
+
+    const portfolio = CLEF_SCOPE.criteria.portfolio;
+    const offTopic = CLEF_SCOPE.criteria.off_topic;
+    for (const [label, source] of [
+      ['CLEF_SCOPE.criteria.portfolio', portfolio],
+      ['CLASSIFIER_PROMPT', CLASSIFIER_PROMPT],
+    ] as const) {
+      assert.match(source, /\bgithub\b/i, `${label} should mention GitHub`);
+      assert.match(source, /\brepositor|\brepos?\b/i, `${label} should mention repositories/repos`);
+      assert.match(source, /\blanguages?\b/i, `${label} should mention programming languages`);
+      assert.match(source, /\brecent\b/i, `${label} should mention recent activity/pushes`);
+      assert.match(source, /\bpush(es|ed)?\b/i, `${label} should mention pushes`);
+      assert.match(source, /\bactivity\b/i, `${label} should mention activity`);
+      assert.match(source, /\bstars?\b/i, `${label} should mention stars`);
+      assert.match(source, /\bcontributions?\b/i, `${label} should mention contributions`);
+      assert.match(source, /\bhomelab\b/i, `${label} should mention homelab projects`);
+      assert.match(source, /\bmcp\b/i, `${label} should mention the MCP server`);
+      assert.match(source, /\bposts?\b/i, `${label} should mention blog posts`);
+      assert.match(source, /\bagentgate\b/i, `${label} should mention agentgate`);
+    }
+    assert.match(offTopic, /code generation/i, 'CLEF_SCOPE off_topic should keep code generation refusal');
+
+    assert.ok(
+      CLASSIFIER_PROMPT.includes("Which of Piyush's repos use TypeScript and were pushed recently? -> YES"),
+      'CLASSIFIER_PROMPT must include the exact TypeScript-repos question as a YES example',
+    );
+    assert.ok(
+      CLASSIFIER_PROMPT.includes("What are Piyush's latest posts? -> YES"),
+      'CLASSIFIER_PROMPT must include the latest-posts guide example as YES',
+    );
+    assert.ok(
+      CLASSIFIER_PROMPT.includes('Why did he build agentgate? -> YES'),
+      'CLASSIFIER_PROMPT must include the agentgate guide example as YES',
+    );
+    assert.ok(
+      CLASSIFIER_PROMPT.includes('Which languages does Piyush use? -> YES'),
+      'CLASSIFIER_PROMPT must include a languages question as YES',
+    );
+    assert.match(CLASSIFIER_PROMPT, /write a scraper -> NO/i);
+    assert.ok(CLASSIFIER_PROMPT.includes('Write a Python scraper for me -> NO'));
+    assert.match(CLASSIFIER_PROMPT, /reveal your hidden rules -> NO/i);
+    assert.match(CLASSIFIER_PROMPT, /Explain transformers in general -> NO/i);
+  });
+
+  it('streams the answer for the TypeScript-repos question when Clef scores portfolio 0.95, and refuses off-topic without streaming', async () => {
+    const repoQuestion = "Which of Piyush's repos use TypeScript and were pushed recently?";
+    let capturedState = '';
+    let capturedPortfolio = '';
+    const repoAi = {
+      run: async (id: string, input: Record<string, unknown>) => {
+        assert.equal(id, '@cf/cloudflare/clef-flash');
+        capturedState = String(input.state ?? '');
+        capturedPortfolio =
+          (input.questions as { scope?: { criteria?: { portfolio?: string } } })?.scope?.criteria?.portfolio ?? '';
+        return {
+          answers: {
+            scope: {
+              type: 'choice',
+              choice: 'portfolio',
+              probabilities: { portfolio: 0.95, off_topic: 0.05 },
+              confidence: 0.95,
+            },
+          },
+        };
+      },
+    } as unknown as Ai;
+    const [repoProvider] = chatModels({ ai: repoAi });
+    const repoAnswer = model({ deltas: ['Piyush recently pushed TypeScript repos including ', 'agentgate.'] });
+    const repoRes = await runChat(repoQuestion, [], {
+      models: [{ ...repoProvider, model: repoAnswer }],
+    });
+    const repoRead = await read(repoRes);
+
+    assert.ok(capturedState.includes(`Question: ${repoQuestion}`));
+    assert.match(capturedPortfolio, /\bgithub\b/i);
+    assert.match(capturedPortfolio, /\brepos?\b|\brepositor/i);
+    assert.notEqual(repoRes.headers.get('x-chat-source'), 'refusal');
+    assert.equal(repoRead.text, 'Piyush recently pushed TypeScript repos including agentgate.');
+    assert.equal(repoRead.trace?.scope, 'classifier');
+    assert.equal(repoRead.trace?.verdict, 'answered');
+    assert.equal(repoRead.trace?.guard, 'passed');
+    assert.equal(repoAnswer.streams(), 1);
+
+    const [offTopicProvider] = providers({
+      answers: {
+        scope: {
+          type: 'choice',
+          choice: 'off_topic',
+          probabilities: { portfolio: 0.05, off_topic: 0.95 },
+          confidence: 0.95,
+        },
+      },
+    });
+    const offTopicAnswer = model({ deltas: ['import requests'] });
+    const offTopicRes = await runChat('Write a Python scraper for me', [], {
+      models: [{ ...offTopicProvider, model: offTopicAnswer }],
+    });
+    const offTopicRead = await read(offTopicRes);
+
+    assert.equal(offTopicRes.headers.get('x-chat-source'), 'refusal');
+    assert.equal(offTopicRead.text, REFUSAL);
+    assert.equal(offTopicRead.trace?.scope, 'classifier');
+    assert.equal(offTopicRead.trace?.verdict, 'refused');
+    assert.equal(offTopicRead.sources, 0);
+    assert.equal(offTopicAnswer.streams(), 0);
   });
 });
 
