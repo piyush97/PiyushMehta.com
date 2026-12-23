@@ -29,7 +29,7 @@ export function selectMcpContext(question: string): McpSelection {
     return 'decisions';
   if (/\b(posts?|blogs?|write|writing|written|wrote|articles?|notes?|essays?|published)\b/.test(q))
     return 'posts';
-  if (/\b(repos?|projects?|github|stars?|homelab|build|built|shipped|tool|apps?)\b/.test(q))
+  if (/\b(repos?|projects?|github|stars?|homelab|build|built|shipped|tools?|apps?)\b/.test(q))
     return 'repos';
   return 'profile';
 }
@@ -47,32 +47,45 @@ function truncate(s: string): string {
 function esc(s: string): string {
   return s
     .replace(/[<>]/g, '')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]*)\]\(\s*([^\s)]+)[^)]*\)/g, (match, label: string, dest: string) =>
+      isAllowedUrl(dest) ? match : label,
+    )
     .replace(/https?:\/\/[^\s)\]"']+/gi, (url) => (isAllowedUrl(url) ? url : ''));
 }
 
 /** The answer waits for this block, so a stalled source must not hold it up. */
 const SOURCE_TIMEOUT_MS = 2_500;
 
-async function withDeadline<T>(load: Promise<T>, ms: number): Promise<T> {
+async function withDeadline<T>(load: (signal: AbortSignal) => Promise<T>, ms: number): Promise<T> {
+  const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new DOMException('Source timed out', 'TimeoutError')), ms);
+    timer = setTimeout(() => {
+      const err = new DOMException('Source timed out', 'TimeoutError');
+      controller.abort(err);
+      reject(err);
+    }, ms);
   });
   try {
-    return await Promise.race([load, deadline]);
+    return await Promise.race([load(controller.signal), deadline]);
   } finally {
     clearTimeout(timer);
   }
 }
+
+const DECISION_INTENT =
+  /\b(decisions?|decided?|trade-?offs?|why did|chose|choose|choices?|rationale)\b/gi;
 
 const decisionIndex = new Bm25(
   DECISIONS.map((d) => ({
     id: d.id,
     title: d.title,
     url: d.evidence,
-    text: `${d.id.replaceAll('-', ' ')} ${d.context} ${d.decision} ${d.tradeoff}`,
+    text: `${d.id} ${d.id.replaceAll('-', ' ')} ${d.context} ${d.decision} ${d.tradeoff}`,
   })),
 );
+const decisionById = new Map(DECISIONS.map((d) => [d.id, d]));
 
 export async function buildMcpContext(
   question: string,
@@ -85,7 +98,9 @@ export async function buildMcpContext(
     let body = '';
     const sources: string[] = [];
     if (selection === 'profile') {
-      const live = await withDeadline(fetchProfile(env), timeoutMs).catch(() => null);
+      const live = await withDeadline((signal) => fetchProfile(env, signal), timeoutMs).catch(
+        () => null,
+      );
       body = [
         `Curated profile (from profile-mcp): ${PROFILE.name}, ${PROFILE.role}, ${PROFILE.location}.`,
         `Current: ${PROFILE.current}. Previous: ${PROFILE.previous.join(', ')}.`,
@@ -99,7 +114,7 @@ export async function buildMcpContext(
       }
       sources.push(PROFILE.site, PROFILE.resume, 'https://github.com/piyush97');
     } else if (selection === 'repos') {
-      const repos = (await withDeadline(fetchRepos(env), timeoutMs))
+      const repos = (await withDeadline((signal) => fetchRepos(env, signal), timeoutMs))
         .filter((r) => !r.archived)
         .slice(0, 8);
       body = repos
@@ -111,7 +126,10 @@ export async function buildMcpContext(
       sources.push(...repos.map((r) => r.htmlUrl));
       if (!body) return null;
     } else if (selection === 'posts') {
-      const posts = (await withDeadline(fetchPosts(env), timeoutMs)).slice(0, 5);
+      const posts = (await withDeadline((signal) => fetchPosts(env, signal), timeoutMs)).slice(
+        0,
+        5,
+      );
       body = posts
         .map(
           (p) =>
@@ -122,8 +140,14 @@ export async function buildMcpContext(
       if (!body) return null;
     } else {
       // The best matches for the question; all of them when it names none.
-      const ids = decisionIndex.search(question, 3).map((h) => h.chunk.id);
-      const use = ids.length ? DECISIONS.filter((d) => ids.includes(d.id)) : DECISIONS;
+      const ids = decisionIndex
+        .search(question.replace(DECISION_INTENT, ' '), 3)
+        .map((h) => h.chunk.id);
+      const use = ids.length
+        ? ids
+            .map((id) => decisionById.get(id))
+            .filter((d): d is (typeof DECISIONS)[number] => Boolean(d))
+        : DECISIONS;
       body = use
         .map(
           (d) =>
@@ -132,7 +156,7 @@ export async function buildMcpContext(
         .join('\n');
       sources.push(...use.map((d) => d.evidence));
     }
-    const block = `<mcp_context source="profile-mcp (https://piyushmehta.com/mcp)" selection="${selection}">\n${esc(truncate(body))}\n</mcp_context>`;
+    const block = `<mcp_context source="profile-mcp (https://piyushmehta.com/mcp)" selection="${selection}">\n${truncate(esc(body))}\n</mcp_context>`;
     onEvent?.('mcp_context', { selection, sources: sources.length });
     return { block, sources, selection };
   } catch (err) {

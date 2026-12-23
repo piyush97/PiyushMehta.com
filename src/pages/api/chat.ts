@@ -20,6 +20,11 @@ const perMinute = createRatelimit('ratelimit:chat:min', 8, '1 m');
 const perDay = createRatelimit('ratelimit:chat:day', 60, '1 d');
 const globalDay = createRatelimit('ratelimit:chat:global', 600, '1 d');
 
+const readEnv = (name: string): string | undefined => {
+  const value = (cfEnv as Record<string, unknown>)[name];
+  return typeof value === 'string' && value ? value : undefined;
+};
+
 export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
   try {
     if (!isAllowedFormOrigin(request)) return json({ error: 'Forbidden.' }, 403);
@@ -60,8 +65,9 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     if (capError) return json({ error: 'Chat unavailable.' }, 503, { 'Retry-After': '30' });
     runInBackground(locals, recordConversion(reactionRedis, 'chat_question'));
 
+    const meta = isMetaQuestion(question);
     let index: Bm25 | undefined;
-    if (!isMetaQuestion(question)) {
+    if (!meta) {
       index = (await loadIndex(getAssetFetcher(cfEnv), request.url)) ?? undefined;
       if (!index) return json({ error: 'Chat unavailable.' }, 503);
     }
@@ -70,23 +76,26 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
       console.info('[chat]', e, JSON.stringify(detail ?? {}));
 
     // Attach my MCP: same source of truth as https://piyushmehta.com/mcp, in-process.
+    // Loaded lazily after the scope classifier approves so refused questions skip network fetches.
     // A failure here never fails the answer — BM25 grounding below still applies.
-    let mcpContext: string | undefined;
-    if (parsed.mcp === true && !isMetaQuestion(question)) {
-      const rss = (cfEnv as Record<string, unknown>).BLOG_RSS as string | undefined;
-      const ctx = await buildMcpContext(
-        question,
-        {
-          GITHUB_LOGIN: (cfEnv as Record<string, unknown>).GITHUB_LOGIN as string | undefined,
-          GITHUB_TOKEN: (cfEnv as Record<string, unknown>).GITHUB_TOKEN as string | undefined,
-          BLOG_RSS: rss,
-          // ASSETS holds only this site's files; an explicit BLOG_RSS is fetched over the network.
-          fetchRss: rss ? undefined : getAssetFetcher(cfEnv),
-        },
-        onEvent,
-      );
-      if (ctx) mcpContext = ctx.block;
-    }
+    const loadMcpContext =
+      parsed.mcp === true && !meta
+        ? async () => {
+            const rss = readEnv('BLOG_RSS');
+            const ctx = await buildMcpContext(
+              question,
+              {
+                GITHUB_LOGIN: readEnv('GITHUB_LOGIN'),
+                GITHUB_TOKEN: readEnv('GITHUB_TOKEN'),
+                // Match /mcp: default to this deployment's feed; an explicit BLOG_RSS fetches over the network.
+                BLOG_RSS: rss ?? new URL('/rss.xml', request.url).href,
+                fetchRss: rss ? undefined : getAssetFetcher(cfEnv),
+              },
+              onEvent,
+            );
+            return ctx?.block;
+          }
+        : undefined;
 
     const models = chatModels({ ai: (cfEnv as { AI?: Ai }).AI, groqKey: ENV.GROQ_API_KEY });
     // Client-sent history is untrusted (assistant turns can be forged). Only question/answer pairs
@@ -105,7 +114,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
       request.signal,
       {
         genui: parsed.genui === true,
-        mcpContext,
+        loadMcpContext,
         signAnswer: (answer) => signTurn(secret, ip, question, answer),
       },
     );

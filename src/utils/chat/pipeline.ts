@@ -245,6 +245,8 @@ export interface RunChatOptions {
   genui?: boolean;
   /** Live MCP grounding block (profile-mcp); appended after BM25 context. */
   mcpContext?: string;
+  /** Lazy MCP loader; called only after the scope classifier approves the question. */
+  loadMcpContext?: () => Promise<string | undefined>;
   /** Signs a completed answer (see `signTurn`); without it no follow-up context is offered. */
   signAnswer?: (answer: string) => Promise<string>;
 }
@@ -254,7 +256,7 @@ export async function runChat(
   history: ChatMessage[],
   deps: PipelineDeps,
   abortSignal?: AbortSignal,
-  { genui = false, signAnswer, mcpContext }: RunChatOptions = {},
+  { genui = false, signAnswer, mcpContext, loadMcpContext }: RunChatOptions = {},
 ): Promise<Response> {
   const { models, onEvent } = deps;
   // `history` holds only server-signed pairs. A Cards answer is a Lang program; give the model the
@@ -292,13 +294,15 @@ export async function runChat(
     }
   }
   const chunks = gate.chunks;
+  const resolvedMcp =
+    mcpContext ?? (gate.kind === 'classify' ? await loadMcpContext?.() : undefined);
   return streamAnswer(
     {
       scope: gate.kind === 'classify' ? 'classifier' : 'meta',
       system: genui ? genuiSystemPrompt : systemPrompt,
       genui,
       maxOutputTokens: genui ? MAX_GENUI_OUTPUT_TOKENS : undefined,
-      messages: buildMessages(turns, question, chunks, mcpContext),
+      messages: buildMessages(turns, question, chunks, resolvedMcp),
       sources: chunks,
       refusal: REFUSAL,
       unavailable: UNAVAILABLE,
