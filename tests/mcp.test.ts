@@ -76,6 +76,23 @@ describe('/mcp', () => {
     );
   });
 
+  it('falls back to unauthenticated GitHub reads when the token is rejected', async () => {
+    const { fetchProfile } = await import('../src/utils/mcp/sources');
+    const original = globalThis.fetch;
+    const auth: Array<string | null> = [];
+    globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+      const header = new Headers(init?.headers).get('authorization');
+      auth.push(header);
+      return header ? new Response('{}', { status: 401 }) : Response.json({ followers: 1 });
+    }) as typeof fetch;
+    try {
+      assert.equal((await fetchProfile({ GITHUB_TOKEN: 'expired' })).followers, 1);
+      assert.deepEqual(auth, ['Bearer expired', null]);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
   it('hints on GET but declines the SSE probe so clients do not reconnect in a loop', async () => {
     const { GET } = await load();
     const hint = await call(GET, {});

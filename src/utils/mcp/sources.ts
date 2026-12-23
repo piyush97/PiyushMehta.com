@@ -31,15 +31,26 @@ export interface Env {
   fetchRss?: AssetFetcher;
 }
 
+async function githubGet(path: string, env: Env): Promise<Response> {
+  const get = (token?: string) =>
+    fetch(`${GITHUB_API}${path}`, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'profile-mcp',
+        'X-GitHub-Api-Version': '2022-11-28',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+  const res = await get(env.GITHUB_TOKEN);
+  if (res.status !== 401 || !env.GITHUB_TOKEN) return res;
+  // The token is optional and everything read here is public, so an expired one must not break tools.
+  console.warn('[mcp] GITHUB_TOKEN rejected by GitHub; retrying without it.');
+  await res.body?.cancel();
+  return get();
+}
+
 async function githubFetch<T>(path: string, env: Env): Promise<T> {
-  const res = await fetch(`${GITHUB_API}${path}`, {
-    headers: {
-      Accept: 'application/vnd.github+json',
-      'User-Agent': 'profile-mcp',
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(env.GITHUB_TOKEN ? { Authorization: `Bearer ${env.GITHUB_TOKEN}` } : {}),
-    },
-  });
+  const res = await githubGet(path, env);
   if (!res.ok) throw new Error(`GitHub ${path} returned ${res.status}`);
   return res.json() as Promise<T>;
 }
@@ -70,13 +81,7 @@ export async function fetchRepos(env: Env): Promise<RepoSummary[]> {
 
 export async function fetchRepo(env: Env, name: string): Promise<RepoSummary | null> {
   const login = env.GITHUB_LOGIN ?? 'piyush97';
-  const res = await fetch(`${GITHUB_API}/repos/${login}/${encodeURIComponent(name)}`, {
-    headers: {
-      Accept: 'application/vnd.github+json',
-      'User-Agent': 'profile-mcp',
-      ...(env.GITHUB_TOKEN ? { Authorization: `Bearer ${env.GITHUB_TOKEN}` } : {}),
-    },
-  });
+  const res = await githubGet(`/repos/${login}/${encodeURIComponent(name)}`, env);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`GitHub repo ${name} returned ${res.status}`);
   const r = (await res.json()) as Record<string, unknown>;
