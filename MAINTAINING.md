@@ -93,6 +93,10 @@ Plain `GET` returns a JSON hint; `GET` with `Accept: text/event-stream` returns 
 MCP clients there is no stream to reconnect to. Edit the curated decisions in
 `src/utils/mcp/data.ts`.
 
+[`/mcp/play`](https://piyushmehta.com/mcp/play) (`src/pages/mcp/play.astro`) is a prerendered page
+that calls four of the tools from the browser and lists install commands. It reads the
+`structuredContent` keys `hits`, `decisions` and `repos`, so update it when those change.
+
 ## Release verification
 
 1. Use a dedicated GitButler branch. Preserve other agents' working changes.
