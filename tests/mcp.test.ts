@@ -96,12 +96,13 @@ describe('/mcp', () => {
     await withFetch(
       (url) => {
         assert.equal(url, 'https://piyushmehta.com/rss.xml');
-        return new Response('<item><title>A &amp; B</title><link>https://piyushmehta.com/blog/a</link></item>');
+        return new Response('<item><title>A &amp; B &amp;lt;</title><link>https://piyushmehta.com/blog/a</link></item>');
       },
       async () => {
         const result = await rpc('tools/call', { name: 'latest_posts', arguments: {} });
-        assert.equal(JSON.parse(result.content[0].text)[0].title, 'A & B');
-        assert.equal(result.structuredContent.posts[0].title, 'A & B');
+        // An escaped entity is decoded once: `&amp;lt;` is the text `&lt;`, not `<`.
+        assert.equal(JSON.parse(result.content[0].text)[0].title, 'A & B &lt;');
+        assert.equal(result.structuredContent.posts[0].title, 'A & B &lt;');
         assert.equal('nextCursor' in result.structuredContent, false);
       },
     );
@@ -366,7 +367,7 @@ describe('/mcp', () => {
       assert.match(content.text, /^<!doctype html>/);
       assert.match(content.text, /prefers-color-scheme:dark/);
       assert.doesNotMatch(content.text, /src=|<link|@import|url\(|innerHTML/);
-      const script = content.text.match(/<script>([\s\S]*)<\/script>/)![1];
+      const script = content.text.split('<script>')[1].split('</script>')[0];
       assert.doesNotThrow(() => new Function(script));
     }
   });
