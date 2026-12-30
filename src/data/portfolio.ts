@@ -179,51 +179,186 @@ export const FEATURED_CASE_COUNT = 3;
 /** Ordered by relevance to engineering leaders: /projects, /about and /services lead with the first entries. */
 export const caseStudies: CaseStudy[] = [
   {
-    title: 'Enterprise AI Workflows',
-    eyebrow: 'AI systems for consulting clients',
-    role: 'Senior Software Consultant / Senior Software Engineer',
-    timeframe: '2023-2026',
-    categories: ['ai', 'enterprise'],
-    badges: ['30% efficiency', '35% fewer vulns'],
+    title: 'Cadence',
+    eyebrow: 'Meeting intelligence, hybrid RAG, Rust Tauri v2, open source',
+    role: 'Author and engineer',
+    timeframe: '2026',
+    categories: ['ai', 'oss', 'apps'],
+    badges: ['MIT', '12/12 RAG eval'],
     summary:
-      'Designed AI-assisted dashboards, chatbots, and internal workflow tools for enterprise teams where correctness, adoption, and security mattered more than novelty.',
+      'Built a local-first meeting intelligence app that indexes transcripts and live recordings in SQLite FTS5 plus float32 vectors, streams grounded answers over SSE, and verifies every [C#] citation before saving.',
     problem:
-      'Teams had fragmented processes, slow manual workflows, and rising pressure to introduce AI without weakening controls or maintainability.',
+      'Meeting assistants usually force cloud lock-in, stuff raw transcripts into prompts, and emit unverified citations that silently misattribute decisions across calls.',
+    architecture:
+      'A FastAPI backend over a single SQLite WAL database (relational utterances, FTS5 BM25 index, float32 vector BLOBs, and persisted query_traces) serves a React + TypeScript web UI and a ~1,400-line Rust Tauri v2 desktop shell. Capture triggers run via OS global shortcuts or an authenticated localhost socket for Wayland/Hyprland, while a custom async httpx provider factory supports OpenAI-compatible, Anthropic-compatible, Gemini, Ollama, and deterministic offline local synthesis.',
     approach: [
-      'Started with workflow bottlenecks and failure modes before choosing model or UI patterns.',
-      'Built TypeScript and Node.js services with PostgreSQL-backed state and Azure/OpenAI integrations.',
-      'Applied secure coding practices, vulnerability scanning, and review loops to keep AI features operationally grounded.',
+      'Combined SQLite FTS5 BM25 and float32 cosine similarity with Reciprocal Rank Fusion (0.55 BM25 / 0.45 vector), speaker-mention boosting, and a max_per_meeting = 3 diversity cap.',
+      'Chunked transcripts with turn-aware ~240-word sliding windows and 1-turn overlap so speaker names and timestamps stay intact across retrieval.',
+      'Streamed candidate sources over SSE before the first token, then verified every [C#] citation against retrieved chunks in a final done event before writing to SQLite.',
+      'Kept the stack framework-free (~1,500 lines across parser, chunker, retriever, guardrails, context, and pipeline) with zero-key local fallback so CI and offline users run without API keys.',
+      'Packaged self-contained macOS, Windows, and Linux installers (DMG, NSIS, AppImage, .deb, .rpm, Arch) using Rust Tauri v2 with a bundled backend sidecar and background recording pill.',
     ],
     outcomes: [
-      'Improved client workflow efficiency by 30%.',
-      'Reduced tracked vulnerabilities by 35% through secure coding, scanning, and review loops.',
-      'Helped teams adopt AI integration patterns that could survive beyond a prototype.',
+      'Scored 100% (12/12) on its automated RAG eval harness — 100% Recall@5, 1.000 MRR, 100% citation validity, 100% abstention accuracy, and 100% prompt-injection block rate.',
+      'Shipped v0.3.1 native desktop installers across macOS, Windows, and Linux plus Docker Compose and BYOK provider settings (OpenAI, Anthropic, Gemini, OpenRouter, Ollama, CLIProxyAPI).',
+      'Backed every merge with 47 FastAPI/unit pytest tests, Ruff lint, Rust cargo test + clippy -D warnings, and a live Docker Compose smoke test in GitHub Actions.',
     ],
-    stack: ['TypeScript', 'Node.js', 'PostgreSQL', 'Azure', 'OpenAI', 'SonarQube'],
+    tradeoffs: [
+      'Single-file SQLite WAL + in-memory NumPy cosine scans keep desktop and Docker installs simple, trading off multi-tenant horizontal scale beyond tens of thousands of chunks.',
+      'Streaming tokens immediately and replacing with the verified answer in the final done event balances low perceived latency against unverified intermediate tokens; cancelled streams write nothing.',
+      'Plain Python retrieval modules avoid LangChain callback overhead and keep stage-by-stage timing visible in the in-app RAG Trace Inspector at the cost of maintaining custom provider adapters.',
+    ],
+    knownLimits: [
+      'Background recording captures the selected microphone input; dual-channel system audio plus mic capture for headphone calls is not implemented yet.',
+      'Audio transcription requires a configured remote or local multimodal/Whisper endpoint; zero-key offline mode ingests text transcripts (.txt, .md, .vtt, .srt) only.',
+    ],
+    media: [
+      {
+        src: '/projects/cadence/grounded-citations.webp',
+        alt: 'Cadence workspace showing cross-meeting Q&A with clickable timestamped [C#] citation chips',
+        caption: 'Grounded cross-meeting answers with clickable [C#] speaker-turn citations.',
+      },
+      {
+        src: '/projects/cadence/rag-trace-inspector.webp',
+        alt: 'Cadence RAG Trace Inspector displaying stage latencies, guardrail status, and BM25/vector/RRF scores',
+        caption:
+          'In-app RAG Trace Inspector exposing latencies, token budget, and hybrid RRF ranks.',
+      },
+    ],
+    diagram: {
+      title: 'Hybrid Retrieval & Pre-Save Citation Verification',
+      subtitle: 'Schematic · click a node to inspect tradeoffs',
+      nodes: [
+        {
+          id: 'capture',
+          label: 'Capture + Ingest',
+          role: 'Accepts .txt/.md/.vtt/.srt files, audio uploads, and background mic capture.',
+          mechanism:
+            'Tauri v2 pill and authenticated localhost CLI socket trigger turn-aware 240-word chunking.',
+          tradeoff:
+            'Authenticated local socket works reliably on Wayland where global shortcuts fail.',
+        },
+        {
+          id: 'sqlite-hybrid',
+          label: 'SQLite FTS5 + Vec',
+          role: 'Stores utterances, FTS5 BM25 index, float32 vectors, and query traces in one WAL file.',
+          mechanism:
+            'Merges BM25 and cosine ranks via RRF (0.55/0.45) with a max_per_meeting = 3 cap.',
+          tradeoff: 'Zero external database containers at the cost of single-node scaling limits.',
+        },
+        {
+          id: 'providers',
+          label: 'Resilient Providers',
+          role: 'Routes chat, embeddings, and transcription across BYOK or local offline engines.',
+          mechanism:
+            'Custom async httpx adapters auto-re-embed on dimension mismatch and fall back before token 1.',
+          tradeoff:
+            'Maintaining small per-provider files avoids framework indirection and keeps CI key-free.',
+        },
+        {
+          id: 'sse-verify',
+          label: 'SSE + [C#] Verifier',
+          role: 'Streams sources before the first token and strips fabricated citations before save.',
+          mechanism:
+            'Final done event swaps in verified text and persists turns only after verification passes.',
+          tradeoff: 'Cancelled or unverified streams never write partial state to SQLite.',
+        },
+      ],
+    },
+    stack: ['Python', 'FastAPI', 'SQLite FTS5', 'React', 'TypeScript', 'Rust', 'Tauri v2', 'SSE'],
+    links: [
+      { label: 'Live site', href: 'https://piyush97.github.io/cadence-meeting-intelligence/' },
+      {
+        label: 'v0.3.1 releases',
+        href: 'https://github.com/piyush97/cadence-meeting-intelligence/releases',
+      },
+      { label: 'GitHub', href: 'https://github.com/piyush97/cadence-meeting-intelligence' },
+    ],
   },
   {
-    title: 'Scalable Product Platform',
-    eyebrow: 'Nuclei product engineering',
-    role: 'Full Stack Developer',
-    timeframe: '2020-2021',
-    categories: ['enterprise', 'apps'],
-    badges: ['40% fewer vulns', '25% lower cost'],
+    title: 'agentgate',
+    eyebrow: 'GitHub Action, CLI, CI security, open source',
+    role: 'Author and maintainer',
+    timeframe: '2026',
+    categories: ['ai', 'oss'],
+    badges: ['MIT', 'Zero deps'],
     summary:
-      'Worked on a scalable progressive web application and supporting services for a product organization, balancing UX polish with system reliability.',
+      'Built a zero-dependency GitHub Action and CLI that fails a pull request when an AI coding agent weakens tests, edits guardrail files, or escalates CI permissions.',
     problem:
-      'The product needed maintainable application structure, secure data handling, and infrastructure work that could support growing usage.',
+      'Semgrep and gitleaks catch insecure code. They do not catch a pull request that deletes the failing test, loosens workflow permissions, or silences the scanner, and that change can arrive with CI still green.',
+    architecture:
+      'One Node 24 pipeline with two entry points: a GitHub Action and an agentgate check CLI. git produces the base...head diff, a hunk parser splits it into added and removed lines per file, five pure rules return findings, and an engine applies block, warn, or off per rule to reach a verdict. Reports render as a step summary, JSON, and workflow annotations; exit 0 passes, 1 blocks, 2 is a usage or environment error.',
     approach: [
-      'Used React, Node.js, SQL, and practical design patterns to keep the application understandable as features grew.',
-      'Improved data protection and security posture as part of day-to-day feature work.',
-      'Automated analytics infrastructure with AWS microservices to reduce operational load.',
+      'Read .agentgate.json from the PR base commit, not the head, so a PR cannot turn a rule off in the same change that violates it.',
+      'Made protectedPaths append-only: a repository can add guarded paths but cannot drop .agentgate.json or .github/**.',
+      'Failed closed. A missing base commit, shallow clone, or bad config exits 2 instead of passing, unknown config keys are errors, and a failed label lookup keeps the block.',
+      'Kept the override human-only: the approval label turns block into warn only when its newest event is labeled, the actor is a user account rather than a bot, and the actor is not the PR author unless they own the repository. A new push blocks again.',
+      'Wrote each rule as a pure function over the parsed diff, with file reads as its only I/O, and shared the rules between the Action and the CLI.',
     ],
     outcomes: [
-      'Reduced vulnerabilities by 40%.',
-      'Cut analytics operating costs by 25%.',
-      'Contributed UX and review work connected to a 62% retention lift.',
+      'Released v0.1.0 with five rules: test-weakened, guardrail-edited, workflow-escalation, dependency-added, and suppression-added.',
+      'Shipped the Action with a step summary, annotations, a verdict output, and the label override, plus a CLI with Markdown and JSON output.',
+      'Gated the agentgate repository with its own Action, pinned to a release commit SHA so a PR cannot swap in its own dist/.',
+      'Published under MIT with no runtime dependencies and a private path for reporting bypasses.',
     ],
-    stack: ['React', 'Node.js', 'SQL', 'AWS', 'Microservices'],
-    links: [{ label: 'Nuclei', href: 'https://gonuclei.com/' }],
+    tradeoffs: [
+      'Reads diffs, not behavior. Authorization bugs, IDOR, tenant isolation breaks, and business-logic errors pass, and so does a plausible test for wrong behavior, so SAST, secret scanning, and human review stay in place.',
+      'Needs fetch-depth: 0 to read the base commit. Exit 2 makes a shallow clone fail loudly rather than pass silently.',
+      'An approval covers only the commits present when the label was applied, so reviewers re-apply it after every push.',
+      'The gate is only as strong as repository settings: it must be a required check with CODEOWNERS review on .github/**, or a PR can replace the workflow that runs it.',
+    ],
+    next: [
+      'Publish a demo repository with three agent-style PRs (a skipped test, a CODEOWNERS edit, a pull_request_target trigger), each blocked.',
+      'Add rules for go.mod and Cargo.toml dependencies, lockfile-only changes, and monitoring-config deletions once there is real false-positive data.',
+    ],
+    labSlug: 'agent-gate',
+    media: [
+      {
+        src: '/blog/agentgate-block-agent-prs-that-weaken-tests/images/override-flow.svg',
+        alt: 'agentgate override flow showing base commit config, five rules, and human-only label override',
+        caption: 'Base-commit policy evaluation and human-only approval label override.',
+      },
+    ],
+    diagram: {
+      title: 'Zero-Dependency PR Policy Engine',
+      subtitle: 'Schematic · click a node to inspect tradeoffs',
+      nodes: [
+        {
+          id: 'base-config',
+          label: 'Base Config',
+          role: 'Loads .agentgate.json from the PR base commit rather than the PR head.',
+          mechanism: 'Append-only protectedPaths prevents a PR from disabling rules it violates.',
+          tradeoff: 'Requires fetch-depth: 0; shallow clones fail closed with exit code 2.',
+        },
+        {
+          id: 'hunk-parser',
+          label: 'Diff Hunk Parser',
+          role: 'Parses git base...head diffs into per-file added and removed lines.',
+          mechanism: 'Pure functions evaluate diffs without executing untrusted PR code.',
+          tradeoff: 'Static diff inspection cannot catch runtime IDOR or logic flaws.',
+        },
+        {
+          id: 'rules',
+          label: '5 Pure Rules',
+          role: 'Detects test-weakened, guardrail-edited, workflow-escalation, dependency, and suppression.',
+          mechanism: 'Each rule emits structured findings scored against block/warn/off.',
+          tradeoff: 'Focused on high-signal structural bypasses rather than general SAST.',
+        },
+        {
+          id: 'override',
+          label: 'Human Override',
+          role: 'Allows intentional exceptions via a human-applied approval label.',
+          mechanism:
+            'Verifies newest label event is from a non-bot, non-author (unless repo owner).',
+          tradeoff: 'New pushes invalidate the label so stale approvals cannot mask new edits.',
+        },
+      ],
+    },
+    stack: ['TypeScript', 'Node.js 24', 'GitHub Actions', 'node:test'],
+    links: [
+      { label: 'Technical article', href: '/blog/agentgate-block-agent-prs-that-weaken-tests' },
+      { label: 'GitHub', href: 'https://github.com/piyush97/agentgate' },
+    ],
   },
   {
     title: 'Understory',
@@ -315,6 +450,140 @@ export const caseStudies: CaseStudy[] = [
     ],
   },
   {
+    title: 'Enterprise AI Workflows',
+    eyebrow: 'AI systems for consulting clients',
+    role: 'Senior Software Consultant / Senior Software Engineer',
+    timeframe: '2023-2026',
+    categories: ['ai', 'enterprise'],
+    badges: ['30% efficiency', '35% fewer vulns'],
+    summary:
+      'Designed AI-assisted dashboards, chatbots, and internal workflow tools for enterprise teams where correctness, adoption, and security mattered more than novelty.',
+    problem:
+      'Teams had fragmented processes, slow manual workflows, and rising pressure to introduce AI without weakening controls or maintainability.',
+    approach: [
+      'Started with workflow bottlenecks and failure modes before choosing model or UI patterns.',
+      'Built TypeScript and Node.js services with PostgreSQL-backed state and Azure/OpenAI integrations.',
+      'Applied secure coding practices, vulnerability scanning, and review loops to keep AI features operationally grounded.',
+    ],
+    outcomes: [
+      'Improved client workflow efficiency by 30%.',
+      'Reduced tracked vulnerabilities by 35% through secure coding, scanning, and review loops.',
+      'Helped teams adopt AI integration patterns that could survive beyond a prototype.',
+    ],
+    stack: ['TypeScript', 'Node.js', 'PostgreSQL', 'Azure', 'OpenAI', 'SonarQube'],
+  },
+  {
+    title: 'profile-mcp',
+    eyebrow: 'Model Context Protocol, Cloudflare Workers, Streamable HTTP, open source',
+    role: 'Author and maintainer',
+    timeframe: '2026',
+    categories: ['ai', 'oss', 'apps'],
+    badges: ['MCP v1.1', '10 read-only tools'],
+    summary:
+      'Built a stateless, public Model Context Protocol server embedded at piyushmehta.com/mcp so AI agents and recruiters can query live repos, writing, architecture decisions, and grounded Q&A directly.',
+    problem:
+      'Static resumes and bio pages force recruiters and coding agents to scrape HTML or hallucinate context when evaluating an engineer’s actual repos, writing, and architectural tradeoffs.',
+    architecture:
+      'An Astro API route at POST /mcp instantiates a fresh McpServer and WebStandardStreamableHTTPServerTransport per request on Cloudflare Workers with enableJsonResponse: true and Cache-Control: no-store. It exposes 10 read-only tools with closed Zod output schemas, 4 profile:// resources, 2 ui:// MCP App views, and an interview-me prompt backed by GitHub, the deployment’s own RSS and static BM25 chat index, in-process /api/system-status reads, and Upstash Redis rate limits.',
+    approach: [
+      'Published closed Zod outputSchema definitions and readOnlyHint annotations on every tool, returning both structuredContent and plain-text fallbacks for broader host compatibility.',
+      'Kept /mcp completely stateless over Streamable HTTP and returned HTTP 405 on GET text/event-stream probes so clients do not spin in 1-second SSE reconnect loops.',
+      'Isolated ask_piyush model budgets from the site chat with three Upstash Redis tiers (4/min, 20/day per IP, 100/day global) and degraded cleanly to citation-backed retrieval mode whenever limits hit or Redis is unavailable.',
+      'Shipped a browser playground at /mcp/play with copy-paste install commands for Claude Code, Pi, and OpenCode plus deliberate no-auth .well-known metadata that avoids broken OAuth redirects.',
+    ],
+    outcomes: [
+      'Live at POST https://piyushmehta.com/mcp with 10 tools (profile_summary, list_repos, get_repo, latest_posts, search_writing, get_decision, contributions, homelab_status, decision_graph, ask_piyush), 6 resources, and 1 prompt.',
+      'Verifies every ask_piyush answer against allowed context URLs and quotes source passages directly in retrieval mode so ungrounded links cannot leak.',
+      'Covered by dedicated unit and route test suites verifying pagination cursors, decision graphs, contribution streaks, rate-limit degradation, and MCP Apps ui:// resources.',
+    ],
+    tradeoffs: [
+      'Stateless per-request transport fits Cloudflare Workers without Durable Objects, meaning interactive elicitation falls back to a default hiring-manager role over HTTP.',
+      'The .well-known OAuth discovery endpoints deliberately advertise empty scopes and no authorization server rather than fake sign-in URLs; strict RFC 8414 validators will reject them.',
+      'homelab_status reports only measured piyushmehta.com and Redis telemetry and marks homelab hosts as not_reported rather than inventing host health.',
+    ],
+    knownLimits: [
+      'Model-synthesized answers in ask_piyush share a 100/day global budget; beyond that ceiling, the tool still responds with ranked retrieval excerpts and source URLs.',
+      'GitHub repo queries depend on upstream GitHub API availability and configured token rate limits.',
+    ],
+    diagram: {
+      title: 'Stateless Streamable HTTP MCP Runtime',
+      subtitle: 'Schematic · click a node to inspect tradeoffs',
+      nodes: [
+        {
+          id: 'transport',
+          label: 'POST /mcp',
+          role: 'Creates a stateless McpServer + Streamable HTTP transport per request.',
+          mechanism:
+            'Returns JSON-RPC responses with Cache-Control: no-store and 405 on SSE GET probes.',
+          tradeoff:
+            'Zero session affinity on Workers in exchange for defaulting HTTP role elicitation.',
+        },
+        {
+          id: 'sources',
+          label: 'Live Sources + BM25',
+          role: 'Reads GitHub repos, deployment RSS via ASSETS, curated decisions, and site BM25 index.',
+          mechanism:
+            'Calls /api/system-status in-process so the Worker never performs a self-fetch.',
+          tradeoff:
+            'Keeps latency and subrequest counts low while grounding answers in published artifacts.',
+        },
+        {
+          id: 'budget',
+          label: '3-Tier Redis Budget',
+          role: 'Protects ask_piyush inference at 4/min, 20/day per IP, and 100/day globally.',
+          mechanism:
+            'On rate limit or Redis outage, drops model calls and returns grounded retrieval excerpts.',
+          tradeoff:
+            'Guarantees availability and cost bounds over always returning prose synthesis.',
+        },
+        {
+          id: 'surface',
+          label: 'Tools + ui:// Views',
+          role: 'Serves 10 Zod-typed tools, 4 profile:// resources, 2 ui:// MCP Apps, and /mcp/play.',
+          mechanism:
+            'Attaches _meta.ui.resourceUri so supporting hosts render cards while others read text.',
+          tradeoff: 'Closed output schemas require explicit updates whenever a tool payload grows.',
+        },
+      ],
+    },
+    stack: [
+      'TypeScript',
+      'Model Context Protocol',
+      'Cloudflare Workers',
+      'Astro',
+      'Zod',
+      'Upstash Redis',
+    ],
+    links: [
+      { label: 'Live playground', href: '/mcp/play' },
+      { label: 'GitHub', href: 'https://github.com/piyush97/profile-mcp' },
+    ],
+  },
+  {
+    title: 'Scalable Product Platform',
+    eyebrow: 'Nuclei product engineering',
+    role: 'Full Stack Developer',
+    timeframe: '2020-2021',
+    categories: ['enterprise', 'apps'],
+    badges: ['40% fewer vulns', '25% lower cost'],
+    summary:
+      'Worked on a scalable progressive web application and supporting services for a product organization, balancing UX polish with system reliability.',
+    problem:
+      'The product needed maintainable application structure, secure data handling, and infrastructure work that could support growing usage.',
+    approach: [
+      'Used React, Node.js, SQL, and practical design patterns to keep the application understandable as features grew.',
+      'Improved data protection and security posture as part of day-to-day feature work.',
+      'Automated analytics infrastructure with AWS microservices to reduce operational load.',
+    ],
+    outcomes: [
+      'Reduced vulnerabilities by 40%.',
+      'Cut analytics operating costs by 25%.',
+      'Contributed UX and review work connected to a 62% retention lift.',
+    ],
+    stack: ['React', 'Node.js', 'SQL', 'AWS', 'Microservices'],
+    links: [{ label: 'Nuclei', href: 'https://gonuclei.com/' }],
+  },
+  {
     title: 'Indian Food Recommends',
     eyebrow: 'Next.js, Postgres, open source',
     role: 'Product Engineer',
@@ -387,91 +656,6 @@ export const caseStudies: CaseStudy[] = [
     links: [
       { label: 'Live site', href: 'https://indian-food-recommends.vercel.app' },
       { label: 'GitHub', href: 'https://github.com/piyush97/IndianFoodRecommends' },
-    ],
-  },
-  {
-    title: 'agentgate',
-    eyebrow: 'GitHub Action, CLI, CI security, open source',
-    role: 'Author and maintainer',
-    timeframe: '2026',
-    categories: ['ai', 'oss'],
-    badges: ['MIT', 'Zero deps'],
-    summary:
-      'Built a zero-dependency GitHub Action and CLI that fails a pull request when an AI coding agent weakens tests, edits guardrail files, or escalates CI permissions.',
-    problem:
-      'Semgrep and gitleaks catch insecure code. They do not catch a pull request that deletes the failing test, loosens workflow permissions, or silences the scanner, and that change can arrive with CI still green.',
-    architecture:
-      'One Node 24 pipeline with two entry points: a GitHub Action and an agentgate check CLI. git produces the base...head diff, a hunk parser splits it into added and removed lines per file, five pure rules return findings, and an engine applies block, warn, or off per rule to reach a verdict. Reports render as a step summary, JSON, and workflow annotations; exit 0 passes, 1 blocks, 2 is a usage or environment error.',
-    approach: [
-      'Read .agentgate.json from the PR base commit, not the head, so a PR cannot turn a rule off in the same change that violates it.',
-      'Made protectedPaths append-only: a repository can add guarded paths but cannot drop .agentgate.json or .github/**.',
-      'Failed closed. A missing base commit, shallow clone, or bad config exits 2 instead of passing, unknown config keys are errors, and a failed label lookup keeps the block.',
-      'Kept the override human-only: the approval label turns block into warn only when its newest event is labeled, the actor is a user account rather than a bot, and the actor is not the PR author unless they own the repository. A new push blocks again.',
-      'Wrote each rule as a pure function over the parsed diff, with file reads as its only I/O, and shared the rules between the Action and the CLI.',
-    ],
-    outcomes: [
-      'Released v0.1.0 with five rules: test-weakened, guardrail-edited, workflow-escalation, dependency-added, and suppression-added.',
-      'Shipped the Action with a step summary, annotations, a verdict output, and the label override, plus a CLI with Markdown and JSON output.',
-      'Gated the agentgate repository with its own Action, pinned to a release commit SHA so a PR cannot swap in its own dist/.',
-      'Published under MIT with no runtime dependencies and a private path for reporting bypasses.',
-    ],
-    tradeoffs: [
-      'Reads diffs, not behavior. Authorization bugs, IDOR, tenant isolation breaks, and business-logic errors pass, and so does a plausible test for wrong behavior, so SAST, secret scanning, and human review stay in place.',
-      'Needs fetch-depth: 0 to read the base commit. Exit 2 makes a shallow clone fail loudly rather than pass silently.',
-      'An approval covers only the commits present when the label was applied, so reviewers re-apply it after every push.',
-      'The gate is only as strong as repository settings: it must be a required check with CODEOWNERS review on .github/**, or a PR can replace the workflow that runs it.',
-    ],
-    next: [
-      'Publish a demo repository with three agent-style PRs (a skipped test, a CODEOWNERS edit, a pull_request_target trigger), each blocked.',
-      'Add rules for go.mod and Cargo.toml dependencies, lockfile-only changes, and monitoring-config deletions once there is real false-positive data.',
-    ],
-    labSlug: 'agent-gate',
-    media: [
-      {
-        src: '/blog/agentgate-block-agent-prs-that-weaken-tests/images/override-flow.svg',
-        alt: 'agentgate override flow showing base commit config, five rules, and human-only label override',
-        caption: 'Base-commit policy evaluation and human-only approval label override.',
-      },
-    ],
-    diagram: {
-      title: 'Zero-Dependency PR Policy Engine',
-      subtitle: 'Schematic · click a node to inspect tradeoffs',
-      nodes: [
-        {
-          id: 'base-config',
-          label: 'Base Config',
-          role: 'Loads .agentgate.json from the PR base commit rather than the PR head.',
-          mechanism: 'Append-only protectedPaths prevents a PR from disabling rules it violates.',
-          tradeoff: 'Requires fetch-depth: 0; shallow clones fail closed with exit code 2.',
-        },
-        {
-          id: 'hunk-parser',
-          label: 'Diff Hunk Parser',
-          role: 'Parses git base...head diffs into per-file added and removed lines.',
-          mechanism: 'Pure functions evaluate diffs without executing untrusted PR code.',
-          tradeoff: 'Static diff inspection cannot catch runtime IDOR or logic flaws.',
-        },
-        {
-          id: 'rules',
-          label: '5 Pure Rules',
-          role: 'Detects test-weakened, guardrail-edited, workflow-escalation, dependency, and suppression.',
-          mechanism: 'Each rule emits structured findings scored against block/warn/off.',
-          tradeoff: 'Focused on high-signal structural bypasses rather than general SAST.',
-        },
-        {
-          id: 'override',
-          label: 'Human Override',
-          role: 'Allows intentional exceptions via a human-applied approval label.',
-          mechanism:
-            'Verifies newest label event is from a non-bot, non-author (unless repo owner).',
-          tradeoff: 'New pushes invalidate the label so stale approvals cannot mask new edits.',
-        },
-      ],
-    },
-    stack: ['TypeScript', 'Node.js 24', 'GitHub Actions', 'node:test'],
-    links: [
-      { label: 'Technical article', href: '/blog/agentgate-block-agent-prs-that-weaken-tests' },
-      { label: 'GitHub', href: 'https://github.com/piyush97/agentgate' },
     ],
   },
   {

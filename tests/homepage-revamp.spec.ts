@@ -8,9 +8,9 @@ const responsiveViewports = [
 ] as const;
 
 const PROJECTS = [
-  ['Understory', '/projects/understory'],
+  ['Cadence', '/projects/cadence'],
   ['agentgate', '/projects/agentgate'],
-  ['Enterprise AI Workflows', '/projects/enterprise-ai-workflows'],
+  ['Understory', '/projects/understory'],
 ] as const;
 
 const portrait = (page: Page) =>

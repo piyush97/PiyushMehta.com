@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+import { caseStudies, caseStudyHref, FEATURED_CASE_COUNT } from '../data/portfolio';
 import { generateCanonicalUrl } from '../utils/og-generator';
 import { getSeriesPosts } from '../utils/series';
 import { toPostSlug } from '../utils/social-card-manifest';
@@ -15,6 +16,11 @@ const pages: Array<[path: string, title: string, description: string]> = [
   ['/services', 'Services', 'Software engineering consulting engagements.'],
   ['/resume', 'Resume', 'Roles, skills, and education.'],
   ['/uses', 'Uses', 'Tools used for software engineering and writing.'],
+  [
+    '/mcp/play',
+    'MCP Playground',
+    'Browser playground and install commands for the public POST /mcp server.',
+  ],
   ['/colophon', 'Colophon', 'Live architecture, runtime telemetry, and build quality gates.'],
   ['/contact-me', 'Contact', 'Ways to get in touch.'],
   ['/blog', 'Blog', 'Index of all published posts.'],
@@ -52,15 +58,19 @@ export async function GET(context: { site?: URL }) {
   });
 
   const otherPosts = posts.filter((post) => !inSeries.has(toPostSlug(post.id)));
+  const flagshipCases = caseStudies
+    .slice(0, FEATURED_CASE_COUNT + 2)
+    .map((study) => line(url(caseStudyHref(study)), study.title, study.summary));
 
   const body = [
     `# ${SITE_NAME}`,
     `> ${SUMMARY}`,
     'Append `.md` to any `/blog/<slug>` URL for clean static Markdown.',
     `## Pages\n\n${pages.map(([path, title, description]) => line(url(path), title, description)).join('\n')}`,
+    `## Flagship Case Studies\n\n${flagshipCases.join('\n')}`,
     ...seriesSections,
     `## Posts\n\n${otherPosts.map(postLine).join('\n')}`,
-    `## Feeds\n\n${line(url('/rss.xml'), 'RSS feed', 'All published posts.')}\n${line(url('/sitemap.xml'), 'Sitemap', 'Canonical page URLs.')}`,
+    `## Feeds and Endpoints\n\n${line(url('/mcp'), 'MCP endpoint', 'Stateless public Streamable HTTP MCP server (POST /mcp, 10 read-only tools).')}\n${line(url('/rss.xml'), 'RSS feed', 'All published posts.')}\n${line(url('/sitemap.xml'), 'Sitemap', 'Canonical page URLs.')}`,
   ].join('\n\n');
 
   return new Response(`${body}\n`, {

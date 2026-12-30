@@ -41,10 +41,13 @@ const deps = { ...pkg.dependencies, ...pkg.devDependencies };
 const publishedSlugs = readJson(join(PROJECT_ROOT, 'src', 'data', 'published-post-slugs.json'), []);
 
 const labDemos = countPattern(join(PROJECT_ROOT, 'src', 'data', 'lab.ts'), /postSlug:\s*'/g);
-const caseStudies = countPattern(
-  join(PROJECT_ROOT, 'src', 'data', 'portfolio.ts'),
-  /^\s{2}\{\n\s{4}title:\s*'/gm,
-);
+const caseStudies = (() => {
+  const path = join(PROJECT_ROOT, 'src', 'data', 'portfolio.ts');
+  if (!existsSync(path)) return 0;
+  const text = readFileSync(path, 'utf8');
+  const section = text.match(/export const caseStudies:[\s\S]*?\n\];/)?.[0] ?? '';
+  return (section.match(/^\s{2}\{\n\s{4}title:\s*'/gm) ?? []).length;
+})();
 const evalCases = countPattern(
   join(PROJECT_ROOT, 'evals', 'promptfooconfig.yaml'),
   /^\s*-\s+vars:/gm,
