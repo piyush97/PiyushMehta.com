@@ -70,6 +70,9 @@ test.describe('portfolio smoke', () => {
 
     await expect(page.getByRole('heading', { name: /reliable web platforms and production AI tooling/i })).toBeVisible();
     await expect(
+      page.getByRole('region', { name: 'Selected work' }).getByRole('heading', { level: 3, name: 'Cadence' })
+    ).toBeVisible();
+    await expect(
       page.getByRole('region', { name: 'Selected work' }).getByRole('heading', { level: 3, name: 'Understory' })
     ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Recent writing' })).toBeVisible();
@@ -150,6 +153,8 @@ test.describe('portfolio smoke', () => {
     await expect(
       page.getByRole('heading', { name: /Case studies for engineering leaders/i })
     ).toBeVisible();
+    await expect(page.getByRole('link', { name: /Cadence/ })).toHaveAttribute('href', '/projects/cadence');
+    await expect(page.getByRole('link', { name: /profile-mcp/ })).toHaveAttribute('href', '/projects/profile-mcp');
     await expect(page.getByRole('link', { name: /Enterprise AI Workflows/ })).toHaveAttribute('href', '/projects/enterprise-ai-workflows');
     await expect(page.getByRole('link', { name: /Scalable Product Platform/ })).toHaveAttribute('href', '/projects/scalable-product-platform');
     await expect(page.getByText('Want the short version?')).toBeVisible();

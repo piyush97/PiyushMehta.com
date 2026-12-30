@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, beforeEach, describe, it } from 'node:test';
+import { DECISIONS } from '../src/utils/mcp/data';
 import { buildMcpContext, selectMcpContext } from '../src/utils/chat/mcp-context';
 import { clearSourceCache } from '../src/utils/mcp/sources';
 import { parseChatRequest } from '../src/utils/chat/schema';
@@ -217,9 +218,9 @@ describe('buildMcpContext', () => {
     const ranked = await buildMcpContext('Why did he choose to build Ask Piyush?', {});
     assert.equal(ranked?.sources[0], 'https://piyushmehta.com');
     const all = await buildMcpContext('What decisions has he made?', {});
-    assert.equal(all?.sources.length, 7);
+    assert.equal(all?.sources.length, DECISIONS.length);
     const genericChoice = await buildMcpContext('What choice did he make?', {});
-    assert.equal(genericChoice?.sources.length, 7);
+    assert.equal(genericChoice?.sources.length, DECISIONS.length);
   });
 });
 

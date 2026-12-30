@@ -52,6 +52,13 @@ const { projects, labCount } = Astro.props;
       ))
     }
   </ul>
+
+  <p class="project-aside">
+    Also shipped: <a href="/projects/enterprise-ai-workflows">Enterprise AI Workflows</a>
+    (30% efficiency gain, 35% fewer vulnerabilities) and a public
+    <a href="/projects/profile-mcp">profile-mcp</a> server — try it in the
+    <a href="/mcp/play">MCP playground</a>.
+  </p>
 </section>
 
 <style>
@@ -172,6 +179,27 @@ const { projects, labCount } = Astro.props;
   }
 
   .project-item__links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .project-aside {
+    margin: 1.25rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-card-border);
+    color: var(--color-text-secondary);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  .project-aside a {
+    color: var(--color-accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .project-aside a:hover,
+  .project-aside a:focus-visible {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }

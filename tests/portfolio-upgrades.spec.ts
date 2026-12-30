@@ -21,13 +21,13 @@ test.describe('portfolio high-leverage upgrades', () => {
     await page.goto('/projects', { waitUntil: 'networkidle' });
 
     const index = page.locator('[data-work-section="index"]');
-    await expect(index.locator('a')).toHaveCount(12);
+    await expect(index.locator('a')).toHaveCount(14);
     await expect(index.locator('.case-index__badge').first()).toBeVisible();
 
     await page.getByRole('button', { name: 'Enterprise' }).click();
     await expect(page.locator('[data-case-count]')).toHaveText('3');
     await page.getByRole('button', { name: 'All' }).click();
-    await expect(page.locator('[data-case-count]')).toHaveText('12');
+    await expect(page.locator('[data-case-count]')).toHaveText('14');
   });
 
   test('case study dossiers render interactive diagrams, simulators, and backfilled sections', async ({
@@ -44,7 +44,27 @@ test.describe('portfolio high-leverage upgrades', () => {
     await page.goto('/projects/roasttube', { waitUntil: 'networkidle' });
     await expect(page.locator('.pipe')).toBeVisible();
 
-    for (const slug of ['indian-food-recommends', 'focustube']) {
+    await page.goto('/projects/cadence', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-case-diagram]')).toBeVisible();
+    await page.locator('[data-case-diagram]').getByRole('tab', { name: /SSE \+ \[C#\] Verifier/ }).click();
+    await expect(page.locator('[data-case-diagram]')).toContainText(
+      'Streams sources before the first token',
+    );
+    const cadenceImgs = page.locator('.case-record__figure img');
+    await expect(cadenceImgs).toHaveCount(2);
+    for (const img of await cadenceImgs.all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth))
+        .toBeGreaterThan(0);
+    }
+
+    await page.goto('/projects/profile-mcp', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-case-diagram]')).toBeVisible();
+    await page.locator('[data-case-diagram]').getByRole('tab', { name: /3-Tier Redis Budget/ }).click();
+    await expect(page.locator('[data-case-diagram]')).toContainText('4/min, 20/day per IP');
+
+    for (const slug of ['cadence', 'profile-mcp', 'indian-food-recommends', 'focustube']) {
       await page.goto(`/projects/${slug}`, { waitUntil: 'networkidle' });
       await expect(page.getByRole('heading', { name: 'Architecture' })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Tradeoffs' })).toBeVisible();
@@ -82,7 +102,7 @@ test.describe('portfolio high-leverage upgrades', () => {
 
     for (const theme of ['professional-dark', 'professional-light']) {
       await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
-      for (const route of ['/colophon', '/projects/agentgate', '/lab']) {
+      for (const route of ['/colophon', '/projects/cadence', '/projects/profile-mcp', '/projects/agentgate', '/lab']) {
         await page.goto(route, { waitUntil: 'networkidle' });
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

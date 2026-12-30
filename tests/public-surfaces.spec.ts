@@ -22,21 +22,21 @@ test.describe('redesigned public surfaces', () => {
     await page.goto('/projects/', { waitUntil: 'networkidle' });
 
     const index = page.locator('[data-work-section="index"]');
-    await expect(index.locator('a')).toHaveCount(12);
+    await expect(index.locator('a')).toHaveCount(14);
     await expect(page.locator('[data-case-record]')).toHaveCount(0);
-    await expect(index.locator('a').first()).toHaveAttribute('href', '/projects/enterprise-ai-workflows');
+    await expect(index.locator('a').first()).toHaveAttribute('href', '/projects/cadence');
     await expect(index.locator('.case-index__featured')).toHaveCount(3);
 
     await index.locator('a').first().click();
-    await expect(page).toHaveURL(/\/projects\/enterprise-ai-workflows\/?$/);
+    await expect(page).toHaveURL(/\/projects\/cadence\/?$/);
     const record = page.locator('[data-case-record]');
     await expect(record).toHaveCount(1);
-    await expect(page.getByRole('heading', { level: 1, name: 'Enterprise AI Workflows' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Cadence' })).toBeVisible();
     await expect(record.getByRole('heading', { name: 'Problem' })).toBeVisible();
     await expect(record.getByRole('heading', { name: 'Approach' })).toBeVisible();
     await expect(record.getByRole('heading', { name: 'Outcomes' })).toBeVisible();
     await expect(record.getByRole('heading', { name: 'Stack' })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'More case studies' }).getByRole('link', { name: /Scalable Product Platform/ })).toHaveAttribute('href', '/projects/scalable-product-platform');
+    await expect(page.getByRole('navigation', { name: 'More case studies' }).getByRole('link', { name: /agentgate/ })).toHaveAttribute('href', '/projects/agentgate');
   });
 
   test('legacy #case-N links forward to the case study page', async ({ page }) => {

@@ -109,6 +109,39 @@ export const DECISIONS: Decision[] = [
       'Grounded answers are narrower than free-form ones; every answer can point at a post or project.',
     evidence: 'https://piyushmehta.com',
   },
+  {
+    id: 'cadence-cited-rag',
+    title: 'Verify every [C#] citation before saving streamed RAG answers',
+    context:
+      'Meeting assistants that stream raw LLM output risk flashing or saving invented citations, while waiting for full verification feels sluggish.',
+    decision:
+      'Cadence indexes transcripts in SQLite FTS5 + float32 vectors, streams retrieved sources before token 1 over SSE, and replaces streamed text with a verified answer in a final done event before writing to SQLite.',
+    tradeoff:
+      'Single-file SQLite WAL keeps desktop Tauri v2 and Docker installs simple, trading off multi-tenant horizontal scale.',
+    evidence: 'https://github.com/piyush97/cadence-meeting-intelligence',
+  },
+  {
+    id: 'understory-off-read-path',
+    title: 'Keep LLM inference off the public read path',
+    context:
+      'Summary tools that invoke models on page loads add tail latency, unbounded token spend, and unreviewed output.',
+    decision:
+      'Understory splits two Cloudflare Workers around one D1 database: a queued pipeline validates strict JSON against Zod within a 9,000-neuron daily cap, while the public Worker serves only approved revisions.',
+    tradeoff:
+      'Overflow jobs defer to the next UTC day instead of exceeding the Cloudflare free tier.',
+    evidence: 'https://github.com/piyush97/understory',
+  },
+  {
+    id: 'profile-mcp-stateless',
+    title: 'Expose portfolio context over stateless Streamable HTTP MCP',
+    context:
+      'Recruiters and coding agents scrape static HTML portfolios poorly and miss live repo state and architectural tradeoffs.',
+    decision:
+      'Embed profile-mcp directly at POST /mcp on Cloudflare Workers with 10 Zod-typed read-only tools, 3-tier Redis budgets on ask_piyush, and graceful fallback to citation-backed retrieval.',
+    tradeoff:
+      'Stateless HTTP avoids Durable Objects on Workers at the cost of defaulting interactive role elicitation.',
+    evidence: 'https://github.com/piyush97/profile-mcp',
+  },
 ];
 
 export function findDecisions(query?: string): Decision[] {
