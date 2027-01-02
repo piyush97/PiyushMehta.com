@@ -116,7 +116,7 @@ test.describe('redesigned public surfaces', () => {
     const folio = page.locator('[data-article-masthead] .article-masthead__folio');
     await expect(folio.locator('img')).toBeVisible();
     const date = page.locator('.article-date-record time');
-    await expect(folio.locator('time')).toHaveText(await date.innerText());
+    await expect(folio.locator('time')).toHaveText((await date.textContent())!);
     await expect(folio.locator('time')).toHaveAttribute('datetime', (await date.getAttribute('datetime'))!);
     await expect(page.locator('main h1')).toHaveCount(1);
     await expect(page.locator('.article-date-record')).toContainText(/Published|Updated/);
