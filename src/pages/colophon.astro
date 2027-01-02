@@ -1,4 +1,5 @@
 ---
+import PixelArrow from '../components/PixelArrow.astro';
 import PageMasthead from '../components/PageMasthead.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import SystemRuntimeCard from '../components/SystemRuntimeCard.astro';
@@ -43,21 +44,21 @@ const architectureRows = [
   <div class="colophon-page" data-pagefind-body>
     <div class="colophon-lead">
       <PageMasthead
-        eyebrow="Under the hood"
-        title="The site's own architecture, inspectable."
-        description="PiyushMehta.com treats itself as an engineering artifact: prerendered where static wins, edge-computed where freshness matters, and gated at build time."
+        scene="system"
+        title="How this site runs"
+        description="Astro builds the pages. Cloudflare Workers handle live requests. Here’s what’s running and how I check it."
         pagefindTitle="title"
-      />
+      >
       <p class="colophon-lead__meta">
         <span>SHA {systemManifest.buildSha}</span>
         <span>Built {systemManifest.builtAt.slice(0, 10)}</span>
       </p>
+      </PageMasthead>
     </div>
 
     <section class="colophon-section" aria-labelledby="colophon-runtime-heading">
       <SectionHeader
         id="colophon-runtime-heading"
-        eyebrow="Live edge"
         title="Runtime telemetry"
         description="Served from a cached Server Island while keeping this route prerendered."
       />
@@ -74,7 +75,6 @@ const architectureRows = [
     <section class="colophon-section" aria-labelledby="colophon-arch-heading">
       <SectionHeader
         id="colophon-arch-heading"
-        eyebrow="Stack & boundaries"
         title="Architecture ledger"
       />
       <div class="colophon-ledger">
@@ -95,7 +95,6 @@ const architectureRows = [
     <section class="colophon-section" aria-labelledby="colophon-gates-heading">
       <SectionHeader
         id="colophon-gates-heading"
-        eyebrow="Verification"
         title="Build & quality gates"
         description={`${systemManifest.publishedPosts} field notes, ${systemManifest.labDemos} interactive simulators, ${systemManifest.caseStudies} case studies, and ${systemManifest.evalCases} Promptfoo RAG eval cases.`}
       />
@@ -107,14 +106,13 @@ const architectureRows = [
     <section class="colophon-section colophon-security" aria-labelledby="colophon-security-heading">
       <SectionHeader
         id="colophon-security-heading"
-        eyebrow="Security & privacy"
         title="Fail-closed defaults"
         description="Strict CSP with SHA-256 script hashes, X-Frame-Options: DENY (relaxed only for /lab/embed/*), COOP/CORP isolation, Turnstile + HMAC chat sessions, and Basic-Auth-protected private conversion stats."
       />
       <p class="colophon-links">
         <a href="/projects/piyushmehta-com">Read full case study</a>
         <a href="https://github.com/piyush97/PiyushMehta.com" target="_blank" rel="noopener noreferrer">
-          Inspect source on GitHub <span aria-hidden="true">↗</span>
+          Inspect source on GitHub <PixelArrow />
         </a>
       </p>
     </section>
@@ -146,20 +144,11 @@ const architectureRows = [
     padding-bottom: clamp(4rem, 8vw, 6rem);
   }
 
-  .colophon-lead {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 1rem 2rem;
-    align-items: end;
-    padding-top: clamp(2.5rem, 6vw, 4.5rem);
-  }
-
   .colophon-lead__meta {
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.3rem;
-    margin: 0;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    margin: 1.25rem 0 0;
     color: var(--color-text-secondary);
     font-family: var(--font-mono);
     font-size: var(--text-xs);

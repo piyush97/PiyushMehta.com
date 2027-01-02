@@ -1,9 +1,3 @@
-export interface PortfolioMetric {
-  value: string;
-  label: string;
-  detail: string;
-}
-
 export type CaseStudyCategory = 'ai' | 'oss' | 'apps' | 'enterprise';
 
 export interface CaseStudyMedia {
@@ -148,29 +142,6 @@ export interface VideoHighlight {
 export const socialLinks = [
   { label: 'GitHub', href: 'https://github.com/piyush97' },
   { label: 'LinkedIn', href: 'https://linkedin.com/in/piyush24' },
-];
-
-export const portfolioMetrics: PortfolioMetric[] = [
-  {
-    value: '5+',
-    label: 'years building production software',
-    detail: 'Enterprise consulting, product engineering, developer education, and platform work.',
-  },
-  {
-    value: '30%',
-    label: 'workflow efficiency gain',
-    detail: 'AI dashboards and chatbot delivery across enterprise workflow programs.',
-  },
-  {
-    value: '35%',
-    label: 'vulnerability reduction',
-    detail: 'Secure coding, SonarQube assessment, and review loops for enterprise applications.',
-  },
-  {
-    value: '1,500+',
-    label: 'developers mentored',
-    detail: 'Google Developer Student Clubs and workshop leadership.',
-  },
 ];
 
 /** How many leading entries of `caseStudies` the Work page features. */
@@ -1198,19 +1169,19 @@ export const contactPrompts = [
 
 export const aboutFocusAreas: PageFeature[] = [
   {
-    title: 'Systems that keep working',
+    title: 'Reliable systems',
     description:
-      'I like software that can be explained, operated, reviewed, and changed after the first successful release.',
+      'In my home lab, I take services offline on purpose. I practice restoring them and write down what I learn.',
   },
   {
-    title: 'AI with product discipline',
+    title: 'AI at work',
     description:
-      'AI work is strongest when it starts with real workflows, clear failure modes, and guardrails teams can live with.',
+      'At BDO Canada, I built dashboards and chatbots for client teams. We improved workflow efficiency by 30% and reduced tracked vulnerabilities by 35% through scanning and code review.',
   },
   {
-    title: 'Teaching as engineering leverage',
+    title: 'Teaching',
     description:
-      'Talks, workshops, mentoring, and writing sharpen how teams reason about tradeoffs together.',
+      'I turn questions from workshops into articles and small simulations. Readers can try a change and see what breaks.',
   },
 ];
 

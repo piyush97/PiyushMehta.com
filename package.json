@@ -68,6 +68,7 @@
     "react-markdown": "^10.1.0",
     "satori": "^0.33.5",
     "tailwindcss": "^4.3.5",
+    "three": "0.180.0",
     "unist-util-visit": "^5.2.0",
     "varlock": "^1.26.0",
     "workers-ai-provider": "^4.0.1",
@@ -96,7 +97,7 @@
     "sharp": "0.35.5",
     "undici@>=7.0.0 <7.30.1": "7.30.1",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
-    "ws@>=8.0.0 <8.23.2": "8.23.2"
+    "ws@>=8.0.0 <8.23.4": "8.23.4"
   },
   "engines": {
     "node": ">=26.8.1"

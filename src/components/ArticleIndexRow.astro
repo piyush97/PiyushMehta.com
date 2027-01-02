@@ -1,4 +1,5 @@
 ---
+import { storyArt } from '../utils/story-art';
 import { getPostTopics } from '../utils/blog-topics';
 
 interface BlogPost {
@@ -38,6 +39,7 @@ const formatDate = (dateString: string) =>
   data-reading-time={post.readingTime}
 >
   <div class="editorial-article-row__meta writing-list__meta">
+    <img src={storyArt(post.slug)} width="92" height="64" alt="" class="pixel-art note-art" loading="lazy" />
     <time datetime={post.date}>{formatDate(post.date)}</time>
     <span>{post.readingTime} min read</span>
   </div>
@@ -61,6 +63,22 @@ const formatDate = (dateString: string) =>
 </article>
 
 <style>
+  .note-art {
+    max-width: 100%;
+    margin-bottom: 0.35rem;
+  }
+  @media (max-width: 760px) {
+    .note-art {
+      width: 3.25rem;
+      height: auto;
+      margin-bottom: 0;
+    }
+  }
+  @media (max-width: 380px) {
+    .note-art {
+      width: 2.5rem;
+    }
+  }
   .editorial-article-row {
     display: grid;
     grid-template-columns: minmax(8rem, 0.24fr) minmax(0, 1fr);
@@ -104,16 +122,14 @@ const formatDate = (dateString: string) =>
   .editorial-article-row h3 a {
     color: inherit;
     text-decoration: none;
-    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-    transition:
-      color var(--motion-fast) ease,
-      background-size var(--motion-base) var(--motion-ease-out);
+    text-underline-offset: 0.18em;
+    transition: color var(--motion-fast) ease;
   }
 
   @media (hover: hover) {
     .editorial-article-row h3 a:hover,
     .editorial-article-row h3 a:focus-visible {
-      background-size: 100% 1px;
+      text-decoration: underline;
     }
   }
 

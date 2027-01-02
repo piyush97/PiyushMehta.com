@@ -190,13 +190,13 @@ function traceText(t: ChatTrace): string {
 
 function initPostAsk() {
   const root = document.querySelector<HTMLElement>('[data-post-ask]');
-  if (!root || root.dataset.initialized === 'true') return;
+  const trigger = document.querySelector<HTMLAnchorElement>('[data-post-ask-trigger]');
+  if (!root || !trigger || root.dataset.initialized === 'true') return;
   root.dataset.initialized = 'true';
 
   const slug = root.dataset.slug ?? '';
   const title = root.dataset.title ?? '';
   const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
-  const trigger = q<HTMLAnchorElement>('[data-post-ask-trigger]');
   const panel = q('[data-post-ask-panel]');
   const body = q('[data-post-ask-body]');
   const clearBtn = q<HTMLButtonElement>('[data-post-ask-clear]');
@@ -423,7 +423,7 @@ function initPostAsk() {
     trigger.hidden = false;
   };
 
-  function open() {
+  const open = () => {
     if (isOpen) return;
     isOpen = true;
     window.clearTimeout(hideTimer);
@@ -437,9 +437,9 @@ function initPostAsk() {
       panel.dataset.open = '';
       panel.focus({ preventScroll: true });
     });
-  }
+  };
 
-  function close() {
+  const close = () => {
     if (!isOpen) return;
     isOpen = false;
     delete panel.dataset.open;
@@ -449,7 +449,7 @@ function initPostAsk() {
     trigger.focus();
     if (reduceMotion.matches) finishClose();
     else hideTimer = window.setTimeout(finishClose, 260);
-  }
+  };
 
   trigger.addEventListener('click', (event) => {
     event.preventDefault();

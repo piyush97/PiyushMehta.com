@@ -68,7 +68,6 @@ const presets = [
 <section class="gate-sim not-prose" data-gate-sim aria-label="Agent PR gate simulator">
   <script type="application/json" data-fixtures set:html={JSON.stringify(fixtures).replace(/</g, '\\u003c')} />
   <header>
-    <p class="gate-sim__eyebrow">Interactive</p>
     <h3>Would this agent PR merge?</h3>
     <p>Hand-written example diffs, not benchmark data. Every PR here passes its unit tests.</p>
   </header>
@@ -96,7 +95,7 @@ const presets = [
       {fixtures.map(({ label }, i) => <option value={i}>{label}</option>)}
     </select>
   </label>
-  <pre data-diff>{fixtures[0].diff}</pre>
+  <pre data-diff tabindex="0" role="region" aria-label="Proposed changes">{fixtures[0].diff}</pre>
 
   <fieldset>
     <legend>Required checks (toggle to see what each one buys you)</legend>
@@ -191,7 +190,6 @@ const presets = [
     text-align: left;
     hyphens: none;
   }
-  .gate-sim__eyebrow { color: var(--color-accent); font-size: var(--text-xs); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
   h3 { margin-block: 0.5rem; font-size: 1.35rem; line-height: 1.2; }
   header > p:last-child { color: var(--color-text-secondary); font-size: var(--text-xs); line-height: 1.625; }
   .gate-sim__presets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
@@ -210,7 +208,7 @@ const presets = [
   input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-accent);
     flex-shrink: 0; }
   input:disabled + span { color: var(--color-text-secondary); }
-  input:focus-visible, select:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  pre:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   output { font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap;
     flex-shrink: 0; }
   li[data-state='fail'] output, li[data-state='review'] output { color: var(--color-accent); }

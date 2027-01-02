@@ -1,4 +1,5 @@
 ---
+import PageMasthead from '../components/PageMasthead.astro';
 import AskPiyush from '../components/chat/AskPiyush';
 import Layout from '../layouts/Layout.astro';
 import '../styles/ask.css';
@@ -12,15 +13,9 @@ export const prerender = true;
   description="Ask questions about Piyush Mehta's work, projects, writing, and skills. Answers come only from this site and link their sources."
   type="website"
 >
-  <header class="ask-head">
-    <p class="ask-eyebrow">Assistant</p>
-    <h1>Ask Piyush</h1>
-    <p>
-      A streaming assistant grounded in this site’s field notes, case studies, and résumé. It answers only questions
-      about Piyush, runs on free models, and links the page behind every answer.
-    </p>
-  </header>
-
+  <div class="ask-head">
+    <PageMasthead scene="ask" title="Ask Piyush" description="Ask the assistant about my work, writing or résumé. Follow the links in each answer to check the sources." />
+  </div>
   <div class="ask-shell">
     <AskPiyush client:idle={{ timeout: 500 }} siteKey="" />
     <noscript>JavaScript is required for chat. Use the <a href="/contact-me">contact page</a> instead.</noscript>
@@ -31,28 +26,7 @@ export const prerender = true;
   .ask-head {
     width: min(100% - 2rem, 1120px);
     margin: 0 auto;
-    padding-block: clamp(1.25rem, 3vw, 2rem) 1rem;
-  }
-  .ask-head h1 {
-    margin: 0 0 0.5rem;
-    font-size: clamp(2.25rem, 5vw, 3.5rem);
-    font-weight: 800;
-    line-height: 1;
-    color: var(--color-text-primary);
-  }
-  .ask-eyebrow {
-    margin: 0 0 0.75rem;
-    color: var(--color-accent);
-    font-size: var(--text-xs);
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-  .ask-head p {
-    margin: 0;
-    max-width: 68ch;
-    color: var(--color-text-secondary);
-    line-height: 1.6;
+    padding-bottom: 1rem;
   }
   .ask-shell {
     width: min(100% - 2rem, 1120px);

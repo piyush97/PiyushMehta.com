@@ -149,7 +149,7 @@ import systemManifest from '../data/system-manifest.json';
     min-height: 2.75rem;
     padding: 0 0.85rem;
     border: 1px solid var(--color-card-border);
-    border-radius: 999px;
+    border-radius: 1px;
     background: var(--color-surface-raised);
     color: var(--color-text-primary);
     font-family: var(--font-mono);
@@ -173,7 +173,7 @@ import systemManifest from '../data/system-manifest.json';
   .system-ledger__dot {
     width: 0.45rem;
     height: 0.45rem;
-    border-radius: 999px;
+    border-radius: 1px;
     background: var(--color-accent);
   }
 
@@ -184,7 +184,7 @@ import systemManifest from '../data/system-manifest.json';
     overflow-y: auto;
     padding: 0;
     border: 1px solid var(--color-card-border);
-    border-radius: 12px;
+    border-top: 3px solid var(--color-accent);
     background: var(--color-surface-raised);
     color: var(--color-text-primary);
   }
@@ -225,9 +225,7 @@ import systemManifest from '../data/system-manifest.json';
   .system-ledger__title {
     margin: 0;
     color: var(--color-text-primary);
-    font-size: 1.4rem;
-    font-weight: 800;
-    line-height: 1.2;
+    font: 400 2.6rem/1 var(--font-display);
   }
 
   .system-ledger__close {

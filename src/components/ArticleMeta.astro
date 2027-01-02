@@ -17,6 +17,7 @@ const {
   showDate = true,
   showReadingTime = true,
 } = Astro.props;
+const fallbackHref = `/ask#q=${encodeURIComponent(`Summarize the post: ${title}`)}`;
 const shareLinks = [
   { name: 'LinkedIn', url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
   { name: 'X / Twitter', url: `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}` },
@@ -33,6 +34,19 @@ const shareLinks = [
       {showDate && date && <time itemprop="datePublished" datetime={date.toISOString()}>{date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}</time>}
       {showReadingTime && readingTime && <span>{readingTime} min read</span>}
     </div>
+    <a
+      class="post-ask__trigger"
+      href={fallbackHref}
+      data-pagefind-ignore
+      data-post-ask-trigger
+      aria-label="Ask this note"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M10 3.5l1.9 5.1 5.1 1.9-5.1 1.9L10 17.5l-1.9-5.1L3 10.5l5.1-1.9z"></path>
+        <path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"></path>
+      </svg>
+      <span>Ask</span>
+    </a>
     <details class="article-share">
       <summary>Share <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V3m-5 5 5-5 5 5M5 14v6h14v-6" /></svg></summary>
       <div class="article-share__options">
@@ -74,8 +88,8 @@ const shareLinks = [
 </script>
 <style>
   .article-meta { text-align: left; font-size: 0.875rem; color: var(--color-text-secondary); }
-  .article-meta__line { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
-  .article-meta__byline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding-block: 0.75rem; }
+  .article-meta__line { display: flex; align-items: flex-start; justify-content: space-between; gap: clamp(0.45rem, 2vw, 1rem); }
+  .article-meta__byline { margin-inline-end: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding-block: 0.75rem; }
   .article-meta__byline > :first-child { color: var(--color-text-primary); font-weight: 700; }
   .article-share { position: relative; flex-shrink: 0; }
   .article-share summary { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; color: var(--color-text-primary); list-style: none; }

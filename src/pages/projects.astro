@@ -1,4 +1,5 @@
 ---
+import { projectArt } from '../utils/project-art';
 import PageMasthead from '../components/PageMasthead.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import {
@@ -46,22 +47,24 @@ const legacyCaseSlugs = [
   <div class="work-lead">
     <PageMasthead
       class="work-masthead"
-      eyebrow="Selected work"
-      title="Case studies for engineering leaders who care about tradeoffs."
+      scene="projects"
+      title="Project library"
       titleId="work-title"
-      description="Each case study has its own page covering the problem, constraints, approach, outcomes, and the technical choices behind them."
-    />
+      description="Pick an arcade screen to open a project, or browse every case study below."
+    >
     <p class="work-lead__links">
+      <a href="#case-index-heading">Browse projects</a>
       <a href="/contact-me">Discuss a system</a>
       <a href="/resume">View resume</a>
     </p>
+    </PageMasthead>
   </div>
 
   <section class="case-index" aria-labelledby="case-index-heading" data-work-section="index">
     <header class="case-index__head">
-      <h2 id="case-index-heading">Case index</h2>
+      <h2 id="case-index-heading">Case studies</h2>
       <p class="case-index__count" aria-live="polite">
-        <span data-case-count>{caseStudies.length}</span> case records
+        <span data-case-count>{caseStudies.length}</span> projects
       </p>
     </header>
 
@@ -70,7 +73,7 @@ const legacyCaseSlugs = [
         categories.map((cat, idx) => (
           <button
             type="button"
-            class="case-index__filter"
+            class="case-index__filter topic-button"
             data-case-category={cat.id}
             aria-pressed={idx === 0 ? 'true' : 'false'}
           >
@@ -92,7 +95,9 @@ const legacyCaseSlugs = [
               data-case-categories={study.categories.join('|')}
             >
               <a href={caseStudyHref(study)}>
-                <span class="case-index__number">{String(index + 1).padStart(2, '0')}</span>
+                <span class="case-index__number">
+                  <img src={projectArt(study)} class="pixel-art" alt="" width="140" height="98" loading={index < 3?'eager':'lazy'} transition:name={`cover-${caseStudySlug(study)}`}/>
+                </span>
                 <span class="case-index__title-wrap">
                   <span class="case-index__title">{study.title}</span>
                   {badges.length > 0 && (
@@ -125,11 +130,11 @@ const legacyCaseSlugs = [
 
   <section class="work-footer-cta" data-work-section="next">
     <SectionHeader
-      eyebrow="Next step"
+
       title="Want the short version?"
-      description="I am strongest where product needs meet system constraints: AI workflows, scalable web platforms, pragmatic architecture, and teams that benefit from clear technical leadership."
+      description="Read my résumé for a timeline of roles and outcomes, or ask me about a project."
     />
-    <div class="link-row">
+    <div class="link-row"><a href="/resume">Résumé</a><a href="/ask">Ask Piyush</a>
       {socialLinks.map((link) => <a href={link.href}>{link.label}</a>)}
     </div>
   </section>
@@ -209,25 +214,11 @@ const legacyCaseSlugs = [
     margin-inline: auto;
   }
 
-  /* The masthead stays short so the case index below is the first screen. */
-  .work-lead {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 1rem 2.5rem;
-    align-items: end;
-    padding-top: clamp(1.5rem, 4vw, 3rem);
-  }
-
-  .work-lead :global(.work-masthead) {
-    --masthead-title-max: 34ch;
-    --masthead-description-max: 42rem;
-  }
-
   .work-lead__links {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    margin: 0;
+    flex-wrap: wrap;
+    gap: 0 1.7rem;
+    margin: 1rem 0 0;
   }
 
   .work-lead__links a {
@@ -259,10 +250,10 @@ const legacyCaseSlugs = [
   }
 
   .case-index__head h2 {
+    scroll-margin-top: 5rem;
     margin: 0;
     color: var(--color-text-primary);
-    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
-    font-weight: 700;
+    font: 400 clamp(2.5rem, 4.7vw, 3.4rem)/1 var(--font-display);
     letter-spacing: -0.01em;
     line-height: 1.25;
   }
@@ -282,36 +273,6 @@ const legacyCaseSlugs = [
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-bottom: 1rem;
-  }
-
-  .case-index__filter {
-    min-height: 2.75rem;
-    padding: 0 0.9rem;
-    border: 1px solid var(--color-card-border);
-    border-radius: 999px;
-    background: var(--color-bg);
-    color: var(--color-text-secondary);
-    font: inherit;
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
-  }
-
-  .case-index__filter:hover {
-    border-color: var(--color-accent);
-    color: var(--color-text-primary);
-  }
-
-  .case-index__filter[aria-pressed='true'] {
-    border-color: var(--color-accent);
-    background: rgba(var(--color-accent-rgb), 0.14);
-    color: var(--color-accent);
-  }
-
-  .case-index__filter:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
   }
 
   .case-index__nav {
@@ -340,11 +301,11 @@ const legacyCaseSlugs = [
 
   .case-index__nav a {
     display: grid;
-    grid-template-columns: 2.5rem minmax(12rem, 1fr) minmax(0, 1.7fr) 6.5rem 1rem;
+    grid-template-columns: clamp(6.25rem, 11vw, 9.5rem) minmax(11rem, 1fr) minmax(0, 1.7fr) 6rem 1rem;
     gap: 1rem;
     min-height: 3.75rem;
     align-items: center;
-    padding: 0.8rem 0.5rem;
+    padding: 1.3rem 0;
     color: var(--color-text-primary);
     text-decoration: none;
     transition: background 180ms ease, color 180ms ease;
@@ -358,6 +319,17 @@ const legacyCaseSlugs = [
   .case-index__nav a:hover .case-index__title,
   .case-index__nav a:focus-visible .case-index__title {
     color: var(--color-accent);
+  }
+
+  .case-index__number img {
+    width: 100%;
+    height: auto;
+    transition: transform 0.25s var(--motion-ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .case-index__nav a:is(:hover, :focus-visible) img {
+      transform: rotate(-4deg) scale(1.04);
+    }
   }
 
   .case-index__number,
@@ -383,9 +355,9 @@ const legacyCaseSlugs = [
 
   .case-index__title {
     min-width: 0;
-    font-size: 1rem;
+    font-size: clamp(1.1rem, 1.65vw, 1.4rem);
     font-weight: 800;
-    line-height: 1.3;
+    line-height: 1.2;
     overflow-wrap: anywhere;
   }
 
@@ -400,7 +372,7 @@ const legacyCaseSlugs = [
     align-items: center;
     padding: 0.14rem 0.42rem;
     border: 1px solid var(--color-card-border);
-    border-radius: var(--radius-sm, 6px);
+    border-radius: 2px;
     color: var(--color-text-secondary);
     font-size: var(--text-xs);
     font-weight: 700;
@@ -422,12 +394,12 @@ const legacyCaseSlugs = [
 
   /* The leading cases show what the work was and its first result, unclamped. */
   .case-index__featured a {
-    align-items: start;
-    padding-block: 1.5rem;
+    align-items: center;
+    padding-block: 1.75rem;
   }
 
   .case-index__featured .case-index__title {
-    font-size: 1.35rem;
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
     letter-spacing: -0.01em;
     line-height: 1.2;
   }
@@ -486,22 +458,12 @@ const legacyCaseSlugs = [
   }
 
   @media (max-width: 767.98px) {
-    .work-lead {
-      grid-template-columns: 1fr;
-      gap: 0.25rem;
-    }
-
-    .work-lead__links {
-      flex-direction: row;
-      flex-wrap: wrap;
-      gap: 0 1.5rem;
-    }
-
     .case-index__nav a {
-      grid-template-columns: 2rem minmax(0, 1fr) auto 1rem;
+      grid-template-columns: clamp(4.2rem, 18vw, 7rem) minmax(0, 1fr) 1rem;
       grid-template-areas:
-        'number title timeframe arrow'
-        'number outcome outcome arrow';
+        "number title arrow"
+        "number timeframe arrow"
+        "outcome outcome outcome";
       gap: 0.35rem 0.75rem;
       padding-block: 0.8rem;
     }
@@ -518,12 +480,14 @@ const legacyCaseSlugs = [
 
     .case-index__timeframe {
       grid-area: timeframe;
+      text-align: left;
       align-self: start;
       padding-top: 0.2rem;
     }
 
     .case-index__outcome {
       grid-area: outcome;
+      padding-top: 0.5rem;
     }
 
     .case-index__nav svg {
@@ -536,7 +500,7 @@ const legacyCaseSlugs = [
     .work-lead,
     .case-index,
     .work-footer-cta {
-      width: min(100% - 1rem, 1120px);
+      width: min(100% - 2rem, 1120px);
     }
   }
 

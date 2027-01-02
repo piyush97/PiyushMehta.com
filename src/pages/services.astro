@@ -2,11 +2,9 @@
 import {
   caseStudies,
   caseStudyHref,
-  portfolioMetrics,
   serviceEngagements,
   technologyPrinciples,
 } from '../data/portfolio';
-import EvidenceMetricRail from '../components/EvidenceMetricRail.astro';
 import PageMasthead from '../components/PageMasthead.astro';
 import Layout from '../layouts/Layout.astro';
 
@@ -38,9 +36,9 @@ const proofPoints = caseStudies.slice(0, 4);
     <div class="page-hero__copy">
       <PageMasthead
         class="services-masthead"
-        eyebrow="Focused engineering help"
+        scene="services"
         title="Architecture, web platforms, and AI delivery."
-        description="I help teams reason through architecture, ship web platforms, integrate AI workflows, and improve reliability without adding unnecessary complexity."
+        description="I help teams plan migrations, review system designs and bring AI features into production."
         pagefindTitle="title"
       >
         <div class="actions">
@@ -49,20 +47,11 @@ const proofPoints = caseStudies.slice(0, 4);
         </div>
       </PageMasthead>
     </div>
-
-    <aside class="metric-panel-wrap" aria-label="Selected impact">
-      <EvidenceMetricRail metrics={portfolioMetrics} label="Selected impact" />
-    </aside>
   </section>
 
   <section class="page-section">
     <div class="section-heading">
-      <p class="eyebrow">Engagements</p>
-      <h2>Scoped engineering engagements</h2>
-      <p>
-        The best consulting leaves a team with fewer mysteries: clearer tradeoffs, a working path
-        forward, and code or documentation that can survive review.
-      </p>
+      <h2>Ways to work together</h2>
     </div>
     <div class="engagement-grid">
       {serviceEngagements.map((engagement) => (
@@ -82,15 +71,14 @@ const proofPoints = caseStudies.slice(0, 4);
 
   <section class="page-section">
     <div class="section-heading">
-      <p class="eyebrow">Proof</p>
-      <h2>The work should make the argument.</h2>
+      <h2>Related projects</h2>
     </div>
     <div class="proof-grid">
-      {proofPoints.map((study, index) => (
+      {proofPoints.map((study) => (
         <article class="info-card">
-          <span>{study.eyebrow}</span>
           <h3>{study.title}</h3>
           <p>{study.summary}</p>
+          <p class="project-outcome">{study.outcomes[0]}</p>
           <a href={caseStudyHref(study)}>Read case study</a>
         </article>
       ))}
@@ -99,8 +87,7 @@ const proofPoints = caseStudies.slice(0, 4);
 
   <section class="page-section split-grid">
     <div class="section-heading">
-      <p class="eyebrow">How I work</p>
-      <h2>Boring in places that should be boring.</h2>
+      <h2>How I work</h2>
     </div>
     <div class="stack-list">
       {technologyPrinciples.map((principle, index) => (
@@ -114,8 +101,7 @@ const proofPoints = caseStudies.slice(0, 4);
 
   <section class="accent-cta" id="consultation">
     <div>
-      <p class="eyebrow">Available for focused conversations</p>
-      <h2>Bring a hard constraint.</h2>
+      <h2>Tell me about your project.</h2>
       <p>
         Share the product goal, the system pressure, and what already hurts. I will help turn it
         into a practical engineering path.
@@ -134,25 +120,7 @@ const proofPoints = caseStudies.slice(0, 4);
   }
 
   .page-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
-    gap: clamp(1.5rem, 5vw, 4rem);
-    align-items: end;
-    padding-block: clamp(4rem, 8vw, 6rem) 3rem;
-  }
-
-  .eyebrow {
-    margin: 0 0 0.9rem;
-    color: var(--color-accent);
-    font-size: var(--text-xs);
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .page-hero__copy :global(.services-masthead) {
-    --masthead-title-max: 16ch;
-    --masthead-description-max: 44rem;
+    padding-bottom: clamp(1.65rem, 4vw, 3.5rem);
   }
 
   h2,
@@ -164,7 +132,7 @@ const proofPoints = caseStudies.slice(0, 4);
 
   .section-heading h2,
   .accent-cta h2 {
-    font-size: clamp(2.1rem, 4vw, 3.35rem);
+    font: 400 clamp(2.8rem, 5vw, 4.2rem)/0.95 var(--font-display);
     line-height: 1.05;
   }
 
@@ -182,17 +150,8 @@ const proofPoints = caseStudies.slice(0, 4);
     margin-top: 2rem;
   }
 
-  .metric-panel-wrap :global(.evidence-metric-rail) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border: 1px solid var(--color-card-border);
-    border-radius: 8px;
-    overflow: hidden;
-  }
-
   .info-card {
-    border: 1px solid var(--color-card-border);
-    border-radius: 8px;
-    background: var(--color-surface-raised);
+    border-top: 1px solid var(--color-card-border);
   }
 
   .info-card span {
@@ -207,6 +166,15 @@ const proofPoints = caseStudies.slice(0, 4);
 
   .page-section {
     padding-block: clamp(3rem, 7vw, 5rem) 0;
+  }
+
+  .page-hero + .page-section {
+    padding-top: 0;
+  }
+
+  .info-card .project-outcome {
+    color: var(--color-text-primary);
+    font-weight: 700;
   }
 
   .section-heading {
@@ -226,7 +194,7 @@ const proofPoints = caseStudies.slice(0, 4);
   }
 
   .proof-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .split-grid {
@@ -236,11 +204,11 @@ const proofPoints = caseStudies.slice(0, 4);
   }
 
   .info-card {
-    padding: 1.2rem;
+    padding: 1.4rem 0;
   }
 
   .info-card h3 {
-    font-size: 1.2rem;
+    font-size: clamp(1.4rem, 2vw, 1.9rem);
     line-height: 1.2;
   }
 
@@ -286,12 +254,11 @@ const proofPoints = caseStudies.slice(0, 4);
     align-items: end;
     margin-block: clamp(3rem, 7vw, 5rem);
     border: 1px solid var(--color-card-border);
-    border-radius: 12px;
+    clip-path: var(--pixel-cut);
     background: var(--color-accent);
     padding: clamp(1.5rem, 4vw, 3rem);
   }
 
-  .accent-cta .eyebrow,
   .accent-cta h2,
   .accent-cta p {
     color: var(--color-accent-foreground);
@@ -317,7 +284,6 @@ const proofPoints = caseStudies.slice(0, 4);
   }
 
   @media (max-width: 960px) {
-    .page-hero,
     .engagement-grid,
     .split-grid,
     .accent-cta {
@@ -326,7 +292,6 @@ const proofPoints = caseStudies.slice(0, 4);
   }
 
   @media (max-width: 640px) {
-    .metric-panel-wrap :global(.evidence-metric-rail),
     .proof-grid {
       grid-template-columns: 1fr;
     }

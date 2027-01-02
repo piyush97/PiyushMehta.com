@@ -27,10 +27,10 @@ const otherChannels = contactChannels.filter((channel) => !channel.href.startsWi
     <div class="contact-lead__grid">
       <PageMasthead
         class="contact-masthead"
-        eyebrow="Contact"
-        title="Bring a hard engineering problem."
+        scene="contact" stacked
+        title="Get in touch"
         titleId="contact-title"
-        description="Best conversations start with context, constraints, and what “good” needs to look like."
+        description="Tell me what you’re building, where you’re stuck, or what you’d like me to speak about."
       />
       <div class="form-shell">
         <ContactForm client:visible />
@@ -52,7 +52,6 @@ const otherChannels = contactChannels.filter((channel) => !channel.href.startsWi
 
   <section class="contact-section" aria-labelledby="topics-heading" data-contact-section="topics">
     <SectionHeader
-      eyebrow="Good fit"
       title="Work I’m happy to discuss."
       id="topics-heading"
       description="These are useful starting points, not a gate. If the problem is adjacent but important, say what is actually stuck."
@@ -94,11 +93,6 @@ const otherChannels = contactChannels.filter((channel) => !channel.href.startsWi
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     gap: clamp(1rem, 4vw, 4.5rem);
     align-items: start;
-  }
-
-  .contact-lead :global(.contact-masthead) {
-    --masthead-title-max: 14ch;
-    --masthead-description-max: 26rem;
   }
 
   .form-shell {

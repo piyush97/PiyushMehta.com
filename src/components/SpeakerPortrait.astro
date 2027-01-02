@@ -1,0 +1,103 @@
+---
+import portrait from '../images/responsive/piyush-devfest-960.webp';
+
+interface Props {
+  original?: boolean;
+}
+const { original = false } = Astro.props;
+---
+
+<div class="portrait">
+  <img
+    src={portrait.src}
+    loading={original ? 'eager' : 'lazy'}
+    width="640"
+    height="640"
+    alt="Piyush Mehta speaking on stage at a developer conference"
+  />
+  <img src="/after-hours/talk.png" width="210" height="210" alt="" class="print" loading="lazy" />
+  <button type="button" hidden data-portrait-toggle aria-pressed={original ? 'true' : 'false'}>
+    <svg aria-hidden="true" viewBox="0 0 16 16">
+      <path d="M1 3h2v2h2V3h8v2h2v4h-2V6H7v2H5v2H3V8H1zM1 11h2v1h10v-1h2v2h-2v1H3v-1H1z" />
+    </svg>
+    <span>{original ? 'Pixel art' : 'See original'}</span>
+  </button>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const button = document.querySelector<HTMLButtonElement>('[data-portrait-toggle]');
+    if (!button) return;
+    button.hidden = false;
+    button.onclick = () => {
+      const original = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(original));
+      const text = button.querySelector('span');
+      if (text) text.textContent = original ? 'Pixel art' : 'See original';
+    };
+  });
+</script>
+
+<style>
+  .portrait {
+    position: relative;
+    display: block;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 1;
+  }
+
+  .portrait img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    image-rendering: auto;
+  }
+
+  .portrait .print {
+    position: absolute;
+    inset: 0;
+    image-rendering: pixelated;
+    transition: clip-path 0.52s var(--motion-ease-out);
+    clip-path: inset(0);
+  }
+
+  .portrait:has(button[aria-pressed='true']) .print {
+    clip-path: inset(0 0 100%);
+  }
+
+  .portrait > button:not([hidden]) {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    padding: 10px 14px;
+    background: var(--color-bg);
+    color: var(--color-text-primary);
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .portrait > button:hover {
+    color: var(--color-accent);
+  }
+
+  button svg {
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portrait .print {
+      transition: none;
+    }
+  }
+</style>

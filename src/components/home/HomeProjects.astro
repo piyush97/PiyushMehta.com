@@ -1,212 +1,98 @@
 ---
-export interface SelectedProject {
-  title: string;
-  summary: string;
-  detail: string;
-  caseHref: string;
-  links?: { label: string; href: string }[];
-}
+import PixelArrow from '../PixelArrow.astro';
+import { cartridges } from '../../utils/project-art';
+import { caseStudies, caseStudyHref, caseStudySlug } from '../../data/portfolio';
 
-interface Props {
-  projects: SelectedProject[];
-  labCount: number;
-}
-
-const { projects, labCount } = Astro.props;
+const featured = cartridges.map((slug) => {
+  const study = caseStudies.find((s) => caseStudySlug(s) === slug);
+  if (!study) throw new Error(`Missing cartridge case study: ${slug}`);
+  return study;
+});
 ---
 
-<section class="home-section" aria-labelledby="work-title">
-  <header class="home-section__head">
-    <h2 id="work-title">Selected work</h2>
-    <div class="home-section__head-links">
-      <a href="/projects">All projects</a>
-      <a href="/lab">Interactive lab ({labCount})</a>
+<section class="band" id="work" aria-labelledby="work-heading">
+  <div class="bound">
+    <div class="heading">
+      <h2 id="work-heading">Selected work</h2>
+      <a class="jump" href="/projects">All projects <PixelArrow /></a>
     </div>
-  </header>
-
-  <ul class="project-list">
-    {
-      projects.map((project) => (
-        <li class="project-item">
-          <div class="project-item__main">
-            <h3>
-              <a href={project.caseHref}>{project.title}</a>
-            </h3>
-            <p class="project-item__summary">{project.summary}</p>
-            <p class="project-item__detail">{project.detail}</p>
+    <noscript><div class="links">
+      {featured.map((study) => <a href={caseStudyHref(study)}>{study.title}</a>)}
+    </div></noscript>
+    <div class="library">
+      <div class="shelf">
+        <div class="model">
+          <svg aria-hidden="true"><use href="#star"/></svg><svg aria-hidden="true"><use href="#star"/></svg><svg aria-hidden="true"><use href="#star"/></svg>
+          <div id="cart" role="img" aria-label="Three-dimensional Cadence cartridge. Drag to rotate.">
+            <div id="fallback"><img src="/after-hours/cover0.png" alt=""><span>Python · SQLite · Rust</span></div>
           </div>
-          <div class="project-item__links">
-            <a class="project-item__primary" href={project.caseHref}>Case study</a>
-            {project.links?.map((link) => (
-              <a
-                href={link.href}
-                target={link.href.startsWith('http') ? '_blank' : undefined}
-                rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-              >
-                {link.label}
-                {link.href.startsWith('http') && <span aria-hidden="true"> ↗</span>}
-              </a>
-            ))}
+        </div>
+        <p id="tradeoff" class="spoken" role="status" aria-atomic="true"></p>
+        <button id="turn" aria-describedby="tradeoff" aria-pressed="false"><svg aria-hidden="true"><use href="#repeat"/></svg> <span>Flip cartridge</span></button>
+      </div>
+      <div class="worknav" aria-label="Select a project" role="group">
+        {featured.map((study, i) => <button aria-controls={caseStudySlug(study)} aria-pressed={i === 0 ? 'true' : 'false'}>{study.title}</button>)}
+      </div>
+      <div class="projects">
+        <article id="cadence">
+          <h3>Who made that call?</h3>
+          <p>I built Cadence to answer questions across meetings. It searches transcripts locally and verifies every citation before it saves an answer.</p>
+          <div class="demo">
+            <div class="demohead">Sample meeting <span>Q4 architecture review</span></div>
+            <div class="options" role="group" aria-label="Find a decision in the sample meeting">
+              <button aria-pressed="true">Database</button>
+              <button aria-pressed="false">Sessions</button>
+              <button aria-pressed="false">Events</button>
+            </div>
+            <div id="quote" aria-live="polite">
+              <div class="wave"><span>03:20</span><canvas width="290" height="30" aria-hidden="true"></canvas><span>12:12</span></div>
+              <blockquote>“We agreed to defer Postgres sharding until Q2 next year and move forward with two dedicated read replicas plus PgBouncer transaction pooling capped at 25 backend connections per pod.”</blockquote>
+              <small>Maya Chen</small>
+            </div>
           </div>
-        </li>
-      ))
-    }
-  </ul>
-
-  <p class="project-aside">
-    Also shipped: <a href="/projects/enterprise-ai-workflows">Enterprise AI Workflows</a>
-    (30% efficiency gain, 35% fewer vulnerabilities) and a public
-    <a href="/projects/profile-mcp">profile-mcp</a> server — try it in the
-    <a href="/mcp/play">MCP playground</a>.
-  </p>
+          <div class="links">
+            <a href={caseStudyHref(featured[0])}>Case study <PixelArrow /></a>
+            <a href="https://github.com/piyush97/cadence-meeting-intelligence">Source code <PixelArrow /></a>
+          </div>
+        </article>
+        <article id="agentgate" hidden>
+          <h3>The tests passed. Why?</h3>
+          <p>An agent can get a green build by skipping the failing test. My GitHub Action checks the diff against the rules from the base commit.</p>
+          <div class="demo">
+            <div class="demohead">Test check <span>Sample · cart.test.ts</span></div>
+            <div class="options" role="group" aria-label="Choose a proposed test change">
+              <button aria-pressed="true">Skip test</button>
+              <button aria-pressed="false">Run test</button>
+              <button aria-pressed="false">Focus test</button>
+            </div>
+            <pre><code>- test('cart', checkCart)
++ <span id="code">test.skip('cart', checkCart)</span></code></pre>
+            <p class="result" role="status"></p>
+          </div>
+          <div class="links">
+            <a href="/lab/agent-gate">Simulator <PixelArrow /></a>
+            <a href={caseStudyHref(featured[1])}>Case study <PixelArrow /></a>
+            <a href="https://github.com/piyush97/agentgate">Source code <PixelArrow /></a>
+          </div>
+        </article>
+        <article id="understory" hidden>
+          <h3>Can I follow that source?</h3>
+          <p>Understory explains engineering articles. I check each citation before publishing, so a broken reference stops the draft before it reaches a reader.</p>
+          <div class="demo">
+            <div class="demohead">Reference check <span>Sample explainer</span></div>
+            <div class="options" role="group" aria-label="Change the citation reference">
+              <button aria-pressed="true">Known source</button>
+              <button aria-pressed="false">Missing source</button>
+            </div>
+            <blockquote>“Article generation runs on a separate Worker.” <strong id="cite">[s1]</strong></blockquote>
+            <p class="result" role="status"></p>
+          </div>
+          <div class="links">
+            <a href={caseStudyHref(featured[2])}>Case study <PixelArrow /></a>
+            <a href="https://understory.piyushmehta.com/">Read Understory <PixelArrow /></a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
 </section>
-
-<style>
-  .home-section {
-    width: min(var(--ledger-shell, 1120px), calc(100% - clamp(2rem, 5vw, 3rem)));
-    margin-inline: auto;
-    padding-block: clamp(2.5rem, 5vw, 3.75rem);
-    border-top: 1px solid var(--color-card-border);
-  }
-
-  .home-section__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem 1.5rem;
-    margin-bottom: 1.75rem;
-  }
-
-  .home-section__head h2 {
-    margin: 0;
-    color: var(--color-text-primary);
-    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  .home-section__head-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.25rem;
-  }
-
-  .home-section__head-links a {
-    color: var(--color-accent);
-    font-size: 0.92rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .home-section__head-links a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .project-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .project-item {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1.25rem;
-    margin: 0;
-    padding: 1.35rem;
-    border: 1px solid var(--color-card-border);
-    border-radius: 8px;
-    background: var(--color-surface-raised);
-  }
-
-  .project-item h3 {
-    margin: 0;
-    font-size: 1.15rem;
-    font-weight: 700;
-    line-height: 1.3;
-  }
-
-  .project-item h3 a {
-    color: var(--color-text-primary);
-    text-decoration: none;
-  }
-
-  .project-item h3 a:hover {
-    color: var(--color-accent);
-  }
-
-  .project-item__summary {
-    margin: 0.5rem 0 0;
-    color: var(--color-text-secondary);
-    font-size: 0.95rem;
-    line-height: 1.55;
-  }
-
-  .project-item__detail {
-    margin: 0.65rem 0 0;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    line-height: 1.5;
-  }
-
-  .project-item__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--color-card-border);
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-
-  .project-item__primary {
-    color: var(--color-accent);
-  }
-
-  .project-item__links a {
-    color: var(--color-text-secondary);
-    text-decoration: none;
-  }
-
-  .project-item__links a.project-item__primary {
-    color: var(--color-accent);
-  }
-
-  .project-item__links a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .project-aside {
-    margin: 1.25rem 0 0;
-    padding-top: 1rem;
-    border-top: 1px solid var(--color-card-border);
-    color: var(--color-text-secondary);
-    font-size: 0.92rem;
-    line-height: 1.55;
-  }
-
-  .project-aside a {
-    color: var(--color-accent);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .project-aside a:hover,
-  .project-aside a:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  @media (max-width: 860px) {
-    .project-list {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>

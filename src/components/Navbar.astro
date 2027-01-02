@@ -19,9 +19,9 @@ const isActive = (href: string) =>
   (sectionAliases[href] ?? []).some((alias) => pathname === alias || pathname.startsWith(`${alias}/`));
 ---
 
-<nav class="site-nav" aria-label="Primary navigation">
+<nav class:list={["site-nav",{"site-nav--home":pathname==="/"}]} aria-label="Primary navigation">
   <a class="site-nav__brand" href="/">
-    <span aria-hidden="true">PM</span>
+    <img class="pixel-art" src="/after-hours/avatar.png" width="40" height="40" alt="" />
     <strong>Piyush Mehta</strong><span class="sr-only"> (home)</span>
   </a>
 
@@ -193,22 +193,81 @@ const isActive = (href: string) =>
     text-decoration: none;
   }
 
-  .site-nav__brand > span[aria-hidden] {
-    display: grid;
-    width: 2.2rem;
-    height: 2.2rem;
-    place-items: center;
-    border: 1px solid var(--color-card-border);
-    border-radius: 6px;
-    background: var(--color-surface-raised);
-    color: var(--color-accent);
-    font-size: var(--text-xs);
-    font-weight: 800;
+  .site-nav__brand strong {
+    font: 400 1.85rem/1 var(--font-display);
+    white-space: nowrap;
   }
 
-  .site-nav__brand strong {
-    font-size: 0.95rem;
-    font-weight: 700;
+  .site-nav--home {
+    position: absolute;
+    inset: 0 0 auto;
+    background: transparent;
+    border: none;
+    padding: clamp(0.75rem, 2.5vh, 2rem) 5.35vw;
+    --color-text-primary: var(--scene-paper);
+    --color-text-secondary: var(--scene-paper);
+    --color-accent: var(--scene-gold);
+    --color-card-border: var(--scene-detail);
+    --color-bg: transparent;
+    --color-surface-raised: transparent;
+    --color-accent-rgb: var(--scene-gold-rgb);
+  }
+  .site-nav--home :is(.site-nav__links a, .site-nav__brand, .ask-button) {
+    text-shadow: 0 2px 1px var(--scene-ink);
+  }
+  .site-nav--home :is(.search-button, .theme-button) {
+    border-color: transparent;
+  }
+  .site-nav--home .ask-button {
+    border: 0;
+  }
+  .site-nav--home .site-nav__links a {
+    font-weight: 800;
+    font-size: clamp(0.94rem, 1.1vw, 1.22rem);
+  }
+  .site-nav__brand:hover img {
+    transform: translateY(-2px);
+  }
+  .site-nav__brand img {
+    transition: transform 0.2s steps(2);
+  }
+  .site-nav .site-nav__links a {
+    border-radius: 0;
+  }
+  .site-nav .site-nav__links a[aria-current="page"] {
+    text-decoration: none;
+    border-bottom: 3px solid;
+    background: transparent;
+  }
+  .mobile-panel .mobile-nav-link {
+    font: 400 2rem/1 var(--font-display);
+    padding-block: 0.5rem;
+  }
+  @media (min-width: 768px) and (max-width: 960px) {
+    .site-nav {
+      gap: 0.4rem;
+      padding-inline: 0.85rem;
+    }
+    .site-nav--home .site-nav__links a {
+      font-size: 0.87rem;
+    }
+    .site-nav .site-nav__actions {
+      gap: 0;
+    }
+    .site-nav .search-button kbd {
+      display: none;
+    }
+  }
+  @media (max-width: 385px) {
+    .site-nav {
+      gap: 0.1rem;
+    }
+    .site-nav__brand {
+      gap: 0.3rem;
+    }
+    .site-nav__brand strong {
+      font-size: 1.53rem;
+    }
   }
 
   .site-nav__links {

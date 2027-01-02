@@ -1,6 +1,5 @@
 ---
 import {
-  portfolioMetrics,
   resumeAchievements,
   resumeEducation,
   resumeQuickFacts,
@@ -8,7 +7,6 @@ import {
   resumeSkillGroups,
 } from '../data/portfolio';
 import AskLink from '../components/AskLink.astro';
-import EvidenceMetricRail from '../components/EvidenceMetricRail.astro';
 import PageMasthead from '../components/PageMasthead.astro';
 import Layout from '../layouts/Layout.astro';
 
@@ -24,15 +22,13 @@ export const prerender = true;
     <div class="resume-hero__copy">
       <PageMasthead
         class="resume-masthead"
-        eyebrow="Resume"
-        title="Senior software engineer for AI workflows, web platforms, and durable systems."
-        description="This page is written for engineering leaders doing a quick diligence pass. It keeps the signal high: scope, outcomes, stack judgment, and the kinds of systems I like owning."
+        scene="resume"
+        title="Piyush Mehta"
+        description="Senior software engineer in Toronto with more than five years building production software. I work with TypeScript, React, Node.js and Python."
       >
         <div class="resume-actions">
-          <a class="btn-primary" href="/projects">Review case studies</a>
-          <a class="btn-secondary" href="/contact-me">Start a conversation</a>
           <a
-            class="btn-ghost resume-download"
+            class="btn-primary resume-download"
             href="/resume.pdf"
             download="piyush-mehta-resume.pdf"
             data-conversion="resume_download"
@@ -40,6 +36,8 @@ export const prerender = true;
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Download resume as PDF
           </a>
+          <a class="btn-secondary" href="/projects">Review case studies</a>
+          <a class="btn-secondary" href="/contact-me">Start a conversation</a>
         </div>
       </PageMasthead>
     </div>
@@ -56,15 +54,9 @@ export const prerender = true;
     </aside>
   </section>
 
-  <section class="metrics-band" aria-label="Selected impact">
-    <EvidenceMetricRail metrics={portfolioMetrics} label="Selected impact" />
-  </section>
-
   <section class="resume-section">
     <div class="section-heading">
-      <p class="eyebrow">Experience</p>
-      <h2>Roles with outcomes attached.</h2>
-      <p>Work history trimmed toward delivery signal, not keyword density.</p>
+      <h2>Work history</h2>
     </div>
 
     <div class="timeline">
@@ -90,8 +82,7 @@ export const prerender = true;
   <section class="resume-section split-grid">
     <div>
       <div class="section-heading">
-        <p class="eyebrow">Skills</p>
-        <h2>Tools I actually use to ship.</h2>
+        <h2>Technical skills</h2>
       </div>
       <div class="skills-grid">
         {resumeSkillGroups.map((group) => (
@@ -105,8 +96,7 @@ export const prerender = true;
 
     <div>
       <div class="section-heading">
-        <p class="eyebrow">Education</p>
-        <h2>Formal training, kept compact.</h2>
+        <h2>Education</h2>
       </div>
       <div class="stack-list">
         {resumeEducation.map((item) => (
@@ -122,8 +112,7 @@ export const prerender = true;
 
   <section class="resume-section">
     <div class="section-heading">
-      <p class="eyebrow">Recognition</p>
-      <h2>Signals beyond job titles.</h2>
+      <h2>Recognition</h2>
     </div>
     <div class="achievement-grid">
       {resumeAchievements.map((item) => (
@@ -136,14 +125,13 @@ export const prerender = true;
   </section>
 
   <section class="resume-cta">
-    <p class="eyebrow">Best next step</p>
-    <h2>If you need technical judgment, product delivery, or AI workflow help, let’s talk.</h2>
+    <h2>Let’s talk about your team.</h2>
     <p class="resume-ask"><AskLink label="Ask about anything not on the résumé" q="What is Piyush's educational background?" /></p>
     <div class="resume-actions">
       <a class="btn-primary" href="/contact-me">Contact Piyush</a>
       <a class="btn-secondary" href="/blog">Read technical writing</a>
       <a
-        class="btn-ghost resume-download"
+        class="btn-primary resume-download"
         href="/resume.pdf"
         download="piyush-mehta-resume.pdf"
         data-conversion="resume_download"
@@ -158,32 +146,13 @@ export const prerender = true;
 <style>
   .resume-hero,
   .resume-section,
-  .metrics-band,
   .resume-cta {
     width: min(1120px, calc(100% - 2rem));
     margin-inline: auto;
   }
 
   .resume-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
-    gap: clamp(1.5rem, 5vw, 4rem);
-    align-items: start;
-    padding-block: clamp(4rem, 8vw, 6rem) 3rem;
-  }
-
-  .eyebrow {
-    margin: 0 0 0.9rem;
-    color: var(--color-accent);
-    font-size: var(--text-xs);
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .resume-hero__copy :global(.resume-masthead) {
-    --masthead-title-max: 20ch;
-    --masthead-description-max: 44rem;
+    padding-bottom: clamp(1.65rem, 4vw, 3.5rem);
   }
 
   .section-heading h2,
@@ -205,26 +174,20 @@ export const prerender = true;
     display: flex;
     flex-wrap: wrap;
     gap: 0.8rem;
-    margin-top: 2rem;
+    margin-top: 1.25rem;
   }
 
   .resume-summary {
-    border: 1px solid var(--color-card-border);
-    border-radius: 8px;
-    background: var(--color-surface-raised);
-    padding: 1.25rem;
+    margin-top: 2rem;
+    border-block: 1px solid var(--color-card-border);
   }
-
   .resume-summary dl {
     margin: 0;
+    display: grid;
+    gap: 1.4rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+    padding-block: 1.4rem;
   }
-
-  .resume-summary div + div {
-    margin-top: 1rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--color-card-border);
-  }
-
   .resume-summary dt {
     color: var(--color-text-muted);
     font-size: var(--text-xs);
@@ -241,41 +204,8 @@ export const prerender = true;
     line-height: 1.5;
   }
 
-  .metrics-band {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1px;
-    overflow: hidden;
-    border: 1px solid var(--color-card-border);
-    background: var(--color-card-border);
-  }
-
-  .metrics-band article {
-    min-height: 13.5rem;
-    padding: 1.5rem;
-    background: var(--color-surface-raised);
-  }
-
-  .metrics-band strong {
-    display: block;
-    color: var(--color-text-primary);
-    font-size: 2.4rem;
-    line-height: 1;
-  }
-
-  .metrics-band span {
-    display: block;
-    margin-top: 0.75rem;
-    color: var(--color-accent);
-    font-size: 0.92rem;
-    font-weight: 800;
-    line-height: 1.5;
-  }
-
-  .metrics-band p {
-    margin: 0.85rem 0 0;
-    color: var(--color-text-secondary);
-    line-height: 1.7;
+  .resume-hero + .resume-section {
+    padding-top: 0;
   }
 
   .resume-section {
@@ -289,7 +219,7 @@ export const prerender = true;
 
   .section-heading h2,
   .resume-cta h2 {
-    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    font: 400 clamp(2.8rem, 5vw, 4.2rem)/0.95 var(--font-display);
   }
 
   .section-heading p {
@@ -304,9 +234,7 @@ export const prerender = true;
 
   .timeline-card,
   .info-card {
-    border: 1px solid var(--color-card-border);
-    border-radius: 8px;
-    background: var(--color-surface-raised);
+    border-top: 1px solid var(--color-card-border);
   }
 
   .timeline-card {
@@ -316,11 +244,12 @@ export const prerender = true;
 
   .timeline-card__meta,
   .timeline-card__body {
-    padding: 1.35rem;
+    padding: 1.5rem 1rem;
   }
 
   .timeline-card__meta {
-    border-right: 1px solid var(--color-card-border);
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
   }
 
   .timeline-card__meta span {
@@ -401,7 +330,6 @@ export const prerender = true;
   }
 
   @media (max-width: 960px) {
-    .resume-hero,
     .split-grid,
     .timeline-card {
       grid-template-columns: 1fr;
@@ -409,10 +337,9 @@ export const prerender = true;
 
     .timeline-card__meta {
       border-right: 0;
-      border-bottom: 1px solid var(--color-card-border);
+      padding-bottom: 0;
     }
 
-    .metrics-band,
     .skills-grid,
     .achievement-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -420,7 +347,6 @@ export const prerender = true;
   }
 
   @media (max-width: 640px) {
-    .metrics-band,
     .skills-grid,
     .achievement-grid {
       grid-template-columns: 1fr;
@@ -453,8 +379,7 @@ export const prerender = true;
   @media print {
     nav,
     footer,
-    .resume-cta,
-    .metrics-band {
+    .resume-cta {
       display: none !important;
     }
     .resume-hero h1 {

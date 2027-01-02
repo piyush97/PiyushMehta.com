@@ -15,9 +15,9 @@ export const prerender = true;
     <div class="page-hero__copy">
       <PageMasthead
         class="videos-masthead"
-        eyebrow="Videos and workshops"
-        title="Technical teaching, kept practical."
-        description="A small library from my developer education work. The same through-line as the rest of this portfolio: explain the system, show the tradeoffs, and make the next step easier to take."
+        scene="videos"
+        title="Talks & videos"
+        description="Watch me build and debug projects in TypeScript, React and Node.js."
         pagefindTitle="title"
       >
         <div class="actions">
@@ -27,13 +27,6 @@ export const prerender = true;
       </PageMasthead>
     </div>
 
-    <aside class="principle-panel">
-      <p class="eyebrow">Teaching style</p>
-      <h2>Practical first, polished second.</h2>
-      <p>
-        Good technical education gives people a usable mental model, not just a finished demo.
-      </p>
-    </aside>
   </section>
 
   <section class="page-section">
@@ -48,8 +41,8 @@ export const prerender = true;
             />
           </a>
           <div>
-            <span>{video.topic}</span>
             <h2>{video.title}</h2>
+            <span class="video-topic">{video.topic}</span>
             <p>{video.description}</p>
             <a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noopener">
               Watch on YouTube<span class="sr-only">: {video.title} (opens in a new tab)</span>
@@ -62,9 +55,7 @@ export const prerender = true;
 
   <section class="accent-cta">
     <div>
-      <p class="eyebrow">Prefer reading?</p>
-      <h2>Same teaching instinct, deeper notes.</h2>
-      <p>Writing gives more room for constraints, diagrams, migrations, and system tradeoffs.</p>
+      <h2>Further reading</h2>
     </div>
     <div class="writing-list">
       {writingHighlights.map((item) => (
@@ -86,25 +77,7 @@ export const prerender = true;
   }
 
   .page-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
-    gap: clamp(1.5rem, 5vw, 4rem);
-    align-items: start;
-    padding-block: clamp(4rem, 8vw, 6rem) 3rem;
-  }
-
-  .eyebrow {
-    margin: 0 0 0.9rem;
-    color: var(--color-accent);
-    font-size: var(--text-xs);
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .page-hero__copy :global(.videos-masthead) {
-    --masthead-title-max: 16ch;
-    --masthead-description-max: 44rem;
+    padding-bottom: clamp(1.65rem, 4vw, 3.5rem);
   }
 
   h2 {
@@ -114,11 +87,10 @@ export const prerender = true;
   }
 
   .accent-cta h2 {
-    font-size: clamp(2.1rem, 4vw, 3.35rem);
+    font: 400 clamp(2.8rem, 5vw, 4.2rem)/0.95 var(--font-display);
     line-height: 1.05;
   }
 
-  .principle-panel p,
   .video-card p,
   .accent-cta p {
     color: var(--color-text-secondary);
@@ -132,49 +104,40 @@ export const prerender = true;
     margin-top: 2rem;
   }
 
-  .principle-panel,
-  .video-card {
-    border: 1px solid var(--color-card-border);
-    border-radius: 8px;
-    background: var(--color-surface-raised);
-  }
-
-  .principle-panel {
-    padding: 1.25rem;
-  }
-
-  .principle-panel h2 {
-    font-size: 1.35rem;
-    line-height: 1.2;
-  }
-
-  .page-section {
-    padding-block: clamp(3rem, 7vw, 5rem) 0;
-  }
-
   .video-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+    gap: clamp(1.5rem, 4vw, 3.25rem);
   }
-
   .video-card {
+    border-top: 1px solid var(--color-card-border);
+    padding-top: 1.75rem;
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+    gap: clamp(1rem, 4vw, 3rem);
+  }
+  .video-card > a {
     overflow: hidden;
   }
-
+  .video-card > a:focus-visible {
+    outline-offset: 3px;
+  }
+  .video-card > a:hover img {
+    transform: scale(1.035);
+  }
   .video-card img {
     display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
     background: var(--color-darker);
+    transition: transform 0.3s var(--motion-ease-out);
   }
 
   .video-card div {
-    padding: 1.1rem;
+    min-width: 0;
   }
 
-  .video-card span,
   .writing-list span {
     display: block;
     color: var(--color-accent);
@@ -184,9 +147,16 @@ export const prerender = true;
     text-transform: uppercase;
   }
 
+  .video-topic {
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--color-text-secondary);
+    font: 600 0.875rem/1.5 var(--font-mono);
+  }
+
   .video-card h2 {
-    margin-top: 0.55rem;
-    font-size: 1.1rem;
+    margin: 0;
+    font-size: clamp(1.5rem, 2.35vw, 2.15rem);
     line-height: 1.25;
   }
 
@@ -210,12 +180,11 @@ export const prerender = true;
     gap: 1.5rem;
     margin-block: clamp(3rem, 7vw, 5rem);
     border: 1px solid var(--color-card-border);
-    border-radius: 12px;
+    clip-path: var(--pixel-cut);
     background: var(--color-accent);
     padding: clamp(1.5rem, 4vw, 3rem);
   }
 
-  .accent-cta .eyebrow,
   .accent-cta h2,
   .accent-cta p,
   .writing-list a,
@@ -242,18 +211,13 @@ export const prerender = true;
   }
 
   @media (max-width: 960px) {
-    .page-hero,
     .accent-cta {
       grid-template-columns: 1fr;
-    }
-
-    .video-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   @media (max-width: 640px) {
-    .video-grid {
+    .video-card {
       grid-template-columns: 1fr;
     }
   }

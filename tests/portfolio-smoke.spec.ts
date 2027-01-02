@@ -68,13 +68,15 @@ test.describe('portfolio smoke', () => {
 
     await page.goto('/', { waitUntil: 'networkidle' });
 
-    await expect(page.getByRole('heading', { name: /reliable web platforms and production AI tooling/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Piyush Mehta' })).toBeVisible();
     await expect(
-      page.getByRole('region', { name: 'Selected work' }).getByRole('heading', { level: 3, name: 'Cadence' })
+      page.getByRole('region', { name: 'Selected work' }).getByRole('button', { name: 'Cadence' })
     ).toBeVisible();
     await expect(
-      page.getByRole('region', { name: 'Selected work' }).getByRole('heading', { level: 3, name: 'Understory' })
+      page.getByRole('region', { name: 'Selected work' }).getByRole('button', { name: 'Understory' })
     ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Who made that call?' })).toBeVisible();
+    await expect(page.locator('#scene')).toHaveAttribute('data-drawn', 'true');
     await expect(page.getByRole('heading', { name: 'Recent writing' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Selected systems' })).toHaveCount(0);
 
@@ -151,9 +153,10 @@ test.describe('portfolio smoke', () => {
     await page.goto('/projects/', { waitUntil: 'networkidle' });
 
     await expect(
-      page.getByRole('heading', { name: /Case studies for engineering leaders/i })
+      page.getByRole('heading', { level: 1, name: 'Project library' })
     ).toBeVisible();
-    await expect(page.getByRole('link', { name: /Cadence/ })).toHaveAttribute('href', '/projects/cadence');
+    await expect(page.getByRole('heading', { level: 2, name: 'Case studies' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Case studies' }).getByRole('link', { name: /Cadence/ })).toHaveAttribute('href', '/projects/cadence');
     await expect(page.getByRole('link', { name: /profile-mcp/ })).toHaveAttribute('href', '/projects/profile-mcp');
     await expect(page.getByRole('link', { name: /Enterprise AI Workflows/ })).toHaveAttribute('href', '/projects/enterprise-ai-workflows');
     await expect(page.getByRole('link', { name: /Scalable Product Platform/ })).toHaveAttribute('href', '/projects/scalable-product-platform');

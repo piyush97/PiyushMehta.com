@@ -313,7 +313,7 @@ export function createSocialCardMetadata(params: {
 // truncation budgets). It is folded into every card's version hash, so a single bump rotates
 // every /og/**.png URL and forces LinkedIn/X/Facebook/Slack/Discord/WhatsApp to re-fetch instead
 // of continuing to serve a stale (or, historically, blank) cached image.
-export const SOCIAL_CARD_RENDERER_VERSION = '2026-08-27.1';
+export const SOCIAL_CARD_RENDERER_VERSION = '2027-01-01.1';
 
 /** Deterministic 8-hex-char change-detection hash (FNV-1a). Not for security, just cache-busting. */
 export function hashSocialCardVersion(key: string, seed: string): string {

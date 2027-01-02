@@ -15,19 +15,12 @@ export const prerender = true;
     <div class="page-hero__copy">
       <PageMasthead
         class="search-masthead"
-        eyebrow="Search"
+        scene="search"
         title="Find the thing you half-remember."
-        description="Everything published on this site, indexed. Type a few words — a title, an error string, a half-broken memory of a diagram — and it will surface."
+        description="Search the site by title, heading or a phrase from the page. Press / to focus the search field."
       />
     </div>
 
-    <aside class="hint-panel">
-      <p class="eyebrow">Shortcut</p>
-      <h2>Press <kbd>/</kbd> to focus search.</h2>
-      <p>
-        Results match titles, headings, and body copy across all published notes and case studies.
-      </p>
-    </aside>
   </section>
 
   <section class="page-section" data-pagefind-ignore>
@@ -93,7 +86,7 @@ export const prerender = true;
           showSubResults: true,
           showImages: false,
           translations: {
-            placeholder: 'Search posts, notes, and pages…',
+            placeholder: 'Search the site…',
             zero_results: 'Nothing matched [SEARCH_TERM]. Try a broader word.',
           },
         });
@@ -173,53 +166,7 @@ export const prerender = true;
   }
 
   .page-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
-    gap: clamp(1.5rem, 5vw, 4rem);
-    align-items: start;
-    padding-block: clamp(4rem, 8vw, 6rem) 3rem;
-  }
-
-  .page-hero__copy :global(.search-masthead) {
-    --masthead-title-max: 16ch;
-    --masthead-description-max: 44rem;
-  }
-
-  .eyebrow {
-    margin: 0 0 0.9rem;
-    color: var(--color-accent);
-    font-size: var(--text-xs);
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .hint-panel {
-    border: 1px solid var(--color-card-border);
-    background: var(--color-surface-raised);
-    padding: 1.25rem;
-  }
-
-  .hint-panel h2 {
-    margin: 0;
-    color: var(--color-text-primary);
-    font-size: 1.25rem;
-    line-height: 1.2;
-  }
-
-  .hint-panel p:last-child {
-    margin: 0.75rem 0 0;
-    color: var(--color-text-secondary);
-    line-height: 1.7;
-  }
-
-  .hint-panel kbd {
-    border: 1px solid var(--color-card-border);
-    border-radius: 6px;
-    padding: 0.1rem 0.4rem;
-    background: var(--color-bg);
-    font-family: var(--font-mono);
-    font-size: 0.9em;
+    padding-bottom: clamp(1.65rem, 4vw, 3.5rem);
   }
 
   .page-section {
@@ -231,7 +178,7 @@ export const prerender = true;
     display: block;
     margin-bottom: 0.5rem;
     color: var(--color-text-primary);
-    font-weight: 700;
+    font: 400 2rem/1 var(--font-display);
   }
 
   .search-shell {
@@ -242,7 +189,7 @@ export const prerender = true;
     --pagefind-ui-border: var(--color-card-border);
     --pagefind-ui-tag: var(--color-bg);
     --pagefind-ui-border-width: 1px;
-    --pagefind-ui-border-radius: 10px;
+    --pagefind-ui-border-radius: 3px;
     --pagefind-ui-font: var(--font-sans);
     max-width: 52rem;
   }
@@ -250,6 +197,11 @@ export const prerender = true;
   .search-shell :global(.pagefind-ui__search-input) {
     color: var(--color-text-primary);
     background: var(--color-surface-raised);
+  }
+
+  .search-shell :global(.pagefind-ui__search-input::placeholder) {
+    color: var(--color-text-muted);
+    opacity: 1;
   }
 
   .search-shell :global(.pagefind-ui__search-input:focus-visible) {
@@ -299,7 +251,7 @@ export const prerender = true;
   @media (max-width: 860px) {
     .page-hero {
       grid-template-columns: minmax(0, 1fr);
-      padding-block: clamp(2.5rem, 8vw, 4rem) 2rem;
+      padding-bottom: 2rem;
     }
   }
 

@@ -1,11 +1,11 @@
 ---
 const quickLinks = [
-  { href: '/blog', label: 'Writing', meta: 'Field notes & essays' },
-  { href: '/projects', label: 'Work', meta: 'Case studies & tradeoffs' },
-  { href: '/lab', label: 'Lab', meta: 'Interactive explainers' },
-  { href: '/ask', label: 'Ask Piyush', meta: 'Grounded Q&A' },
-  { href: '/contact-me', label: 'Contact', meta: 'Start a conversation' },
-  { href: '/search', label: 'Full search page', meta: 'Dedicated search view' },
+  { scene: 'writing', href: '/blog', label: 'Writing', meta: 'Field notes & essays' },
+  { scene: 'projects', href: '/projects', label: 'Work', meta: 'Case studies & tradeoffs' },
+  { scene: 'lab', href: '/lab', label: 'Lab', meta: 'Interactive explainers' },
+  { scene: 'ask', href: '/ask', label: 'Ask Piyush', meta: 'Grounded Q&A' },
+  { scene: 'contact', href: '/contact-me', label: 'Contact', meta: 'Start a conversation' },
+  { scene: 'search', href: '/search', label: 'Full search page', meta: 'Dedicated search view' },
 ];
 ---
 
@@ -47,6 +47,7 @@ const quickLinks = [
           {quickLinks.map((item) => (
             <li>
               <a class="command-item" href={item.href}>
+                <img src={`/after-hours/scenes/${item.scene}.png`} width="58" height="34" class="pixel-art" loading="lazy" alt="" />
                 <strong>{item.label}</strong>
                 <span>{item.meta}</span>
               </a>
@@ -170,7 +171,7 @@ const quickLinks = [
           showSubResults: true,
           showImages: false,
           translations: {
-            placeholder: 'Search posts, case studies, and notes…',
+            placeholder: 'Search the site…',
             zero_results: 'Nothing matched [SEARCH_TERM]. Try a broader word, or ask Piyush below.',
           },
         });
@@ -345,10 +346,9 @@ const quickLinks = [
     margin: min(10vh, 5rem) auto auto;
     padding: 0;
     border: 1px solid var(--color-card-border);
-    border-radius: 0.75rem;
+    border-radius: 0;
     background: var(--color-surface-raised);
     color: var(--color-text-primary);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
     opacity: 0;
     transform: translateY(-0.5rem);
     transition-property: opacity, transform, display, overlay;
@@ -391,14 +391,9 @@ const quickLinks = [
   }
 
   .site-search__head label {
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    color: var(--color-text-primary);
+    font: 400 clamp(1.55rem, 4vw, 2.15rem)/1 var(--font-display);
   }
-
   .site-search__head-actions {
     display: flex;
     align-items: center;
@@ -461,6 +456,11 @@ const quickLinks = [
     background: var(--color-bg);
     color: var(--color-text-primary);
     border-color: var(--color-input-border);
+  }
+
+  .site-search__mount :global(.pagefind-ui__search-input::placeholder) {
+    color: var(--color-text-muted);
+    opacity: 1;
   }
 
   .site-search__mount :global(.pagefind-ui__search-input:focus-visible) {
@@ -552,6 +552,24 @@ const quickLinks = [
     transition: border-color 150ms ease, background-color 150ms ease;
   }
 
+  .site-search__quick-list .command-item {
+    display: grid;
+    grid-template-columns: 3.65rem 1fr;
+    align-items: center;
+    column-gap: 0.85rem;
+    border-radius: 0;
+    background: transparent;
+    border-width: 0 0 1px;
+  }
+  .site-search__quick-list img {
+    grid-row: span 2;
+    transition: transform 0.22s steps(3);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .command-item:is(:hover, :focus-visible, [aria-selected="true"]) img {
+      transform: translateY(-3px);
+    }
+  }
   .command-item strong {
     font-size: 0.92rem;
     font-weight: 800;

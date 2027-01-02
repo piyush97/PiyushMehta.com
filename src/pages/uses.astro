@@ -15,20 +15,13 @@ export const prerender = true;
     <div class="page-hero__copy">
       <PageMasthead
         class="uses-masthead"
-        eyebrow="Uses"
-        title="Tools reveal how someone thinks."
-        description="A curated snapshot of my working setup. Less about a perfect shopping list, more about habits underneath it: fast feedback, readable systems, repeatable environments, and clear communication."
+        scene="uses"
+        title="My setup"
+        description="The software and hardware I use to write code, run my home lab and teach."
         pagefindTitle="title"
       />
     </div>
 
-    <aside class="principle-panel">
-      <p class="eyebrow">Setup rule</p>
-      <h2>Workflow matters more than novelty.</h2>
-      <p>
-        I keep tools when they reduce friction between idea, implementation, review, and verification.
-      </p>
-    </aside>
   </section>
 
   <section class="page-section">
@@ -47,8 +40,7 @@ export const prerender = true;
 
   <section class="page-section split-grid">
     <div class="section-heading">
-      <p class="eyebrow">Principles</p>
-      <h2>Your setup should make the work easier to inspect.</h2>
+      <h2>How I choose tools</h2>
     </div>
     <div class="stack-list">
       {setupPrinciples.map((principle, index) => (
@@ -62,11 +54,9 @@ export const prerender = true;
 
   <section class="accent-cta">
     <div>
-      <p class="eyebrow">More context</p>
-      <h2>Setup is part of the work.</h2>
+      <h2>From macOS to Arch Linux</h2>
       <p>
-        I write about migrations, local environments, and operating-system choices when they change
-        how engineering feels day to day.
+        What changed when I moved my daily development environment to Omarchy.
       </p>
     </div>
     <a class="btn-dark" href="/blog/macos-to-arch-linux-omarchy-developer-productivity">
@@ -84,25 +74,7 @@ export const prerender = true;
   }
 
   .page-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
-    gap: clamp(1.5rem, 5vw, 4rem);
-    align-items: start;
-    padding-block: clamp(4rem, 8vw, 6rem) 3rem;
-  }
-
-  .eyebrow {
-    margin: 0 0 0.9rem;
-    color: var(--color-accent);
-    font-size: var(--text-xs);
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .page-hero__copy :global(.uses-masthead) {
-    --masthead-title-max: 16ch;
-    --masthead-description-max: 44rem;
+    padding-bottom: clamp(1.65rem, 4vw, 3.5rem);
   }
 
   h2 {
@@ -113,26 +85,21 @@ export const prerender = true;
 
   .section-heading h2,
   .accent-cta h2 {
-    font-size: clamp(2.1rem, 4vw, 3.35rem);
+    font: 400 clamp(2.8rem, 5vw, 4.2rem)/0.95 var(--font-display);
     line-height: 1.05;
   }
 
-  .principle-panel p,
   .info-card p,
   .accent-cta p {
     color: var(--color-text-secondary);
     line-height: 1.75;
   }
 
-  .principle-panel,
   .info-card {
-    border: 1px solid var(--color-card-border);
-    border-radius: 8px;
-    background: var(--color-surface-raised);
+    border-top: 1px solid var(--color-card-border);
     padding: 1.25rem;
   }
 
-  .principle-panel h2,
   .info-card h2 {
     font-size: 1.25rem;
     line-height: 1.2;
@@ -142,12 +109,27 @@ export const prerender = true;
     padding-block: clamp(3rem, 7vw, 5rem) 0;
   }
 
-  .tool-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+  .page-hero + .page-section {
+    padding-top: 0;
   }
-
+  .tool-grid .info-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr);
+    gap: 0.8rem 2rem;
+    padding: 1.8rem 0;
+  }
+  .tool-grid .info-card h2 {
+    grid-row: span 2;
+    font: 400 clamp(2.1rem, 4vw, 3.1rem)/0.98 var(--font-display);
+  }
+  .tool-grid .info-card :is(p, div) {
+    margin: 0;
+  }
+  @media (max-width: 700px) {
+    .tool-grid .info-card {
+      grid-template-columns: 1fr;
+    }
+  }
   .info-card p {
     margin: 0.75rem 0 0;
   }
@@ -194,12 +176,11 @@ export const prerender = true;
     align-items: end;
     margin-block: clamp(3rem, 7vw, 5rem);
     border: 1px solid var(--color-card-border);
-    border-radius: 12px;
+    clip-path: var(--pixel-cut);
     background: var(--color-accent);
     padding: clamp(1.5rem, 4vw, 3rem);
   }
 
-  .accent-cta .eyebrow,
   .accent-cta h2,
   .accent-cta p {
     color: var(--color-accent-foreground);
@@ -219,7 +200,6 @@ export const prerender = true;
   }
 
   @media (max-width: 960px) {
-    .page-hero,
     .tool-grid,
     .split-grid,
     .accent-cta {

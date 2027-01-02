@@ -1,4 +1,6 @@
 ---
+import { formatArticleDate } from '../../utils/published-posts';
+import { storyArt } from '../../utils/story-art';
 import ArticleMeta from '../ArticleMeta.astro';
 
 interface Props {
@@ -7,7 +9,7 @@ interface Props {
   description?: string;
   author?: string;
   date: Date;
-  displayDateLabel: string;
+  displayDate: Date;
   readingTime: number;
   sectionCount: number;
   tags: string[];
@@ -20,7 +22,7 @@ const {
   description,
   author,
   date,
-  displayDateLabel,
+  displayDate,
   readingTime,
   sectionCount,
   tags,
@@ -29,9 +31,9 @@ const {
 ---
 
 <header class="blog-post-header article-masthead" data-article-masthead>
-  <div class="article-masthead__folio" aria-hidden="true" data-pagefind-ignore>
-    <span>Field note</span>
-    <span>{displayDateLabel}</span>
+  <div class="article-masthead__folio" data-pagefind-ignore>
+    <img src={storyArt(currentSlug)} width="92" height="64" alt="" class="pixel-art note-art" loading="lazy" />
+    <time datetime={displayDate.toISOString()}>{formatArticleDate(displayDate)}</time>
   </div>
   <div class="article-masthead__content">
     <h1
@@ -106,17 +108,31 @@ const {
     flex-direction: column;
     gap: 0.65rem;
     padding-top: 0.85rem;
-    border-top: 2px solid var(--color-accent);
+    border-top: 0;
     color: var(--color-accent);
     font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 800;
-    letter-spacing: 0.1em;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     line-height: 1.4;
     text-transform: uppercase;
   }
 
-  .article-masthead__folio span:last-child {
+  .article-masthead__folio .note-art {
+    width: min(100%, 10.5rem);
+    height: auto;
+    margin-bottom: 0.6rem;
+  }
+  @media (max-width: 760px) {
+    .article-masthead__folio .note-art {
+      width: 3.5rem;
+      margin-bottom: 0;
+    }
+    .article-masthead__folio time {
+      margin-left: auto;
+    }
+  }
+  .article-masthead__folio time {
     color: var(--color-text-secondary);
     letter-spacing: 0.04em;
     text-transform: none;
@@ -129,12 +145,13 @@ const {
 
   .blog-post-title {
     text-align: left;
-    max-width: 24ch;
+    max-width: 28ch;
+    overflow-wrap: anywhere;
     margin: 0 0 1.25rem;
     color: var(--color-text-primary);
-    font-size: clamp(2.6rem, 5.4vw, 4.8rem);
-    font-weight: 900;
-    line-height: 0.98;
+    font-size: clamp(2.4rem, 4.6vw, 4.15rem);
+    font-weight: 850;
+    line-height: 1.06;
     letter-spacing: -0.03em;
     text-wrap: balance;
   }
@@ -236,7 +253,7 @@ const {
 
     .article-masthead__folio {
       flex-direction: row;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 1rem;
       padding-top: 0.5rem;
@@ -266,7 +283,7 @@ const {
     .blog-post-title {
       max-width: 100%;
       margin-bottom: 0.75rem;
-      font-size: clamp(2.4rem, 11vw, 3.6rem);
+      font-size: clamp(2rem, 8.5vw, 3.2rem);
     }
   }
 </style>

@@ -4,6 +4,7 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import React from 'react';
 import satori from 'satori';
+import { storyArt } from './story-art';
 import {
   cleanText,
   formatSocialDate,
@@ -23,7 +24,6 @@ const CACHE_HEADERS = {
 
 type ThemeConfig = {
   bg: string;
-  panel: string;
   panelSoft: string;
   border: string;
   text: string;
@@ -31,7 +31,6 @@ type ThemeConfig = {
   faint: string;
   accent: string;
   accentText: string;
-  stripe: string;
 };
 
 let interFont: Buffer | undefined;
@@ -67,23 +66,20 @@ function getInterFont(): Buffer {
 function getTheme(theme?: SocialCardData['theme']): ThemeConfig {
   if (theme === 'light') {
     return {
-      bg: '#f6f3ea',
-      panel: '#fffaf0',
+      bg: '#fff6e6',
       panelSoft: '#efe7d8',
       border: '#d8cbb8',
       text: '#141827',
-      muted: '#4b5871',
-      faint: '#7a715f',
-      accent: '#8d3d1f',
+      muted: '#48445c',
+      faint: '#645970',
+      accent: '#91341d',
       accentText: '#fffaf0',
-      stripe: '#24304c',
     };
   }
 
   if (theme === 'retro') {
     return {
       bg: '#121827',
-      panel: '#1f2937',
       panelSoft: '#102b34',
       border: '#2f5f63',
       text: '#ecfeff',
@@ -91,21 +87,18 @@ function getTheme(theme?: SocialCardData['theme']): ThemeConfig {
       faint: '#79a7a0',
       accent: '#38ef7d',
       accentText: '#07120d',
-      stripe: '#ffcc68',
     };
   }
 
   return {
-    bg: '#171a2f',
-    panel: '#222640',
-    panelSoft: '#1f2347',
-    border: '#343a5f',
-    text: '#f6f7ff',
-    muted: '#c8cbe8',
-    faint: '#8f96ba',
-    accent: '#ffcc68',
-    accentText: '#11131f',
-    stripe: '#8d3d1f',
+    bg: '#0f1023',
+    panelSoft: '#1b1b36',
+    border: '#393855',
+    text: '#fff6de',
+    muted: '#cdcbdf',
+    faint: '#bab6d0',
+    accent: '#ffd075',
+    accentText: '#0f1023',
   };
 }
 
@@ -147,42 +140,8 @@ function templateLabel(
   return 'Portfolio';
 }
 
-function createGridLines(theme: ThemeConfig) {
-  const vertical = Array.from({ length: 10 }, (_, index) =>
-    React.createElement('div', {
-      key: `v-${index}`,
-      style: {
-        position: 'absolute',
-        left: `${90 + index * 105}px`,
-        top: '0px',
-        width: '1px',
-        height: '630px',
-        background: theme.border,
-        opacity: index % 2 === 0 ? 0.3 : 0.18,
-      },
-    }),
-  );
-
-  const horizontal = Array.from({ length: 5 }, (_, index) =>
-    React.createElement('div', {
-      key: `h-${index}`,
-      style: {
-        position: 'absolute',
-        left: '0px',
-        top: `${92 + index * 104}px`,
-        width: '1200px',
-        height: '1px',
-        background: theme.border,
-        opacity: index % 2 === 0 ? 0.24 : 0.14,
-      },
-    }),
-  );
-
-  return [...vertical, ...horizontal];
-}
-
 function createTags(tags: string[], theme: ThemeConfig) {
-  return tags.slice(0, 4).map((tag, index) =>
+  return tags.slice(0, 3).map((tag, index) =>
     React.createElement(
       'div',
       {
@@ -193,13 +152,13 @@ function createTags(tags: string[], theme: ThemeConfig) {
           border: `1px solid ${theme.border}`,
           background: theme.panelSoft,
           color: theme.muted,
-          fontSize: 22,
+          fontSize: 19,
           fontWeight: 720,
           lineHeight: 1,
           padding: '11px 16px',
         },
       },
-      truncateText(tag, 22),
+      truncateText(tag, 14),
     ),
   );
 }
@@ -240,112 +199,43 @@ function createMetaItems(data: SocialCardData, theme: ThemeConfig) {
   );
 }
 
-function createRightPanel(data: SocialCardData, theme: ThemeConfig) {
-  // Prefer the post's real tags so the panel is about this piece, not a generic template blurb
-  // (e.g. a Bloom filters article was previously labelled "TypeScript / AI Workflows / Platform").
-  const templateFallback =
-    data.template === 'blog'
-      ? ['Systems', 'Tradeoffs', 'Field Notes']
-      : data.template === 'tech'
-        ? ['TypeScript', 'AI Workflows', 'Platform']
-        : ['Reliable Web', 'Architecture', 'Canada'];
-  const skills = data.tags?.length ? data.tags.slice(0, 3) : templateFallback;
+const pageIllustrations = new Map([
+  ['/blog', 'writing'],
+  ['/projects', 'projects'],
+  ['/about', 'uses'],
+  ['/resume', 'resume'],
+  ['/services', 'services'],
+  ['/uses', 'uses'],
+  ['/videos', 'videos'],
+  ['/contact-me', 'contact'],
+  ['/colophon', 'system'],
+  ['/404', 'lost'],
+  ['/privacy-policy', 'system'],
+  ['/terms-of-service', 'writing'],
+]);
 
-  return React.createElement(
-    'div',
-    {
-      style: {
-        position: 'absolute',
-        top: '56px',
-        right: '56px',
-        width: '294px',
-        height: '518px',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        border: `1px solid ${theme.border}`,
-        background: theme.panel,
-        padding: '28px',
-      },
+function createIllustration(data: SocialCardData) {
+  // Social images are prerendered. Only known artwork filenames may reach the filesystem.
+  const path = data.path ?? '';
+  const file =
+    data.type === 'article'
+      ? storyArt(path.replace(/^\/blog\//, ''))
+      : '/after-hours/scenes/' + (pageIllustrations.get(path) ?? 'projects') + '.png';
+  const root = join(dirname(resolveInterFontPath()), '../../..');
+  const bytes = fs.readFileSync(join(root, 'public', file));
+  const width = data.type === 'article' ? 322 : 390;
+  const height = data.type === 'article' ? 224 : 232;
+  return React.createElement('img', {
+    key: 'illustration',
+    src: 'data:image/png;base64,' + bytes.toString('base64'),
+    width,
+    height,
+    style: {
+      position: 'absolute',
+      top: (SOCIAL_CARD_SIZE.height - height) / 2,
+      right: (420 - width) / 2,
     },
-    [
-      // Monogram + tag list grouped at the top so the panel reads top-down instead of leaving a
-      // large empty gap above the domain footer.
-      React.createElement(
-        'div',
-        {
-          key: 'top',
-          style: {
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '28px',
-          },
-        },
-        [
-          React.createElement(
-            'div',
-            {
-              key: 'monogram',
-              style: {
-                display: 'flex',
-                width: '116px',
-                height: '116px',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: theme.accent,
-                color: theme.accentText,
-                fontSize: 42,
-                fontWeight: 900,
-                lineHeight: 1,
-              },
-            },
-            'PM',
-          ),
-          React.createElement(
-            'div',
-            {
-              key: 'skills',
-              style: {
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '10px',
-              },
-            },
-            skills.map((skill, index) =>
-              React.createElement(
-                'div',
-                {
-                  key: `${skill}-${index}`,
-                  style: {
-                    display: 'flex',
-                    borderTop: `1px solid ${theme.border}`,
-                    paddingTop: '12px',
-                    color: theme.muted,
-                    fontSize: 20,
-                    fontWeight: 720,
-                  },
-                },
-                truncateText(skill, 26),
-              ),
-            ),
-          ),
-        ],
-      ),
-      React.createElement(
-        'div',
-        {
-          key: 'domain',
-          style: {
-            display: 'flex',
-            color: theme.faint,
-            fontSize: 20,
-            fontWeight: 700,
-          },
-        },
-        data.domain || 'piyushmehta.com',
-      ),
-    ],
-  );
+  });
 }
 
 export function createSocialCardElement(input: SocialCardData) {
@@ -365,7 +255,7 @@ export function createSocialCardElement(input: SocialCardData) {
   };
   const theme = getTheme(data.theme);
   const title = truncateText(data.title, data.type === 'article' ? 118 : 100);
-  const description = truncateToSentence(data.description, data.type === 'article' ? 170 : 150);
+  const description = truncateToSentence(data.description, title.length > 80 ? 92 : 125);
   const label = templateLabel(data.type, data.template);
 
   return React.createElement(
@@ -382,47 +272,13 @@ export function createSocialCardElement(input: SocialCardData) {
       },
     },
     [
-      React.createElement('div', {
-        key: 'bg-gradient',
-        style: {
-          position: 'absolute',
-          inset: '0px',
-          background:
-            data.theme === 'light'
-              ? `linear-gradient(135deg, ${theme.bg} 0%, ${theme.panel} 58%, #eadfce 100%)`
-              : `linear-gradient(135deg, ${theme.bg} 0%, ${theme.panelSoft} 58%, #101423 100%)`,
-        },
-      }),
-      ...createGridLines(theme),
-      React.createElement('div', {
-        key: 'top-stripe',
-        style: {
-          position: 'absolute',
-          top: '0px',
-          left: '0px',
-          width: '1200px',
-          height: '12px',
-          background: `linear-gradient(90deg, ${theme.accent} 0%, ${theme.stripe} 72%, ${theme.panel} 100%)`,
-        },
-      }),
-      React.createElement('div', {
-        key: 'left-rail',
-        style: {
-          position: 'absolute',
-          top: '72px',
-          left: '56px',
-          width: '10px',
-          height: '486px',
-          background: theme.accent,
-        },
-      }),
       React.createElement(
         'div',
         {
           key: 'content',
           style: {
             position: 'absolute',
-            left: '96px',
+            left: '60px',
             top: '64px',
             width: '720px',
             height: '504px',
@@ -554,12 +410,15 @@ export function createSocialCardElement(input: SocialCardData) {
           ),
         ],
       ),
-      createRightPanel(data, theme),
+      createIllustration(data),
     ],
   );
 }
 
 export async function renderSocialCardPng(data: SocialCardData): Promise<Buffer> {
+  if (data.path === '/' && data.type === 'website') {
+    return fs.readFileSync(join(dirname(resolveInterFontPath()), '..', 'after-hours-social.png'));
+  }
   const svg = await satori(createSocialCardElement(data), {
     width: SOCIAL_CARD_SIZE.width,
     height: SOCIAL_CARD_SIZE.height,
@@ -619,11 +478,11 @@ export function renderFallbackPng(title?: string): Buffer {
   const safeTitle = escapeXml(truncateText(title || 'Piyush Mehta', 58));
   const svg = `
     <svg width="${SOCIAL_CARD_SIZE.width}" height="${SOCIAL_CARD_SIZE.height}" xmlns="http://www.w3.org/2000/svg">
-      <rect width="1200" height="630" fill="#171a2f"/>
-      <rect x="0" y="0" width="1200" height="12" fill="#ffcc68"/>
-      <text x="96" y="300" fill="#f6f7ff" font-family="Inter" font-size="56" font-weight="700">${safeTitle}</text>
-      <text x="96" y="368" fill="#c8cbe8" font-family="Inter" font-size="28">Piyush Mehta - Senior Software Engineer</text>
-      <text x="96" y="520" fill="#8f96ba" font-family="Inter" font-size="22">piyushmehta.com</text>
+      <rect width="1200" height="630" fill="#0f1023"/>
+      <rect x="0" y="0" width="1200" height="12" fill="#ffd075"/>
+      <text x="96" y="300" fill="#fff6de" font-family="Inter" font-size="56" font-weight="700">${safeTitle}</text>
+      <text x="96" y="368" fill="#cdcbdf" font-family="Inter" font-size="28">Piyush Mehta - Senior Software Engineer</text>
+      <text x="96" y="520" fill="#bab6d0" font-family="Inter" font-size="22">piyushmehta.com</text>
     </svg>
   `;
 
