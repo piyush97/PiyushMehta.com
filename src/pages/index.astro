@@ -1,69 +1,17 @@
 ---
 import { getCollection } from 'astro:content';
-import { caseStudies, caseStudyHref, socialLinks } from '../data/portfolio';
-import speakerPhotoAvif320 from '../images/responsive/piyush-devfest-320.avif';
-import speakerPhotoAvif640 from '../images/responsive/piyush-devfest-640.avif';
-import speakerPhotoAvif960 from '../images/responsive/piyush-devfest-960.avif';
-import speakerPhotoAvif1280 from '../images/responsive/piyush-devfest-1280.avif';
-import HomeContactBand from '../components/home/HomeContactBand.astro';
 import HomeHero from '../components/home/HomeHero.astro';
-import HomeProjects, { type SelectedProject } from '../components/home/HomeProjects.astro';
+import HomeProjects from '../components/home/HomeProjects.astro';
 import HomeRecentWriting from '../components/home/HomeRecentWriting.astro';
+import HomeAbout from '../components/home/HomeAbout.astro';
+import HomeContactBand from '../components/home/HomeContactBand.astro';
 import SubscribeForm from '../components/SubscribeForm.astro';
 import Layout from '../layouts/Layout.astro';
-import { labDemos } from '../data/lab';
-import { toPostSlug } from '../utils/published-posts';
+import '../styles/after-hours.css';
 
 export const prerender = true;
-
 const published = await getCollection('blog', ({ data }) => data.draft !== true);
-const latestPosts = [...published]
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 5);
-const publishedSlugs = new Set(published.map((post) => toPostSlug(post.id)));
-const publishedLabCount = labDemos.filter((demo) => publishedSlugs.has(demo.postSlug)).length;
-
-const caseHref = (title: string) => {
-  const study = caseStudies.find((candidate) => candidate.title === title);
-  return study ? caseStudyHref(study) : '/projects';
-};
-
-const selectedProjects: SelectedProject[] = [
-  {
-    title: 'Cadence',
-    summary:
-      'Local-first meeting intelligence with hybrid FTS5 + vector search and pre-save [C#] citation checks.',
-    detail: 'FastAPI, SQLite WAL, React, and Rust Tauri v2 desktop builds — 12/12 RAG eval, zero-key offline mode.',
-    caseHref: caseHref('Cadence'),
-    links: [
-      { label: 'Live', href: 'https://piyush97.github.io/cadence-meeting-intelligence/' },
-      { label: 'Repo', href: 'https://github.com/piyush97/cadence-meeting-intelligence' },
-    ],
-  },
-  {
-    title: 'agentgate',
-    summary: 'Zero-dependency GitHub Action that catches PRs weakening tests or editing guardrails.',
-    detail: 'Reads .agentgate.json from the base commit and blocks 5 bypass classes.',
-    caseHref: caseHref('agentgate'),
-    links: [
-      { label: 'Repo', href: 'https://github.com/piyush97/agentgate' },
-      { label: 'Simulator', href: '/lab/agent-gate' },
-    ],
-  },
-  {
-    title: 'Understory',
-    summary: 'Reviewed explainers of engineering blog posts with mechanisms, diagrams, and cited claims.',
-    detail: 'Two Cloudflare Workers, D1, and a Zod-validated pipeline kept off the read path.',
-    caseHref: caseHref('Understory'),
-    links: [
-      { label: 'Live', href: 'https://understory.piyushmehta.com/' },
-      { label: 'Repo', href: 'https://github.com/piyush97/understory' },
-    ],
-  },
-];
-
-const portraitAvifSrcset = `${speakerPhotoAvif320.src} 320w, ${speakerPhotoAvif640.src} 640w, ${speakerPhotoAvif960.src} 960w, ${speakerPhotoAvif1280.src} 1280w`;
-const portraitSizes = '(max-width: 820px) calc(100vw - 2rem), 420px';
+const latestPosts = published.sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf()).slice(0,5);
 ---
 
 <Layout
@@ -80,37 +28,32 @@ const portraitSizes = '(max-width: 820px) calc(100vw - 2rem), 420px';
     'AI Workflows',
   ]}
   type="website"
-  preloadImage={speakerPhotoAvif1280.src}
-  preloadImageSrcset={portraitAvifSrcset}
-  preloadImageSizes={portraitSizes}
+  preloadImage="/after-hours/sky0.png"
   compactFooter
 >
-  <div class="home">
-    <HomeHero portraitAvifSrcset={portraitAvifSrcset} portraitSizes={portraitSizes} />
-    <HomeProjects projects={selectedProjects} labCount={publishedLabCount} />
+  <div class="home" data-after-hours>
+    <HomeHero />
+    <HomeProjects />
     <HomeRecentWriting posts={latestPosts} />
-
-    <div class="home-subscribe">
-      <SubscribeForm />
-    </div>
-
-    <HomeContactBand socialLinks={socialLinks} />
+    <HomeAbout />
+    <HomeContactBand />
+  </div>
+  <div class="home-subscribe">
+    <SubscribeForm />
   </div>
 </Layout>
 
+<script>
+  import { initHome } from '../scripts/after-hours/home.js';
+  document.addEventListener('astro:page-load', initHome);
+</script>
+
 <style>
-  .home {
-    color: var(--color-text-primary);
-    background: var(--color-bg);
-  }
-
   .home-subscribe {
-    width: min(var(--ledger-shell, 1120px), calc(100% - clamp(2rem, 5vw, 3rem)));
+    width: min(var(--ledger-shell), calc(100% - 2rem));
     margin-inline: auto;
-    padding-block: clamp(2rem, 4vw, 3rem);
-    border-top: 1px solid var(--color-card-border);
+    padding-block: 2rem;
   }
-
   .home-subscribe :global(.subscribe) {
     margin-top: 0;
     padding-block: 0;

@@ -1,94 +1,10 @@
----
-interface SocialLink {
-  href: string;
-  label: string;
-}
-
-interface Props {
-  socialLinks: readonly SocialLink[];
-}
-
-const { socialLinks } = Astro.props;
----
-
-<section class="home-contact" aria-labelledby="contact-title">
-  <div class="home-contact__copy">
-    <h2 id="contact-title">Work together</h2>
-    <p>
-      I'm open to senior and staff engineering roles as well as focused architecture advisory.
-      If you're working on something interesting, send a note.
-    </p>
-  </div>
-
-  <div class="home-contact__actions">
-    <div class="home-contact__buttons">
-      <a class="btn-primary" href="/contact-me">Send a message</a>
-      <a class="btn-secondary" href="/resume">View résumé</a>
-    </div>
-    <div class="home-contact__social" aria-label="Professional links">
-      {socialLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+<section class="contact-ending" id="contact" aria-label="Get in touch">
+  <canvas id="nightline" aria-hidden="true"></canvas>
+  <div class="bound">
+    <h2>Get in touch</h2>
+    <div class="actions"><a class="tile" href="/contact-me">Send a message <svg aria-hidden="true"><use href="#upRight"/></svg></a>
+      <a href="https://github.com/piyush97">GitHub <svg aria-hidden="true"><use href="#upRight"/></svg></a><a href="https://linkedin.com/in/piyush24/">LinkedIn <svg aria-hidden="true"><use href="#upRight"/></svg></a>
     </div>
   </div>
+  <div class="tools"><a href="#roof" class="back"><svg aria-hidden="true"><use href="#down"/></svg> Back to the roof</a><button type="button" class="pause" title="Pause motion" aria-label="Pause motion"><svg aria-hidden="true"><use href="#pause"/></svg></button></div>
 </section>
-
-<style>
-  .home-contact {
-    width: min(var(--ledger-shell, 1120px), calc(100% - clamp(2rem, 5vw, 3rem)));
-    margin-inline: auto;
-    padding-block: clamp(2.5rem, 5vw, 3.75rem);
-    border-top: 1px solid var(--color-card-border);
-    border-bottom: 1px solid var(--color-card-border);
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
-    gap: clamp(1.5rem, 4vw, 3rem);
-    align-items: center;
-  }
-
-  .home-contact h2 {
-    margin: 0;
-    color: var(--color-text-primary);
-    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  .home-contact__copy p {
-    margin: 0.75rem 0 0;
-    max-width: 36rem;
-    color: var(--color-text-secondary);
-    font-size: 1rem;
-    line-height: 1.65;
-  }
-
-  .home-contact__buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  .home-contact__social {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.25rem;
-    margin-top: 1rem;
-  }
-
-  .home-contact__social a {
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .home-contact__social a:hover {
-    color: var(--color-accent);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  @media (max-width: 780px) {
-    .home-contact {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>
