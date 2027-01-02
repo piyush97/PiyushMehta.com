@@ -2,7 +2,7 @@
 import '../../styles/post-ask-panel.css';
 /**
  * "Ask this note": post-scoped assistant for rendered articles (ADR-0004).
- * Mount once per article page. The trigger is a real link to /ask until the module script upgrades it.
+ * Mount once per article page. ArticleMeta provides the link to /ask that opens this panel once the script is ready.
  * Layout contract: while open on a wide viewport the script sets `data-post-ask="open"` on <html> and the
  * rule below pads the right of `.blog-post-page`, so the panel never covers prose.
  */
@@ -16,26 +16,11 @@ interface Props {
 }
 
 const { slug, title, readingTime, headings } = Astro.props;
-const fallbackQuestion = `Summarize the post: ${title}`;
-const fallbackHref = `/ask#q=${encodeURIComponent(fallbackQuestion)}`;
 const defaultHandoffHref = `/ask#q=${encodeURIComponent(`About "${title}": `)}`;
 void readingTime;
 ---
 
 <div class="post-ask" data-post-ask data-slug={slug} data-title={title} data-pagefind-ignore>
-  <a
-    class="post-ask__trigger"
-    href={fallbackHref}
-    data-post-ask-trigger
-    aria-label="Ask this note"
-  >
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M10 3.5l1.9 5.1 5.1 1.9-5.1 1.9L10 17.5l-1.9-5.1L3 10.5l5.1-1.9z"></path>
-      <path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"></path>
-    </svg>
-    <span>Ask</span>
-  </a>
-
   <aside
     class="post-ask__panel"
     id="post-ask-panel"

@@ -57,7 +57,11 @@ test.describe('redesigned public surfaces', () => {
     await expect(page.locator('a[href="/about"][aria-current="page"]')).toHaveCount(2);
     await expect(page.locator('[data-about-section="focus"] .focus-record')).toHaveCount(3);
     await expect(page.locator('[data-about-section="proof"] .proof-record')).toHaveCount(3);
-    await expect(page.locator('.metric-band .evidence-metric')).toHaveCount(4);
+    await expect(page.locator('.editorial-header')).toContainText('more than five years');
+    const bdo = page.locator('.focus-record').filter({ hasText: 'BDO Canada' });
+    await expect(bdo).toContainText('workflow efficiency by 30%');
+    await expect(bdo).toContainText('vulnerabilities by 35%');
+    await expect(page.locator('[data-about-section="speaking"]')).toContainText('1,500+ developers');
     await expect(page.locator('[data-about-section="proof"] a')).toHaveCount(3);
   });
 
@@ -109,9 +113,11 @@ test.describe('redesigned public surfaces', () => {
     await page.goto('/blog/building-focustube-typesafe-jev/', { waitUntil: 'networkidle' });
 
     await expect(page.locator('[data-article-masthead]')).toHaveCount(1);
-    await expect(page.locator('[data-article-masthead] .article-masthead__folio')).toContainText(
-      'Field note'
-    );
+    const folio = page.locator('[data-article-masthead] .article-masthead__folio');
+    await expect(folio.locator('img')).toBeVisible();
+    const date = page.locator('.article-date-record time');
+    await expect(folio.locator('time')).toHaveText(await date.innerText());
+    await expect(folio.locator('time')).toHaveAttribute('datetime', (await date.getAttribute('datetime'))!);
     await expect(page.locator('main h1')).toHaveCount(1);
     await expect(page.locator('.article-date-record')).toContainText(/Published|Updated/);
   });

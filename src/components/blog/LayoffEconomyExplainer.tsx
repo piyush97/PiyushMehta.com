@@ -117,7 +117,6 @@ const LayoffEconomyExplainer: React.FC = () => {
   return (
     <section className="layoff-economy not-prose" aria-labelledby="layoff-economy-title">
       <div className="layoff-economy__header">
-        <p className="layoff-economy__eyebrow">Interactive explainer</p>
         <h2 id="layoff-economy-title">The layoff wave in one mental model</h2>
         <p>
           Follow the chain from a company payroll decision to local spending, real estate, venture
@@ -308,7 +307,6 @@ const LayoffEconomyExplainer: React.FC = () => {
           gap: 0.35rem;
         }
 
-        .layoff-economy__eyebrow,
         .layoff-economy__metric,
         .layoff-economy__video span {
           margin: 0;

@@ -1,4 +1,5 @@
 ---
+import PixelArrow from '../components/PixelArrow.astro';
 import PageMasthead from '../components/PageMasthead.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import SystemRuntimeCard from '../components/SystemRuntimeCard.astro';
@@ -58,7 +59,6 @@ const architectureRows = [
     <section class="colophon-section" aria-labelledby="colophon-runtime-heading">
       <SectionHeader
         id="colophon-runtime-heading"
-        eyebrow="Live edge"
         title="Runtime telemetry"
         description="Served from a cached Server Island while keeping this route prerendered."
       />
@@ -75,7 +75,6 @@ const architectureRows = [
     <section class="colophon-section" aria-labelledby="colophon-arch-heading">
       <SectionHeader
         id="colophon-arch-heading"
-        eyebrow="Stack & boundaries"
         title="Architecture ledger"
       />
       <div class="colophon-ledger">
@@ -96,7 +95,6 @@ const architectureRows = [
     <section class="colophon-section" aria-labelledby="colophon-gates-heading">
       <SectionHeader
         id="colophon-gates-heading"
-        eyebrow="Verification"
         title="Build & quality gates"
         description={`${systemManifest.publishedPosts} field notes, ${systemManifest.labDemos} interactive simulators, ${systemManifest.caseStudies} case studies, and ${systemManifest.evalCases} Promptfoo RAG eval cases.`}
       />
@@ -108,14 +106,13 @@ const architectureRows = [
     <section class="colophon-section colophon-security" aria-labelledby="colophon-security-heading">
       <SectionHeader
         id="colophon-security-heading"
-        eyebrow="Security & privacy"
         title="Fail-closed defaults"
         description="Strict CSP with SHA-256 script hashes, X-Frame-Options: DENY (relaxed only for /lab/embed/*), COOP/CORP isolation, Turnstile + HMAC chat sessions, and Basic-Auth-protected private conversion stats."
       />
       <p class="colophon-links">
         <a href="/projects/piyushmehta-com">Read full case study</a>
         <a href="https://github.com/piyush97/PiyushMehta.com" target="_blank" rel="noopener noreferrer">
-          Inspect source on GitHub <span aria-hidden="true">↗</span>
+          Inspect source on GitHub <PixelArrow />
         </a>
       </p>
     </section>

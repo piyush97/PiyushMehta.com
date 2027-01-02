@@ -1,9 +1,9 @@
 ---
+import PixelArrow from '../components/PixelArrow.astro';
 import { projectArt } from '../utils/project-art';
 import SpeakerPortrait from '../components/SpeakerPortrait.astro';
 import { Image } from 'astro:assets';
 import EditorialHeader from '../components/EditorialHeader.astro';
-import EvidenceMetricRail from '../components/EvidenceMetricRail.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import talk1 from '../images/talk1.webp';
 import talk2 from '../images/talk2.jpeg';
@@ -13,7 +13,6 @@ import {
   aboutFocusAreas,
   caseStudies,
   caseStudyHref,
-  portfolioMetrics,
   videoHighlights,
   writingHighlights,
 } from '../data/portfolio';
@@ -59,9 +58,8 @@ const speakingArtifacts = [
   <div data-pagefind-body>
     <EditorialHeader
       class="page-hero"
-      eyebrow="Toronto, Canada"
       title="Hi, I’m Piyush."
-      description="I build web platforms and AI tools at Tundra Technical Solutions. I also run a home lab where I can break things on purpose, practice recovering them, and write down what I learn."
+      description="I’m a software engineer in Toronto, Canada. I’ve spent more than five years building production software. At Tundra Technical Solutions I build web platforms and AI tools."
       actions={[
         { href: '/projects', label: 'See work' },
         { href: '/resume', label: 'Read resume', variant: 'secondary' },
@@ -73,27 +71,13 @@ const speakingArtifacts = [
       <div slot="aside"><SpeakerPortrait original /></div>
     </EditorialHeader>
 
-    <div class="metric-band-frame">
-      <EvidenceMetricRail
-        class="metric-band"
-        metrics={portfolioMetrics}
-        label="Selected impact"
-      />
-    </div>
-
     <section class="page-section about-focus" data-about-section="focus">
-      <SectionHeader
-        title="What I focus on"
-        description="Most of my time goes into web architecture, pragmatic AI tooling, and keeping production systems boring to operate."
-      />
+      <SectionHeader title="What I focus on" />
       <div class="focus-register">
-        {aboutFocusAreas.map((area, index) => (
+        {aboutFocusAreas.map((area) => (
           <article class="focus-record">
-            <span class="focus-record__number">{String(index + 1).padStart(2, '0')}</span>
-            <div>
-              <h3>{area.title}</h3>
-              <p>{area.description}</p>
-            </div>
+            <h3>{area.title}</h3>
+            <p>{area.description}</p>
           </article>
         ))}
       </div>
@@ -129,7 +113,7 @@ const speakingArtifacts = [
     <section class="page-section about-speaking" data-about-section="speaking">
       <SectionHeader
         title="Teaching & speaking"
-        description="Community sessions, campus webinars, and recorded walkthroughs from mentoring 1,500+ developers."
+        description="I mentored 1,500+ developers through Google Developer Student Clubs. Here are some of the workshops and talks I gave."
       />
       <div class="speaking-grid">
         {speakingArtifacts.map((item) => (
@@ -145,22 +129,21 @@ const speakingArtifacts = [
       <div class="speaking-videos">
         {featuredVideos.map((video) => (
           <a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noopener noreferrer">
-            <span>{video.topic}</span>
             <strong>{video.title}</strong>
+            <span>{video.topic}</span>
           </a>
         ))}
       </div>
       <div class="speaking-links">
-        <a href="/videos">All technical videos <span aria-hidden="true">↗</span></a>
+        <a href="/videos">All technical videos <PixelArrow /></a>
         <a href="https://piyush97.github.io/Workshops/" target="_blank" rel="noopener noreferrer">
-          Workshop archive <span aria-hidden="true">↗</span>
+          Workshop archive <PixelArrow />
         </a>
       </div>
     </section>
 
     <section class="accent-cta" data-about-section="writing">
       <div>
-        <p class="eyebrow">Writing and teaching</p>
         <h2>From my notebook</h2>
         <p>
           These are a few of the engineering questions I’ve explored in my writing.
@@ -183,22 +166,17 @@ const speakingArtifacts = [
 
 <style>
   .page-section,
-  .metric-band-frame,
   .accent-cta {
     width: min(1120px, calc(100% - 2rem));
     margin-inline: auto;
-  }
-
-  .metric-band-frame {
-    margin-top: 0.5rem;
   }
 
   .page-section {
     padding-block: clamp(3.5rem, 8vw, 6.5rem) 0;
   }
 
-  .about-focus :global(.section-heading) {
-    margin-bottom: 2rem;
+  .about-focus {
+    padding-top: 1rem;
   }
 
   .focus-register,
@@ -208,7 +186,7 @@ const speakingArtifacts = [
 
   .focus-record {
     display: grid;
-    grid-template-columns: minmax(3rem, 0.18fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
     gap: clamp(1rem, 3vw, 2.5rem);
     padding-block: 1.5rem;
     border-bottom: 1px solid var(--color-card-border);
@@ -216,17 +194,6 @@ const speakingArtifacts = [
 
   .focus-record:last-child {
     border-bottom: 0;
-  }
-
-  .focus-record__number,
-  .proof-record__meta {
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    line-height: 1.4;
-    text-transform: uppercase;
   }
 
   .focus-record h3,
@@ -243,6 +210,11 @@ const speakingArtifacts = [
     margin: 0.65rem 0 0;
     color: var(--color-text-secondary);
     line-height: 1.7;
+  }
+
+  .focus-record p {
+    max-width: 68ch;
+    margin: 0;
   }
 
   .about-proof {
@@ -391,12 +363,8 @@ const speakingArtifacts = [
   }
 
   .speaking-videos span {
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    font: 600 0.875rem/1.5 var(--font-mono);
   }
 
   .speaking-videos strong {
@@ -451,13 +419,9 @@ const speakingArtifacts = [
     line-height: 1;
   }
 
-  .accent-cta p:not(.eyebrow) {
+  .accent-cta p {
     margin: 1rem 0 0;
     line-height: 1.7;
-  }
-
-  .accent-cta .eyebrow {
-    color: var(--color-accent-foreground);
   }
 
   .writing-list {
@@ -510,7 +474,6 @@ const speakingArtifacts = [
   }
 
   @media (max-width: 640px) {
-    .metric-band-frame,
     .page-section,
     .accent-cta {
       width: min(100% - 1rem, 1120px);

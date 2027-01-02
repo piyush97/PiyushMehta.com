@@ -1,4 +1,5 @@
 ---
+import { formatArticleDate } from '../../utils/published-posts';
 import { storyArt } from '../../utils/story-art';
 import ArticleMeta from '../ArticleMeta.astro';
 
@@ -8,7 +9,7 @@ interface Props {
   description?: string;
   author?: string;
   date: Date;
-  displayDateLabel: string;
+  displayDate: Date;
   readingTime: number;
   sectionCount: number;
   tags: string[];
@@ -21,7 +22,7 @@ const {
   description,
   author,
   date,
-  displayDateLabel,
+  displayDate,
   readingTime,
   sectionCount,
   tags,
@@ -30,10 +31,9 @@ const {
 ---
 
 <header class="blog-post-header article-masthead" data-article-masthead>
-  <div class="article-masthead__folio" aria-hidden="true" data-pagefind-ignore>
+  <div class="article-masthead__folio" data-pagefind-ignore>
     <img src={storyArt(currentSlug)} width="92" height="64" alt="" class="pixel-art note-art" loading="lazy" />
-    <span>Field note</span>
-    <span>{displayDateLabel}</span>
+    <time datetime={displayDate.toISOString()}>{formatArticleDate(displayDate)}</time>
   </div>
   <div class="article-masthead__content">
     <h1
@@ -128,11 +128,11 @@ const {
       width: 3.5rem;
       margin-bottom: 0;
     }
-    .article-masthead__folio span:last-child {
+    .article-masthead__folio time {
       margin-left: auto;
     }
   }
-  .article-masthead__folio span:last-child {
+  .article-masthead__folio time {
     color: var(--color-text-secondary);
     letter-spacing: 0.04em;
     text-transform: none;

@@ -1,4 +1,5 @@
 ---
+import PixelArrow from '../PixelArrow.astro';
 import { cartridges } from '../../utils/project-art';
 import { caseStudies, caseStudyHref, caseStudySlug } from '../../data/portfolio';
 
@@ -13,7 +14,7 @@ const featured = cartridges.map((slug) => {
   <div class="bound">
     <div class="heading">
       <h2 id="work-heading">Selected work</h2>
-      <a class="jump" href="/projects">All projects <svg aria-hidden="true"><use href="#upRight"/></svg></a>
+      <a class="jump" href="/projects">All projects <PixelArrow /></a>
     </div>
     <noscript><div class="links">
       {featured.map((study) => <a href={caseStudyHref(study)}>{study.title}</a>)}
@@ -50,8 +51,8 @@ const featured = cartridges.map((slug) => {
             </div>
           </div>
           <div class="links">
-            <a href={caseStudyHref(featured[0])}>Case study <svg aria-hidden="true"><use href="#upRight"/></svg></a>
-            <a href="https://github.com/piyush97/cadence-meeting-intelligence">Source code <svg aria-hidden="true"><use href="#upRight"/></svg></a>
+            <a href={caseStudyHref(featured[0])}>Case study <PixelArrow /></a>
+            <a href="https://github.com/piyush97/cadence-meeting-intelligence">Source code <PixelArrow /></a>
           </div>
         </article>
         <article id="agentgate" hidden>
@@ -69,9 +70,9 @@ const featured = cartridges.map((slug) => {
             <p class="result" role="status"></p>
           </div>
           <div class="links">
-            <a href="/lab/agent-gate">Simulator <svg aria-hidden="true"><use href="#upRight"/></svg></a>
-            <a href={caseStudyHref(featured[1])}>Case study <svg aria-hidden="true"><use href="#upRight"/></svg></a>
-            <a href="https://github.com/piyush97/agentgate">Source code <svg aria-hidden="true"><use href="#upRight"/></svg></a>
+            <a href="/lab/agent-gate">Simulator <PixelArrow /></a>
+            <a href={caseStudyHref(featured[1])}>Case study <PixelArrow /></a>
+            <a href="https://github.com/piyush97/agentgate">Source code <PixelArrow /></a>
           </div>
         </article>
         <article id="understory" hidden>
@@ -87,8 +88,8 @@ const featured = cartridges.map((slug) => {
             <p class="result" role="status"></p>
           </div>
           <div class="links">
-            <a href={caseStudyHref(featured[2])}>Case study <svg aria-hidden="true"><use href="#upRight"/></svg></a>
-            <a href="https://understory.piyushmehta.com/">Read Understory <svg aria-hidden="true"><use href="#upRight"/></svg></a>
+            <a href={caseStudyHref(featured[2])}>Case study <PixelArrow /></a>
+            <a href="https://understory.piyushmehta.com/">Read Understory <PixelArrow /></a>
           </div>
         </article>
       </div>

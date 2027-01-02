@@ -6,7 +6,6 @@ interface HeaderAction {
 }
 
 interface Props {
-  eyebrow?: string;
   title: string;
   description?: string;
   actions?: HeaderAction[];
@@ -16,7 +15,6 @@ interface Props {
 }
 
 const {
-  eyebrow,
   title,
   description,
   actions = [],
@@ -28,7 +26,6 @@ const {
 
 <header class={`editorial-header ${className}`} data-reveal>
   <div class="editorial-header__copy">
-    {eyebrow && <p class="editorial-header__eyebrow" data-hero-eyebrow>{eyebrow}</p>}
     <h1 data-hero-title data-pagefind-meta={pagefindTitle}>{title}</h1>
     {description && <p class="editorial-header__description">{description}</p>}
     {
@@ -67,15 +64,6 @@ const {
   .editorial-header__copy {
     position: relative;
     z-index: 1;
-  }
-
-  .editorial-header__eyebrow {
-    margin: 0 0 1rem;
-    color: var(--color-accent);
-    font-size: var(--text-xs);
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
   }
 
   .editorial-header h1 {

@@ -1,4 +1,5 @@
 ---
+import PixelArrow from '../PixelArrow.astro';
 import type { CollectionEntry } from 'astro:content';
 import { storyArt } from '../../utils/story-art';
 import { formatArticleDate, toPostSlug } from '../../utils/published-posts';
@@ -14,7 +15,7 @@ const { posts } = Astro.props;
   <div class="bound">
     <div class="heading">
       <h2 id="writing-heading">Recent writing</h2>
-      <a class="jump" href="/blog">All articles <svg aria-hidden="true"><use href="#upRight"/></svg></a>
+      <a class="jump" href="/blog">All articles <PixelArrow /></a>
     </div>
 
     <ol>
@@ -25,7 +26,7 @@ const { posts } = Astro.props;
             <img width="92" height="64" loading="lazy" src={storyArt(slug)} alt="" />
             <h3 data-vt-title={`post-title-${slug}`}><a href={`/blog/${slug}`}>{post.data.title}</a></h3>
             <time datetime={post.data.date.toISOString()}>{formatArticleDate(post.data.date)}</time>
-            <svg aria-hidden="true"><use href="#upRight"/></svg>
+            <PixelArrow />
           </li>
         );
       })}

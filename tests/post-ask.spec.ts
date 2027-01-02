@@ -270,6 +270,11 @@ test.describe('Ask this note', () => {
     expect(box!.width).toBeGreaterThanOrEqual(44);
     await expect(trigger(page).locator('span')).toBeVisible();
     await expect(trigger(page)).toContainText('Ask');
+    const meta = await page.locator('.article-meta__line').boundingBox();
+    expect(box!.y).toBeGreaterThanOrEqual(meta!.y);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(meta!.y + meta!.height);
+    await page.locator('.blog-post-content').evaluate((el) => el.scrollIntoView());
+    await expect(trigger(page)).not.toBeInViewport();
   });
 
   test('supports multi-turn thread, Stop control, Clear button, and context handoff to /ask', async ({ page }) => {

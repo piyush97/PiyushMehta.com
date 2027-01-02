@@ -1,6 +1,9 @@
+---
+import PixelArrow from '../PixelArrow.astro';
+---
+
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
   <defs>
-    <symbol id="upRight" viewBox="0 0 16 16"><path d="M4 2h10v10h-2V5h-1v2H9v2H7v2H5v2H3v1H2v-3h2V9h2V7h2V5h2V4H4z"/></symbol>
     <symbol id="down" viewBox="0 0 16 16"><path d="M7 1h2v10h2V9h2V7h2v3h-2v2h-2v2H9v2H7v-2H5v-2H3v-2H1V7h2v2h2v2h2z"/></symbol>
     <symbol id="pin" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M5 0h6v1h2v2h1v6h-1v2h-2v2h-1v2H9v1H7v-1H6v-2H5v-2H3V9H2V3h1V1h2zM6 4v1H5v3h1v1h4V8h1V5h-1V4z"/></symbol>
     <symbol id="moon" viewBox="0 0 16 16"><path d="M6 1h4v1H8v2H7v5h2v2h5v-1h1v2h-2v2h-2v1H5v-1H3v-2H2v-2H1V6h1V4h2V2h2zM13 1h1v2h2v1h-2v2h-1V4h-2V3h2z"/></symbol>
@@ -18,7 +21,7 @@
     <p>Senior Software Engineer</p>
     <div class="actions">
       <a href="#work" class="tile">Explore work <svg aria-hidden="true"><use href="#down"/></svg></a>
-      <a href="/resume">Résumé <svg aria-hidden="true"><use href="#upRight"/></svg></a>
+      <a href="/resume">Résumé <PixelArrow /></a>
     </div>
   </div>
   <button id="cat" hidden aria-label="Pet the rooftop cat" title="Pet the cat"></button>

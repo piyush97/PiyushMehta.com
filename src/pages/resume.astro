@@ -1,6 +1,5 @@
 ---
 import {
-  portfolioMetrics,
   resumeAchievements,
   resumeEducation,
   resumeQuickFacts,
@@ -8,7 +7,6 @@ import {
   resumeSkillGroups,
 } from '../data/portfolio';
 import AskLink from '../components/AskLink.astro';
-import EvidenceMetricRail from '../components/EvidenceMetricRail.astro';
 import PageMasthead from '../components/PageMasthead.astro';
 import Layout from '../layouts/Layout.astro';
 
@@ -26,7 +24,7 @@ export const prerender = true;
         class="resume-masthead"
         scene="resume"
         title="Piyush Mehta"
-        description="Senior software engineer in Toronto. I build web platforms and AI tools with TypeScript, React, Node.js and Python."
+        description="Senior software engineer in Toronto with more than five years building production software. I work with TypeScript, React, Node.js and Python."
       >
         <div class="resume-actions">
           <a
@@ -56,14 +54,9 @@ export const prerender = true;
     </aside>
   </section>
 
-  <section class="metrics-band" aria-label="Selected impact">
-    <EvidenceMetricRail metrics={portfolioMetrics} label="Selected impact" />
-  </section>
-
   <section class="resume-section">
     <div class="section-heading">
       <h2>Work history</h2>
-
     </div>
 
     <div class="timeline">
@@ -153,7 +146,6 @@ export const prerender = true;
 <style>
   .resume-hero,
   .resume-section,
-  .metrics-band,
   .resume-cta {
     width: min(1120px, calc(100% - 2rem));
     margin-inline: auto;
@@ -162,16 +154,6 @@ export const prerender = true;
   .resume-hero {
     padding-block: clamp(1.65rem, 4vw, 3.5rem);
   }
-
-  .eyebrow {
-    margin: 0 0 0.9rem;
-    color: var(--color-accent);
-    font-size: var(--text-xs);
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
 
   .section-heading h2,
   .resume-cta h2 {
@@ -220,6 +202,10 @@ export const prerender = true;
     font-size: 1rem;
     font-weight: 700;
     line-height: 1.5;
+  }
+
+  .resume-hero + .resume-section {
+    padding-top: 0;
   }
 
   .resume-section {
@@ -393,8 +379,7 @@ export const prerender = true;
   @media print {
     nav,
     footer,
-    .resume-cta,
-    .metrics-band {
+    .resume-cta {
       display: none !important;
     }
     .resume-hero h1 {

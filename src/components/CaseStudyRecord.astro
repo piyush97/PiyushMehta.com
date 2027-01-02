@@ -1,4 +1,5 @@
 ---
+import PixelArrow from './PixelArrow.astro';
 import { projectArt } from '../utils/project-art';
 import { getLabDemo } from '../data/lab';
 import { type CaseStudy, caseStudySlug } from '../data/portfolio';
@@ -17,7 +18,6 @@ interface Props {
 const { study, index, titleLevel = 'h2' } = Astro.props;
 const Title = titleLevel;
 const SectionHeading = titleLevel === 'h1' ? 'h2' : 'h3';
-const caseNumber = String(index + 1).padStart(2, '0');
 const idPrefix = `case-${index + 1}`;
 const labDemo = study.labSlug ? getLabDemo(study.labSlug) : undefined;
 const slug = caseStudySlug(study);
@@ -30,15 +30,17 @@ const followUp = study.next
 
 <article class="case-record" id={idPrefix} data-case-record data-case-slug={slug}>
   <header class="case-record__masthead">
-    <div class="case-record__folio" aria-label={`Case study ${index + 1}`}>
-      <img class="pixel-art" width="196" height="137" alt="" src={projectArt(study)} transition:name={`cover-${slug}`} />
-      <span>Case {caseNumber}</span>
-      <span>{study.timeframe}</span>
-    </div>
-
+    <img
+      class="case-record__cover pixel-art"
+      width="196"
+      height="137"
+      alt=""
+      src={projectArt(study)}
+      transition:name={`cover-${slug}`}
+    />
     <div class="case-record__identity">
-      <p class="case-record__eyebrow">{study.eyebrow}</p>
       <Title class="case-record__title">{study.title}</Title>
+      <div class="case-record__category">{study.eyebrow}</div>
       <p class="case-record__summary">{study.summary}</p>
     </div>
 
@@ -100,7 +102,7 @@ const followUp = study.next
         <div class="case-record__lab-head">
           <SectionHeading id={`${idPrefix}-simulator`}>Interactive Simulator</SectionHeading>
           <a href={`/lab/${labDemo.slug}`}>
-            Open standalone in Lab <span aria-hidden="true">↗</span>
+            Open standalone in Lab <PixelArrow />
           </a>
         </div>
         {labDemo.component === 'AgentGateSimulator' ? (
@@ -198,35 +200,17 @@ const followUp = study.next
     padding-block: clamp(2.4rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem);
   }
 
-  .case-record__folio {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    line-height: 1.4;
-    text-transform: uppercase;
-  }
-
-  .case-record__folio img {
+  .case-record__cover {
     width: 100%;
     height: auto;
-    margin-bottom: 0.5rem;
-  }
-  .case-record__folio span:last-child {
-    color: var(--color-text-secondary);
+    align-self: center;
   }
 
-  .case-record__eyebrow {
-    margin: 0 0 0.8rem;
+  .case-record__category {
+    margin-top: 0.9rem;
     color: var(--color-text-secondary);
-    font-size: var(--text-xs);
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font: 600 0.875rem/1.5 var(--font-mono);
+    overflow-wrap: anywhere;
   }
 
   .case-record__title {
@@ -477,28 +461,29 @@ const followUp = study.next
   }
 
   @media (max-width: 640px) {
-    .case-record__folio {
-      display: grid;
-      grid-template-columns: 6rem 1fr;
-      align-items: center;
-      gap: 0.3rem 1rem;
-    }
-    .case-record__folio img {
-      grid-row: span 2;
-      margin: 0;
-    }
     .case-record__masthead {
-      grid-template-columns: 1fr;
-      gap: 1.2rem;
+      grid-template-columns: minmax(0, 28%) minmax(0, 1fr);
+      gap: 1.2rem 1rem;
+    }
+
+    .case-record__identity {
+      display: contents;
     }
 
     .case-record__title {
+      grid-area: 1 / 1 / 2 / -1;
       font-size: clamp(3rem, 13vw, 4.5rem);
     }
 
+    .case-record__category {
+      align-self: center;
+      margin: 0;
+    }
+
+    .case-record__summary,
     .case-record__meta {
-      grid-column: auto;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-column: 1 / -1;
+      margin: 0;
     }
 
     .case-record__body {
