@@ -42,6 +42,15 @@ test.describe('portfolio high-leverage upgrades', () => {
     await expect(last).toBeInViewport();
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(width).toBeLessThanOrEqual(320);
+
+    // Long API identifiers must also wrap inside the prose column.
+    await page.goto('/projects/profile-mcp', { waitUntil: 'networkidle' });
+    const architecture = page.getByRole('region', { name: 'Architecture', exact: true });
+    await expect(architecture).toContainText('WebStandardStreamableHTTPServerTransport');
+    expect(await architecture.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
+      await architecture.evaluate((el) => el.clientWidth),
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 
   test('case study dossiers render interactive diagrams, simulators, and backfilled sections', async ({
