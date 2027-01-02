@@ -15,9 +15,9 @@ export const prerender = true;
     <div class="page-hero__copy">
       <PageMasthead
         class="videos-masthead"
-        eyebrow="Videos and workshops"
-        title="Technical teaching, kept practical."
-        description="A small library from my developer education work. The same through-line as the rest of this portfolio: explain the system, show the tradeoffs, and make the next step easier to take."
+        scene="videos"
+        title="Talks & videos"
+        description="Watch me build and debug projects in TypeScript, React and Node.js."
         pagefindTitle="title"
       >
         <div class="actions">
@@ -27,13 +27,6 @@ export const prerender = true;
       </PageMasthead>
     </div>
 
-    <aside class="principle-panel">
-      <p class="eyebrow">Teaching style</p>
-      <h2>Practical first, polished second.</h2>
-      <p>
-        Good technical education gives people a usable mental model, not just a finished demo.
-      </p>
-    </aside>
   </section>
 
   <section class="page-section">
@@ -63,8 +56,8 @@ export const prerender = true;
   <section class="accent-cta">
     <div>
       <p class="eyebrow">Prefer reading?</p>
-      <h2>Same teaching instinct, deeper notes.</h2>
-      <p>Writing gives more room for constraints, diagrams, migrations, and system tradeoffs.</p>
+      <h2>Further reading</h2>
+
     </div>
     <div class="writing-list">
       {writingHighlights.map((item) => (
@@ -86,11 +79,7 @@ export const prerender = true;
   }
 
   .page-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
-    gap: clamp(1.5rem, 5vw, 4rem);
-    align-items: start;
-    padding-block: clamp(4rem, 8vw, 6rem) 3rem;
+    padding-block:clamp(1.65rem,4vw,3.5rem);
   }
 
   .eyebrow {
@@ -102,10 +91,6 @@ export const prerender = true;
     text-transform: uppercase;
   }
 
-  .page-hero__copy :global(.videos-masthead) {
-    --masthead-title-max: 16ch;
-    --masthead-description-max: 44rem;
-  }
 
   h2 {
     margin: 0;
@@ -118,7 +103,6 @@ export const prerender = true;
     line-height: 1.05;
   }
 
-  .principle-panel p,
   .video-card p,
   .accent-cta p {
     color: var(--color-text-secondary);
@@ -132,21 +116,13 @@ export const prerender = true;
     margin-top: 2rem;
   }
 
-  .principle-panel,
   .video-card {
     border: 1px solid var(--color-card-border);
     border-radius: 8px;
     background: var(--color-surface-raised);
   }
 
-  .principle-panel {
-    padding: 1.25rem;
-  }
 
-  .principle-panel h2 {
-    font-size: 1.35rem;
-    line-height: 1.2;
-  }
 
   .page-section {
     padding-block: clamp(3rem, 7vw, 5rem) 0;

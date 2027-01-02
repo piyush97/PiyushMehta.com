@@ -38,9 +38,9 @@ const proofPoints = caseStudies.slice(0, 4);
     <div class="page-hero__copy">
       <PageMasthead
         class="services-masthead"
-        eyebrow="Focused engineering help"
+        scene="services"
         title="Architecture, web platforms, and AI delivery."
-        description="I help teams reason through architecture, ship web platforms, integrate AI workflows, and improve reliability without adding unnecessary complexity."
+        description="I help teams plan migrations, review system designs and bring AI features into production."
         pagefindTitle="title"
       >
         <div class="actions">
@@ -57,8 +57,7 @@ const proofPoints = caseStudies.slice(0, 4);
 
   <section class="page-section">
     <div class="section-heading">
-      <p class="eyebrow">Engagements</p>
-      <h2>Scoped engineering engagements</h2>
+      <h2>Ways to work together</h2>
       <p>
         The best consulting leaves a team with fewer mysteries: clearer tradeoffs, a working path
         forward, and code or documentation that can survive review.
@@ -82,8 +81,7 @@ const proofPoints = caseStudies.slice(0, 4);
 
   <section class="page-section">
     <div class="section-heading">
-      <p class="eyebrow">Proof</p>
-      <h2>The work should make the argument.</h2>
+      <h2>Related projects</h2>
     </div>
     <div class="proof-grid">
       {proofPoints.map((study, index) => (
@@ -99,8 +97,7 @@ const proofPoints = caseStudies.slice(0, 4);
 
   <section class="page-section split-grid">
     <div class="section-heading">
-      <p class="eyebrow">How I work</p>
-      <h2>Boring in places that should be boring.</h2>
+      <h2>How I work</h2>
     </div>
     <div class="stack-list">
       {technologyPrinciples.map((principle, index) => (
@@ -114,8 +111,7 @@ const proofPoints = caseStudies.slice(0, 4);
 
   <section class="accent-cta" id="consultation">
     <div>
-      <p class="eyebrow">Available for focused conversations</p>
-      <h2>Bring a hard constraint.</h2>
+      <h2>Tell me about your project.</h2>
       <p>
         Share the product goal, the system pressure, and what already hurts. I will help turn it
         into a practical engineering path.
@@ -134,11 +130,7 @@ const proofPoints = caseStudies.slice(0, 4);
   }
 
   .page-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
-    gap: clamp(1.5rem, 5vw, 4rem);
-    align-items: end;
-    padding-block: clamp(4rem, 8vw, 6rem) 3rem;
+    padding-block:clamp(1.65rem,4vw,3.5rem);
   }
 
   .eyebrow {
@@ -150,10 +142,6 @@ const proofPoints = caseStudies.slice(0, 4);
     text-transform: uppercase;
   }
 
-  .page-hero__copy :global(.services-masthead) {
-    --masthead-title-max: 16ch;
-    --masthead-description-max: 44rem;
-  }
 
   h2,
   h3 {
@@ -182,11 +170,7 @@ const proofPoints = caseStudies.slice(0, 4);
     margin-top: 2rem;
   }
 
-  .metric-panel-wrap :global(.evidence-metric-rail) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border: 1px solid var(--color-card-border);
-    border-radius: 8px;
-    overflow: hidden;
+  .metric-panel-wrap {margin-top:2.5rem;
   }
 
   .info-card {

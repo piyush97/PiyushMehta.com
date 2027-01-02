@@ -153,8 +153,9 @@ test.describe('portfolio smoke', () => {
     await page.goto('/projects/', { waitUntil: 'networkidle' });
 
     await expect(
-      page.getByRole('heading', { name: /Case studies for engineering leaders/i })
+      page.getByRole('heading', { level: 1, name: 'Project library' })
     ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Case studies' })).toBeVisible();
     await expect(page.getByRole('link', { name: /Cadence/ })).toHaveAttribute('href', '/projects/cadence');
     await expect(page.getByRole('link', { name: /profile-mcp/ })).toHaveAttribute('href', '/projects/profile-mcp');
     await expect(page.getByRole('link', { name: /Enterprise AI Workflows/ })).toHaveAttribute('href', '/projects/enterprise-ai-workflows');

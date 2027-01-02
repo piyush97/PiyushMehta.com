@@ -24,9 +24,9 @@ export const prerender = true;
     <div class="resume-hero__copy">
       <PageMasthead
         class="resume-masthead"
-        eyebrow="Resume"
-        title="Senior software engineer for AI workflows, web platforms, and durable systems."
-        description="This page is written for engineering leaders doing a quick diligence pass. It keeps the signal high: scope, outcomes, stack judgment, and the kinds of systems I like owning."
+        scene="resume"
+        title="Piyush Mehta"
+        description="Senior software engineer in Toronto. I build web platforms and AI tools with TypeScript, React, Node.js and Python."
       >
         <div class="resume-actions">
           <a class="btn-primary" href="/projects">Review case studies</a>
@@ -62,9 +62,8 @@ export const prerender = true;
 
   <section class="resume-section">
     <div class="section-heading">
-      <p class="eyebrow">Experience</p>
-      <h2>Roles with outcomes attached.</h2>
-      <p>Work history trimmed toward delivery signal, not keyword density.</p>
+      <h2>Work history</h2>
+
     </div>
 
     <div class="timeline">
@@ -90,8 +89,7 @@ export const prerender = true;
   <section class="resume-section split-grid">
     <div>
       <div class="section-heading">
-        <p class="eyebrow">Skills</p>
-        <h2>Tools I actually use to ship.</h2>
+        <h2>Technical skills</h2>
       </div>
       <div class="skills-grid">
         {resumeSkillGroups.map((group) => (
@@ -105,8 +103,7 @@ export const prerender = true;
 
     <div>
       <div class="section-heading">
-        <p class="eyebrow">Education</p>
-        <h2>Formal training, kept compact.</h2>
+        <h2>Education</h2>
       </div>
       <div class="stack-list">
         {resumeEducation.map((item) => (
@@ -122,8 +119,7 @@ export const prerender = true;
 
   <section class="resume-section">
     <div class="section-heading">
-      <p class="eyebrow">Recognition</p>
-      <h2>Signals beyond job titles.</h2>
+      <h2>Recognition</h2>
     </div>
     <div class="achievement-grid">
       {resumeAchievements.map((item) => (
@@ -136,8 +132,7 @@ export const prerender = true;
   </section>
 
   <section class="resume-cta">
-    <p class="eyebrow">Best next step</p>
-    <h2>If you need technical judgment, product delivery, or AI workflow help, let’s talk.</h2>
+    <h2>Let’s talk about your team.</h2>
     <p class="resume-ask"><AskLink label="Ask about anything not on the résumé" q="What is Piyush's educational background?" /></p>
     <div class="resume-actions">
       <a class="btn-primary" href="/contact-me">Contact Piyush</a>
@@ -165,11 +160,7 @@ export const prerender = true;
   }
 
   .resume-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
-    gap: clamp(1.5rem, 5vw, 4rem);
-    align-items: start;
-    padding-block: clamp(4rem, 8vw, 6rem) 3rem;
+    padding-block:clamp(1.65rem,4vw,3.5rem);
   }
 
   .eyebrow {
@@ -181,10 +172,6 @@ export const prerender = true;
     text-transform: uppercase;
   }
 
-  .resume-hero__copy :global(.resume-masthead) {
-    --masthead-title-max: 20ch;
-    --masthead-description-max: 44rem;
-  }
 
   .section-heading h2,
   .resume-cta h2 {
@@ -208,23 +195,8 @@ export const prerender = true;
     margin-top: 2rem;
   }
 
-  .resume-summary {
-    border: 1px solid var(--color-card-border);
-    border-radius: 8px;
-    background: var(--color-surface-raised);
-    padding: 1.25rem;
-  }
-
-  .resume-summary dl {
-    margin: 0;
-  }
-
-  .resume-summary div + div {
-    margin-top: 1rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--color-card-border);
-  }
-
+  .resume-summary {margin-top:2rem;border-block:1px solid var(--color-card-border)}
+  .resume-summary dl {margin:0;display:grid;gap:1.4rem;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));padding-block:1.4rem}
   .resume-summary dt {
     color: var(--color-text-muted);
     font-size: var(--text-xs);

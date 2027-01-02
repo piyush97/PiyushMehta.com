@@ -43,15 +43,16 @@ const architectureRows = [
   <div class="colophon-page" data-pagefind-body>
     <div class="colophon-lead">
       <PageMasthead
-        eyebrow="Under the hood"
-        title="The site's own architecture, inspectable."
-        description="PiyushMehta.com treats itself as an engineering artifact: prerendered where static wins, edge-computed where freshness matters, and gated at build time."
+        scene="system"
+        title="How this site runs"
+        description="Astro builds the pages. Cloudflare Workers handle live requests. Here’s what’s running and how I check it."
         pagefindTitle="title"
-      />
+      >
       <p class="colophon-lead__meta">
         <span>SHA {systemManifest.buildSha}</span>
         <span>Built {systemManifest.builtAt.slice(0, 10)}</span>
       </p>
+      </PageMasthead>
     </div>
 
     <section class="colophon-section" aria-labelledby="colophon-runtime-heading">
@@ -146,20 +147,10 @@ const architectureRows = [
     padding-bottom: clamp(4rem, 8vw, 6rem);
   }
 
-  .colophon-lead {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 1rem 2rem;
-    align-items: end;
-    padding-top: clamp(2.5rem, 6vw, 4.5rem);
-  }
-
+  .colophon-lead {padding-top:clamp(1.65rem,4vw,3.5rem)}
   .colophon-lead__meta {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.3rem;
-    margin: 0;
+    display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;
+    margin:1.25rem 0 0;
     color: var(--color-text-secondary);
     font-family: var(--font-mono);
     font-size: var(--text-xs);

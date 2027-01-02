@@ -1,4 +1,5 @@
 ---
+import PageMasthead from '../components/PageMasthead.astro';
 export const prerender = true;
 
 import { getCollection } from 'astro:content';
@@ -16,17 +17,14 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
   noindex={true}
 >
   <section class="not-found">
-    <p class="eyebrow">404</p>
-    <h1>Page not found.</h1>
-    <p class="subtitle">
-      The URL you followed doesn't exist, was moved, or never existed.
-    </p>
+    <PageMasthead scene="lost" title="404. Page not found." description="This stop isn’t on the route. Try another page or search the site.">
     <nav aria-label="Recovery links">
       <a href="/">Home</a>
       <a href="/blog">Writing</a>
       <a href="/projects">Projects</a>
 <a href="/search">Search</a>
     </nav>
+    </PageMasthead>
     <section class="suggestions" data-posts={JSON.stringify(posts)} hidden>
       <h2>Posts close to this URL</h2>
       <ul></ul>
@@ -76,37 +74,12 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
 
 <style>
   .not-found {
-    width: min(640px, calc(100% - 2rem));
+    width: min(1120px, calc(100% - 2rem));
     margin-inline: auto;
-    padding-block: clamp(6rem, 15vw, 10rem);
+    padding-block: clamp(3rem, 7vw, 6rem);
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
-  }
-
-  .eyebrow {
-    margin: 0;
-    color: var(--color-accent);
-    font-size: var(--text-xs);
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  h1 {
-    margin: 0;
-    color: var(--color-text-primary);
-    font-size: clamp(2.8rem, 8vw, 5rem);
-    line-height: 0.98;
-    letter-spacing: -0.02em;
-  }
-
-  .subtitle {
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: 1.1rem;
-    line-height: 1.7;
-    max-width: 36rem;
   }
 
   nav {

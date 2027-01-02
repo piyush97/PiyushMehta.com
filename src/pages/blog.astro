@@ -168,10 +168,10 @@ const archiveSpan =
   <div class="archive-lead">
     <PageMasthead
       class="archive-masthead"
-      eyebrow="Technical writing"
-      title="Engineering field notes."
+      scene="writing"
+      title="Field notes"
       titleId="blog-title"
-      description="Essays, implementation notes, and field reports on architecture, platform reliability, and AI workflows."
+      description="I write about debugging production systems, building AI tools and the tradeoffs I find along the way."
     >
       <div class="archive-meta">
         <ul class="archive-stats" aria-label="Archive at a glance">
@@ -241,10 +241,6 @@ const archiveSpan =
     padding-top: clamp(1.5rem, 4vw, 3rem);
   }
 
-  .archive-lead :global(.archive-masthead) {
-    --masthead-title-max: 30ch;
-    --masthead-description-max: 44rem;
-  }
 
   .archive-meta {
     display: flex;
