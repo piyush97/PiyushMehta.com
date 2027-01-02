@@ -1,277 +1,765 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-08-31T15:30:00Z",
-  "title": "Design System: PiyushMehta.com",
+  "generatedAt": "2027-01-02T14:01:39Z",
+  "title": "Design System: Piyush Mehta · After Hours",
   "extensions": {
     "colorMeta": {
-      "ink-night": {
-        "role": "neutral",
-        "displayName": "Ink Night",
-        "canonical": "#171a2f",
-        "tonalRamp": [
-          "#0f1221",
-          "#171a2f",
-          "#1f2347",
-          "#22264a",
-          "#282e5e",
-          "#2e3360",
-          "#343a5f",
-          "#f6f7ff"
-        ]
-      },
-      "surface-night": {
-        "role": "neutral",
-        "displayName": "Surface Night",
-        "canonical": "#222640",
-        "tonalRamp": [
-          "#0f1221",
-          "#171a2f",
-          "#1f2347",
-          "#222640",
-          "#282e5e",
-          "#2e3360",
-          "#343a5f",
-          "#f6f7ff"
-        ]
-      },
-      "paper-warm": {
-        "role": "neutral",
-        "displayName": "Warm Paper",
-        "canonical": "#f6f3ea",
-        "tonalRamp": [
-          "#121827",
-          "#364057",
-          "#4b5871",
-          "#6e778d",
-          "#ddd3c2",
-          "#e6e8f5",
-          "#fffaf0",
-          "#f6f3ea"
-        ]
-      },
-      "amber-signal": {
+      "accent": {
         "role": "primary",
-        "displayName": "Amber Signal",
-        "canonical": "#ffcc68",
+        "displayName": "Gold",
+        "canonical": "#ffd075",
         "tonalRamp": [
-          "#7a4f00",
-          "#a56d00",
-          "#c58a19",
-          "#e5ad43",
-          "#ffcc68",
-          "#ffd98b",
-          "#ffe8b8",
-          "#fff5df"
+          "oklch(15% 0.1216 82.55)",
+          "oklch(26% 0.1216 82.55)",
+          "oklch(38% 0.1216 82.55)",
+          "oklch(49% 0.1216 82.55)",
+          "oklch(61% 0.1216 82.55)",
+          "oklch(72% 0.1216 82.55)",
+          "oklch(84% 0.1216 82.55)",
+          "oklch(95% 0.1216 82.55)"
         ]
       },
-      "rust-signal": {
-        "role": "primary",
-        "displayName": "Rust Signal",
-        "canonical": "#8d3d1f",
+      "accent-foreground": {
+        "role": "neutral",
+        "displayName": "Midnight on gold",
+        "canonical": "#0f1023",
         "tonalRamp": [
-          "#3b180d",
-          "#572412",
-          "#713019",
-          "#8d3d1f",
-          "#a94e2b",
-          "#c06b4c",
-          "#d99a82",
-          "#f0d0c4"
+          "oklch(15% 0.0386 279.59)",
+          "oklch(26% 0.0386 279.59)",
+          "oklch(38% 0.0386 279.59)",
+          "oklch(49% 0.0386 279.59)",
+          "oklch(61% 0.0386 279.59)",
+          "oklch(72% 0.0386 279.59)",
+          "oklch(84% 0.0386 279.59)",
+          "oklch(95% 0.0386 279.59)"
         ]
       },
       "success": {
-        "role": "tertiary",
-        "displayName": "Success",
-        "canonical": "#a8e6b8",
+        "role": "secondary",
+        "displayName": "Mint",
+        "canonical": "#7ae1be",
         "tonalRamp": [
-          "#194d2b",
-          "#286b3d",
-          "#3f8c55",
-          "#69b879",
-          "#a8e6b8",
-          "#c2edcc",
-          "#dcf5e2",
-          "#f2fbf4"
+          "oklch(15% 0.1096 169.39)",
+          "oklch(26% 0.1096 169.39)",
+          "oklch(38% 0.1096 169.39)",
+          "oklch(49% 0.1096 169.39)",
+          "oklch(61% 0.1096 169.39)",
+          "oklch(72% 0.1096 169.39)",
+          "oklch(84% 0.1096 169.39)",
+          "oklch(95% 0.1096 169.39)"
         ]
       },
       "danger": {
-        "role": "tertiary",
-        "displayName": "Danger",
-        "canonical": "#ff5252",
+        "role": "secondary",
+        "displayName": "Coral",
+        "canonical": "#ff977c",
         "tonalRamp": [
-          "#6b1010",
-          "#941818",
-          "#bd2929",
-          "#e43d3d",
-          "#ff5252",
-          "#ff7777",
-          "#ff9d9d",
-          "#ffd4d4"
+          "oklch(15% 0.1314 35.41)",
+          "oklch(26% 0.1314 35.41)",
+          "oklch(38% 0.1314 35.41)",
+          "oklch(49% 0.1314 35.41)",
+          "oklch(61% 0.1314 35.41)",
+          "oklch(72% 0.1314 35.41)",
+          "oklch(84% 0.1314 35.41)",
+          "oklch(95% 0.1314 35.41)"
+        ]
+      },
+      "info": {
+        "role": "secondary",
+        "displayName": "Sky blue",
+        "canonical": "#9ec9ff",
+        "tonalRamp": [
+          "oklch(15% 0.0892 254.42)",
+          "oklch(26% 0.0892 254.42)",
+          "oklch(38% 0.0892 254.42)",
+          "oklch(49% 0.0892 254.42)",
+          "oklch(61% 0.0892 254.42)",
+          "oklch(72% 0.0892 254.42)",
+          "oklch(84% 0.0892 254.42)",
+          "oklch(95% 0.0892 254.42)"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Midnight",
+        "canonical": "#0f1023",
+        "tonalRamp": [
+          "oklch(15% 0.0386 279.59)",
+          "oklch(26% 0.0386 279.59)",
+          "oklch(38% 0.0386 279.59)",
+          "oklch(49% 0.0386 279.59)",
+          "oklch(61% 0.0386 279.59)",
+          "oklch(72% 0.0386 279.59)",
+          "oklch(84% 0.0386 279.59)",
+          "oklch(95% 0.0386 279.59)"
+        ]
+      },
+      "surface-raised": {
+        "role": "neutral",
+        "displayName": "Deep plum",
+        "canonical": "#1b1b36",
+        "tonalRamp": [
+          "oklch(15% 0.0511 281.79)",
+          "oklch(26% 0.0511 281.79)",
+          "oklch(38% 0.0511 281.79)",
+          "oklch(49% 0.0511 281.79)",
+          "oklch(61% 0.0511 281.79)",
+          "oklch(72% 0.0511 281.79)",
+          "oklch(84% 0.0511 281.79)",
+          "oklch(95% 0.0511 281.79)"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Plum",
+        "canonical": "#262542",
+        "tonalRamp": [
+          "oklch(15% 0.0527 284.03)",
+          "oklch(26% 0.0527 284.03)",
+          "oklch(38% 0.0527 284.03)",
+          "oklch(49% 0.0527 284.03)",
+          "oklch(61% 0.0527 284.03)",
+          "oklch(72% 0.0527 284.03)",
+          "oklch(84% 0.0527 284.03)",
+          "oklch(95% 0.0527 284.03)"
+        ]
+      },
+      "surface-sunken": {
+        "role": "neutral",
+        "displayName": "Night ink",
+        "canonical": "#0a0b1c",
+        "tonalRamp": [
+          "oklch(15% 0.0357 278.98)",
+          "oklch(26% 0.0357 278.98)",
+          "oklch(38% 0.0357 278.98)",
+          "oklch(49% 0.0357 278.98)",
+          "oklch(61% 0.0357 278.98)",
+          "oklch(72% 0.0357 278.98)",
+          "oklch(84% 0.0357 278.98)",
+          "oklch(95% 0.0357 278.98)"
+        ]
+      },
+      "card-border": {
+        "role": "neutral",
+        "displayName": "Plum hairline",
+        "canonical": "#393855",
+        "tonalRamp": [
+          "oklch(15% 0.0499 285.13)",
+          "oklch(26% 0.0499 285.13)",
+          "oklch(38% 0.0499 285.13)",
+          "oklch(49% 0.0499 285.13)",
+          "oklch(61% 0.0499 285.13)",
+          "oklch(72% 0.0499 285.13)",
+          "oklch(84% 0.0499 285.13)",
+          "oklch(95% 0.0499 285.13)"
+        ]
+      },
+      "input-border": {
+        "role": "neutral",
+        "displayName": "Lavender field border",
+        "canonical": "#8885ad",
+        "tonalRamp": [
+          "oklch(15% 0.0596 288.00)",
+          "oklch(26% 0.0596 288.00)",
+          "oklch(38% 0.0596 288.00)",
+          "oklch(49% 0.0596 288.00)",
+          "oklch(61% 0.0596 288.00)",
+          "oklch(72% 0.0596 288.00)",
+          "oklch(84% 0.0596 288.00)",
+          "oklch(95% 0.0596 288.00)"
+        ]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Ivory",
+        "canonical": "#fff6de",
+        "tonalRamp": [
+          "oklch(15% 0.0329 89.84)",
+          "oklch(26% 0.0329 89.84)",
+          "oklch(38% 0.0329 89.84)",
+          "oklch(49% 0.0329 89.84)",
+          "oklch(61% 0.0329 89.84)",
+          "oklch(72% 0.0329 89.84)",
+          "oklch(84% 0.0329 89.84)",
+          "oklch(95% 0.0329 89.84)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Pale lavender",
+        "canonical": "#e5deeb",
+        "tonalRamp": [
+          "oklch(15% 0.0190 309.78)",
+          "oklch(26% 0.0190 309.78)",
+          "oklch(38% 0.0190 309.78)",
+          "oklch(49% 0.0190 309.78)",
+          "oklch(61% 0.0190 309.78)",
+          "oklch(72% 0.0190 309.78)",
+          "oklch(84% 0.0190 309.78)",
+          "oklch(95% 0.0190 309.78)"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Soft lavender",
+        "canonical": "#cdcbdf",
+        "tonalRamp": [
+          "oklch(15% 0.0276 290.39)",
+          "oklch(26% 0.0276 290.39)",
+          "oklch(38% 0.0276 290.39)",
+          "oklch(49% 0.0276 290.39)",
+          "oklch(61% 0.0276 290.39)",
+          "oklch(72% 0.0276 290.39)",
+          "oklch(84% 0.0276 290.39)",
+          "oklch(95% 0.0276 290.39)"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Muted lavender",
+        "canonical": "#bab6d0",
+        "tonalRamp": [
+          "oklch(15% 0.0367 292.60)",
+          "oklch(26% 0.0367 292.60)",
+          "oklch(38% 0.0367 292.60)",
+          "oklch(49% 0.0367 292.60)",
+          "oklch(61% 0.0367 292.60)",
+          "oklch(72% 0.0367 292.60)",
+          "oklch(84% 0.0367 292.60)",
+          "oklch(95% 0.0367 292.60)"
+        ]
+      },
+      "light-accent": {
+        "role": "primary",
+        "displayName": "Rust",
+        "canonical": "#91341d",
+        "tonalRamp": [
+          "oklch(15% 0.1309 34.99)",
+          "oklch(26% 0.1309 34.99)",
+          "oklch(38% 0.1309 34.99)",
+          "oklch(49% 0.1309 34.99)",
+          "oklch(61% 0.1309 34.99)",
+          "oklch(72% 0.1309 34.99)",
+          "oklch(84% 0.1309 34.99)",
+          "oklch(95% 0.1309 34.99)"
+        ]
+      },
+      "light-accent-foreground": {
+        "role": "neutral",
+        "displayName": "Ivory on rust",
+        "canonical": "#fffcf5",
+        "tonalRamp": [
+          "oklch(15% 0.0098 87.47)",
+          "oklch(26% 0.0098 87.47)",
+          "oklch(38% 0.0098 87.47)",
+          "oklch(49% 0.0098 87.47)",
+          "oklch(61% 0.0098 87.47)",
+          "oklch(72% 0.0098 87.47)",
+          "oklch(84% 0.0098 87.47)",
+          "oklch(95% 0.0098 87.47)"
+        ]
+      },
+      "light-success": {
+        "role": "secondary",
+        "displayName": "Forest green",
+        "canonical": "#176b3a",
+        "tonalRamp": [
+          "oklch(15% 0.1105 152.56)",
+          "oklch(26% 0.1105 152.56)",
+          "oklch(38% 0.1105 152.56)",
+          "oklch(49% 0.1105 152.56)",
+          "oklch(61% 0.1105 152.56)",
+          "oklch(72% 0.1105 152.56)",
+          "oklch(84% 0.1105 152.56)",
+          "oklch(95% 0.1105 152.56)"
+        ]
+      },
+      "light-danger": {
+        "role": "secondary",
+        "displayName": "Brick red",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "oklch(15% 0.1821 29.51)",
+          "oklch(26% 0.1821 29.51)",
+          "oklch(38% 0.1821 29.51)",
+          "oklch(49% 0.1821 29.51)",
+          "oklch(61% 0.1821 29.51)",
+          "oklch(72% 0.1821 29.51)",
+          "oklch(84% 0.1821 29.51)",
+          "oklch(95% 0.1821 29.51)"
+        ]
+      },
+      "light-info": {
+        "role": "secondary",
+        "displayName": "Blue",
+        "canonical": "#1f5c99",
+        "tonalRamp": [
+          "oklch(15% 0.1166 251.84)",
+          "oklch(26% 0.1166 251.84)",
+          "oklch(38% 0.1166 251.84)",
+          "oklch(49% 0.1166 251.84)",
+          "oklch(61% 0.1166 251.84)",
+          "oklch(72% 0.1166 251.84)",
+          "oklch(84% 0.1166 251.84)",
+          "oklch(95% 0.1166 251.84)"
+        ]
+      },
+      "light-bg": {
+        "role": "neutral",
+        "displayName": "Warm paper",
+        "canonical": "#fff6e6",
+        "tonalRamp": [
+          "oklch(15% 0.0232 82.12)",
+          "oklch(26% 0.0232 82.12)",
+          "oklch(38% 0.0232 82.12)",
+          "oklch(49% 0.0232 82.12)",
+          "oklch(61% 0.0232 82.12)",
+          "oklch(72% 0.0232 82.12)",
+          "oklch(84% 0.0232 82.12)",
+          "oklch(95% 0.0232 82.12)"
+        ]
+      },
+      "light-surface-raised": {
+        "role": "neutral",
+        "displayName": "Ivory paper",
+        "canonical": "#fffcf5",
+        "tonalRamp": [
+          "oklch(15% 0.0098 87.47)",
+          "oklch(26% 0.0098 87.47)",
+          "oklch(38% 0.0098 87.47)",
+          "oklch(49% 0.0098 87.47)",
+          "oklch(61% 0.0098 87.47)",
+          "oklch(72% 0.0098 87.47)",
+          "oklch(84% 0.0098 87.47)",
+          "oklch(95% 0.0098 87.47)"
+        ]
+      },
+      "light-surface-2": {
+        "role": "neutral",
+        "displayName": "Wheat",
+        "canonical": "#f7ebd3",
+        "tonalRamp": [
+          "oklch(15% 0.0342 84.59)",
+          "oklch(26% 0.0342 84.59)",
+          "oklch(38% 0.0342 84.59)",
+          "oklch(49% 0.0342 84.59)",
+          "oklch(61% 0.0342 84.59)",
+          "oklch(72% 0.0342 84.59)",
+          "oklch(84% 0.0342 84.59)",
+          "oklch(95% 0.0342 84.59)"
+        ]
+      },
+      "light-surface-sunken": {
+        "role": "neutral",
+        "displayName": "Parchment",
+        "canonical": "#f5e8ce",
+        "tonalRamp": [
+          "oklch(15% 0.0371 84.58)",
+          "oklch(26% 0.0371 84.58)",
+          "oklch(38% 0.0371 84.58)",
+          "oklch(49% 0.0371 84.58)",
+          "oklch(61% 0.0371 84.58)",
+          "oklch(72% 0.0371 84.58)",
+          "oklch(84% 0.0371 84.58)",
+          "oklch(95% 0.0371 84.58)"
+        ]
+      },
+      "light-card-border": {
+        "role": "neutral",
+        "displayName": "Sand hairline",
+        "canonical": "#dfcdb9",
+        "tonalRamp": [
+          "oklch(15% 0.0338 70.29)",
+          "oklch(26% 0.0338 70.29)",
+          "oklch(38% 0.0338 70.29)",
+          "oklch(49% 0.0338 70.29)",
+          "oklch(61% 0.0338 70.29)",
+          "oklch(72% 0.0338 70.29)",
+          "oklch(84% 0.0338 70.29)",
+          "oklch(95% 0.0338 70.29)"
+        ]
+      },
+      "light-input-border": {
+        "role": "neutral",
+        "displayName": "Mauve field border",
+        "canonical": "#887381",
+        "tonalRamp": [
+          "oklch(15% 0.0331 338.38)",
+          "oklch(26% 0.0331 338.38)",
+          "oklch(38% 0.0331 338.38)",
+          "oklch(49% 0.0331 338.38)",
+          "oklch(61% 0.0331 338.38)",
+          "oklch(72% 0.0331 338.38)",
+          "oklch(84% 0.0331 338.38)",
+          "oklch(95% 0.0331 338.38)"
+        ]
+      },
+      "light-text-primary": {
+        "role": "neutral",
+        "displayName": "Midnight heading",
+        "canonical": "#1b1937",
+        "tonalRamp": [
+          "oklch(15% 0.0565 284.14)",
+          "oklch(26% 0.0565 284.14)",
+          "oklch(38% 0.0565 284.14)",
+          "oklch(49% 0.0565 284.14)",
+          "oklch(61% 0.0565 284.14)",
+          "oklch(72% 0.0565 284.14)",
+          "oklch(84% 0.0565 284.14)",
+          "oklch(95% 0.0565 284.14)"
+        ]
+      },
+      "light-text": {
+        "role": "neutral",
+        "displayName": "Plum text",
+        "canonical": "#2c2643",
+        "tonalRamp": [
+          "oklch(15% 0.0524 292.32)",
+          "oklch(26% 0.0524 292.32)",
+          "oklch(38% 0.0524 292.32)",
+          "oklch(49% 0.0524 292.32)",
+          "oklch(61% 0.0524 292.32)",
+          "oklch(72% 0.0524 292.32)",
+          "oklch(84% 0.0524 292.32)",
+          "oklch(95% 0.0524 292.32)"
+        ]
+      },
+      "light-text-secondary": {
+        "role": "neutral",
+        "displayName": "Slate text",
+        "canonical": "#48445c",
+        "tonalRamp": [
+          "oklch(15% 0.0402 292.12)",
+          "oklch(26% 0.0402 292.12)",
+          "oklch(38% 0.0402 292.12)",
+          "oklch(49% 0.0402 292.12)",
+          "oklch(61% 0.0402 292.12)",
+          "oklch(72% 0.0402 292.12)",
+          "oklch(84% 0.0402 292.12)",
+          "oklch(95% 0.0402 292.12)"
+        ]
+      },
+      "light-text-muted": {
+        "role": "neutral",
+        "displayName": "Muted plum",
+        "canonical": "#645970",
+        "tonalRamp": [
+          "oklch(15% 0.0387 306.64)",
+          "oklch(26% 0.0387 306.64)",
+          "oklch(38% 0.0387 306.64)",
+          "oklch(49% 0.0387 306.64)",
+          "oklch(61% 0.0387 306.64)",
+          "oklch(72% 0.0387 306.64)",
+          "oklch(84% 0.0387 306.64)",
+          "oklch(95% 0.0387 306.64)"
+        ]
+      },
+      "scene-ink": {
+        "role": "neutral",
+        "displayName": "Scene ink",
+        "canonical": "#161329",
+        "tonalRamp": [
+          "oklch(15% 0.0431 288.20)",
+          "oklch(26% 0.0431 288.20)",
+          "oklch(38% 0.0431 288.20)",
+          "oklch(49% 0.0431 288.20)",
+          "oklch(61% 0.0431 288.20)",
+          "oklch(72% 0.0431 288.20)",
+          "oklch(84% 0.0431 288.20)",
+          "oklch(95% 0.0431 288.20)"
+        ]
+      },
+      "scene-paper": {
+        "role": "neutral",
+        "displayName": "Scene ivory",
+        "canonical": "#fff6de",
+        "tonalRamp": [
+          "oklch(15% 0.0329 89.84)",
+          "oklch(26% 0.0329 89.84)",
+          "oklch(38% 0.0329 89.84)",
+          "oklch(49% 0.0329 89.84)",
+          "oklch(61% 0.0329 89.84)",
+          "oklch(72% 0.0329 89.84)",
+          "oklch(84% 0.0329 89.84)",
+          "oklch(95% 0.0329 89.84)"
+        ]
+      },
+      "scene-gold": {
+        "role": "primary",
+        "displayName": "Scene gold",
+        "canonical": "#ffd075",
+        "tonalRamp": [
+          "oklch(15% 0.1216 82.55)",
+          "oklch(26% 0.1216 82.55)",
+          "oklch(38% 0.1216 82.55)",
+          "oklch(49% 0.1216 82.55)",
+          "oklch(61% 0.1216 82.55)",
+          "oklch(72% 0.1216 82.55)",
+          "oklch(84% 0.1216 82.55)",
+          "oklch(95% 0.1216 82.55)"
+        ]
+      },
+      "scene-gold-edge": {
+        "role": "primary",
+        "displayName": "Scene orange edge",
+        "canonical": "#ef8751",
+        "tonalRamp": [
+          "oklch(15% 0.1447 46.84)",
+          "oklch(26% 0.1447 46.84)",
+          "oklch(38% 0.1447 46.84)",
+          "oklch(49% 0.1447 46.84)",
+          "oklch(61% 0.1447 46.84)",
+          "oklch(72% 0.1447 46.84)",
+          "oklch(84% 0.1447 46.84)",
+          "oklch(95% 0.1447 46.84)"
         ]
       }
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Display",
-        "purpose": "Homepage hero statements and first-viewport claims."
+        "displayName": "Page title",
+        "purpose": "Short titles in illustrated mastheads."
       },
-      "body": { "displayName": "Body", "purpose": "Prose, descriptions, and explanatory content." },
+      "home-section": {
+        "displayName": "Home section",
+        "purpose": "Selected work, Recent writing and About me."
+      },
+      "section": {
+        "displayName": "Section heading",
+        "purpose": "Shared section headings inside the site."
+      },
+      "headline": {
+        "displayName": "Article headline",
+        "purpose": "The full field note title above the byline."
+      },
+      "title": {
+        "displayName": "Recent title",
+        "purpose": "Recent writing links on the home page."
+      },
+      "question": {
+        "displayName": "Project question",
+        "purpose": "The question beside each cartridge."
+      },
+      "body": {
+        "displayName": "Article text",
+        "purpose": "Long-form paragraphs in field notes."
+      },
+      "home-body": {
+        "displayName": "Home text",
+        "purpose": "Project descriptions on the home shelf."
+      },
+      "button": {
+        "displayName": "Action",
+        "purpose": "Primary and secondary actions on interior pages."
+      },
       "label": {
-        "displayName": "Label",
-        "purpose": "Metadata, eyebrows, and compact navigation context."
+        "displayName": "Technical detail",
+        "purpose": "Sample names and timestamps in project examples."
       }
     },
     "shadows": [
       {
-        "name": "soft-surface",
-        "value": "0 2px 6px 0 rgba(0, 0, 0, 0.1)",
-        "purpose": "Quiet separation for grouped controls."
-      },
-      {
-        "name": "card-emphasis",
-        "value": "5px 5px 15px rgba(0, 0, 0, 0.12)",
-        "purpose": "Legacy card separation where required by the incumbent surface."
-      },
-      {
-        "name": "interactive-hover",
-        "value": "0 16px 40px rgba(0, 0, 0, 0.18)",
-        "purpose": "Hover elevation for writing-list items."
+        "name": "scene-ink",
+        "value": "1px 0 var(--scene-ink),-1px 0 var(--scene-ink),0 -1px var(--scene-ink),0 2px var(--scene-ink),0 2px 4px var(--scene-ink)",
+        "purpose": "Text shadow on labels and links over the skyline."
       }
     ],
     "motion": [
-      { "name": "fast", "value": "150ms", "purpose": "Small control and color transitions." },
-      { "name": "base", "value": "240ms", "purpose": "Default reveal and state transitions." },
       {
-        "name": "slow",
-        "value": "560ms",
-        "purpose": "Navigation entrance and larger authored moments."
+        "name": "motion-fast",
+        "value": "150ms",
+        "purpose": "Filter and link color changes."
       },
       {
-        "name": "ease-out",
+        "name": "motion-ease-out",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Default easing for transforms and opacity."
+        "purpose": "Movement of scene actions, arrows and project text."
+      },
+      {
+        "name": "shimmer",
+        "value": "3.4s steps(4) infinite",
+        "purpose": "Stars on the home title and cartridge shelf while motion is enabled."
+      },
+      {
+        "name": "twinkle",
+        "value": "1.7s steps(4) 2",
+        "purpose": "Masthead stars when reduced motion is off."
+      },
+      {
+        "name": "lift",
+        "value": "0.38s steps(4)",
+        "purpose": "Masthead illustration on hover."
+      },
+      {
+        "name": "read-in",
+        "value": "0.45s var(--motion-ease-out)",
+        "purpose": "Move newly selected project text up 8px."
+      },
+      {
+        "name": "portrait",
+        "value": "0.52s var(--motion-ease-out)",
+        "purpose": "Reveal the speaker photograph with a vertical wipe."
       }
     ],
     "breakpoints": [
-      { "name": "mobile-nav", "value": "767px" },
-      { "name": "compact", "value": "620px" },
-      { "name": "tablet", "value": "920px" },
-      { "name": "wide", "value": "1024px" }
+      {
+        "name": "compact-library",
+        "value": "1050px"
+      },
+      {
+        "name": "desktop-contents-min",
+        "value": "1024px"
+      },
+      {
+        "name": "stack-library",
+        "value": "820px"
+      },
+      {
+        "name": "desktop-nav-min",
+        "value": "768px"
+      },
+      {
+        "name": "mobile-article",
+        "value": "760px"
+      },
+      {
+        "name": "masthead-container",
+        "value": "680px"
+      },
+      {
+        "name": "mobile-home",
+        "value": "620px"
+      },
+      {
+        "name": "stack-contact-fields",
+        "value": "560px"
+      },
+      {
+        "name": "full-width-buttons",
+        "value": "480px"
+      },
+      {
+        "name": "narrow-home",
+        "value": "385px"
+      }
     ]
   },
   "components": [
     {
-      "name": "Primary Button",
+      "name": "Explore work",
+      "kind": "button",
+      "refersTo": "scene-action",
+      "description": "A gold action over the city in either theme.",
+      "html": "<a class=\"ds-scene\" href=\"#work\">Explore work <svg viewBox=\"0 0 16 16\" width=\"1em\" height=\"1em\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M7 1h2v10h2V9h2V7h2v3h-2v2h-2v2H9v2H7v-2H5v-2H3v-2H1V7h2v2h2v2h2z\"/></svg></a>",
+      "css": ".ds-scene{display:inline-flex;align-items:center;gap:1.25em;padding:.76em 1.38em .79em;background:var(--scene-gold,#ffd075);color:var(--scene-ink,#161329);font:850 clamp(16px,1.18vw,21px)/1.6 var(--font-sans,Muli,sans-serif);text-decoration:none;border-top:3px solid var(--scene-paper,#fff6de);border-bottom:5px solid var(--scene-gold-edge,#ef8751);clip-path:var(--pixel-cut,polygon( 0 5px,5px 5px,5px 0,calc(100% - 5px) 0,calc(100% - 5px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px) ));transition:transform .24s var(--motion-ease-out,cubic-bezier(0.16,1,0.3,1)),background-color .2s}.ds-scene:hover,.ds-scene:focus-visible{background:var(--scene-paper,#fff6de);transform:translateY(-3px)}.ds-scene:focus-visible{clip-path:none;outline:3px solid var(--scene-gold,#ffd075);outline-offset:5px}.ds-scene:active{transform:translateY(2px)}.ds-scene svg{transition:transform .28s var(--motion-ease-out,cubic-bezier(0.16,1,0.3,1))}.ds-scene:hover svg{transform:translateY(3px)}@media(max-width:620px){.ds-scene{gap:.8em;font-size:15px;padding:.6em 1.15em}}@media(prefers-reduced-motion:reduce){.ds-scene,.ds-scene svg{transition:none}}"
+    },
+    {
+      "name": "Primary action",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "High-contrast action with a theme-semantic signal background.",
-      "html": "<button class=\"ds-button-primary\" type=\"button\">Inspect the work</button>",
-      "css": ".ds-button-primary { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 6px; background: var(--color-accent); color: var(--color-accent-foreground); font: 700 1rem/1.2 Muli, sans-serif; cursor: pointer; } .ds-button-primary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }"
+      "description": "The main action on an interior page.",
+      "html": "<a class=\"ds-primary\" href=\"/contact-me\">Start a conversation</a>",
+      "css": ".ds-primary{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:2.75rem;padding:.7rem 1.15rem;font:700 1rem/1.15 var(--font-sans,Muli,sans-serif);text-decoration:none;transition:border-color .15s,background-color .15s,color .15s}.ds-primary{background:var(--color-accent,#ffd075);color:var(--color-accent-foreground,#0f1023);border-bottom:4px solid var(--color-accent-darker,color-mix(in srgb,var(--color-accent,#ffd075) 80%,black));clip-path:var(--pixel-cut,polygon( 0 5px,5px 5px,5px 0,calc(100% - 5px) 0,calc(100% - 5px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px) ))}.ds-primary:hover{background:var(--color-accent-darker,color-mix(in srgb,var(--color-accent,#ffd075) 80%,black))}.ds-primary:focus-visible{clip-path:none}.ds-primary:focus-visible{outline:2px solid var(--color-accent,#ffd075);outline-offset:3px}@media(max-width:480px){.ds-primary{width:100%}}"
     },
     {
-      "name": "Secondary Link",
+      "name": "Secondary action",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Quiet outlined action for adjacent navigation or lower-priority work.",
-      "html": "<a class=\"ds-button-secondary\" href=\"/blog/\">Read the notebook</a>",
-      "css": ".ds-button-secondary { display: inline-flex; min-height: 44px; align-items: center; padding: 10px 16px; border: 1px solid var(--color-card-border); border-radius: 6px; color: var(--color-text-primary); font: 700 1rem/1.2 Muli, sans-serif; text-decoration: none; } .ds-button-secondary:hover { border-color: var(--color-accent); color: var(--color-accent); transform: translateY(-1px); } .ds-button-secondary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }"
+      "description": "An alternate action beside the main link.",
+      "html": "<a class=\"ds-secondary\" href=\"/projects\">Review case studies</a>",
+      "css": ".ds-secondary{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:2.75rem;padding:.7rem 1.15rem;font:700 1rem/1.15 var(--font-sans,Muli,sans-serif);text-decoration:none;transition:border-color .15s,background-color .15s,color .15s}.ds-secondary{background:var(--color-surface-raised,#1b1b36);color:var(--color-text-primary,#fff6de);border:1px solid var(--color-card-border,#393855);border-radius:.375rem}.ds-secondary:hover{color:var(--color-accent,#ffd075);border-color:var(--color-accent,#ffd075)}.ds-secondary:focus-visible{outline:2px solid var(--color-accent,#ffd075);outline-offset:3px}@media(max-width:480px){.ds-secondary{width:100%}}"
     },
     {
-      "name": "Text Field",
-      "kind": "input",
-      "refersTo": "input",
-      "description": "Compact labeled field for contact flows.",
-      "html": "<label class=\"ds-field\"><span>Email address</span><input type=\"email\" placeholder=\"you@domain.com\"></label>",
-      "css": ".ds-field { display: grid; gap: 6px; color: var(--color-text-secondary); font: 700 .875rem/1.2 Muli, sans-serif; } .ds-field input { min-height: 44px; padding: 10px 12px; border: 1px solid var(--color-card-border); border-radius: 6px; background: var(--color-bg); color: var(--color-text-primary); font: inherit; } .ds-field input:focus-visible { border-color: var(--color-accent); outline: 2px solid color-mix(in srgb, var(--color-accent) 28%, transparent); outline-offset: 1px; }"
-    },
-    {
-      "name": "Primary Navigation",
+      "name": "Section links",
       "kind": "nav",
       "refersTo": "navigation",
-      "description": "Sticky full-width shell with centered content, brand, routes, theme action, and mobile control.",
-      "html": "<nav class=\"ds-nav\" aria-label=\"Primary navigation\"><a class=\"ds-nav-brand\" href=\"/\">PM <strong>Piyush Mehta</strong></a><div class=\"ds-nav-links\"><a href=\"/projects/\">Work</a><a href=\"/blog/\">Writing</a></div><div class=\"ds-nav-actions\"><button type=\"button\" aria-label=\"Toggle theme\">Theme</button><button type=\"button\" aria-label=\"Toggle menu\">Menu</button></div></nav>",
-      "css": ".ds-nav { position: sticky; top: 0; z-index: 50; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; min-height: 64px; align-items: center; padding: 10px max(16px, calc((100vw - 1120px) / 2)); border-bottom: 1px solid var(--color-card-border); background: rgb(var(--color-bg-rgb) / .86); backdrop-filter: blur(16px); color: var(--color-text-secondary); font: 700 .92rem/1.2 Muli, sans-serif; } .ds-nav-links, .ds-nav-actions { display: flex; align-items: center; gap: 6px; } .ds-nav-links { justify-content: center; } .ds-nav a, .ds-nav button { padding: 9px 12px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; text-decoration: none; } .ds-nav a:hover, .ds-nav a:focus-visible, .ds-nav button:hover, .ds-nav button:focus-visible { background: color-mix(in srgb, var(--color-accent) 8%, transparent); color: var(--color-accent); } .ds-nav-brand { color: var(--color-text-primary) !important; } @media (max-width: 767px) { .ds-nav-links { display: none; } }"
+      "description": "Desktop navigation with the current section underlined.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Primary navigation\"><a href=\"/blog\">Writing</a><a aria-current=\"page\" href=\"/projects\">Work</a><a href=\"/lab\">Lab</a><a href=\"/about\">About</a><a href=\"/contact-me\">Contact</a></nav>",
+      "css": ".ds-nav{display:flex;flex-wrap:wrap;gap:.25rem;justify-content:center;background:var(--color-bg,#0f1023)}.ds-nav a{display:flex;align-items:center;box-sizing:border-box;min-height:2.75rem;padding:.5rem .75rem;font:600 .92rem/1.5 var(--font-sans,Muli,sans-serif);color:var(--color-text-secondary,#cdcbdf);text-decoration:none;transition:color .15s,background-color .15s}.ds-nav a:hover{color:var(--color-accent,#ffd075);background:rgba(var(--color-accent-rgb,255,208,117),.08)}.ds-nav a[aria-current=page]{color:var(--color-accent,#ffd075);border-bottom:3px solid;background:transparent}.ds-nav a:focus-visible{outline:2px solid var(--color-accent,#ffd075);outline-offset:3px}"
     },
     {
-      "name": "Evidence Card",
-      "kind": "card",
-      "refersTo": "card",
-      "description": "Tonal container for a case study, notebook entry, or measurable outcome.",
-      "html": "<article class=\"ds-card\"><p class=\"ds-card-label\">Outcome</p><h2>Evidence before adjectives</h2><p>Show the decision, constraint, and result.</p></article>",
-      "css": ".ds-card { padding: 22px; border: 1px solid var(--color-card-border); border-radius: 12px; background: var(--color-surface-raised); color: var(--color-text-primary); } .ds-card-label { margin: 0 0 10px; color: var(--color-accent); font: 800 .8rem/1.2 Muli, sans-serif; letter-spacing: .12em; text-transform: uppercase; } .ds-card h2 { margin: 0; font: 800 1.35rem/1.2 Muli, sans-serif; } .ds-card p:last-child { color: var(--color-text-secondary); line-height: 1.625; }"
-    },
-    {
-      "name": "Tag Chip",
+      "name": "Topic filters",
       "kind": "chip",
-      "refersTo": "chips",
-      "description": "Compact theme-semantic tag used for post metadata and filters.",
-      "html": "<a class=\"ds-chip\" href=\"/blog/?theme=systems\">#systems</a>",
-      "css": ".ds-chip { display: inline-flex; min-height: 44px; align-items: center; padding: 4px 12px; border: 1px solid color-mix(in srgb, var(--color-accent) 32%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--color-accent) 10%, transparent); color: var(--color-accent); font: 700 .875rem/1.2 Muli, sans-serif; text-decoration: none; } .ds-chip:hover, .ds-chip:focus-visible { background: color-mix(in srgb, var(--color-accent) 20%, transparent); }"
+      "refersTo": "topic",
+      "description": "The selected topic has a stepped outline and a filled face.",
+      "html": "<div class=\"ds-topics\" role=\"group\" aria-label=\"Filter case studies by category\"><button type=\"button\" aria-pressed=\"true\">All</button><button type=\"button\" aria-pressed=\"false\">AI &amp; Agents</button><button type=\"button\" aria-pressed=\"false\">Enterprise</button></div>",
+      "css": ".ds-topics{display:flex;flex-wrap:wrap;gap:.5rem}.ds-topics button{min-height:2.75rem;padding:.4rem .9rem;border:1px solid var(--color-card-border,#393855);background:var(--color-surface-raised,#1b1b36);color:var(--color-text-secondary,#cdcbdf);font:700 .925rem/1.25 var(--font-sans,Muli,sans-serif);cursor:pointer;transition:color var(--motion-fast,150ms),border-color var(--motion-fast,150ms)}.ds-topics button:hover{border-color:var(--color-accent,#ffd075);color:var(--color-accent,#ffd075)}.ds-topics button[aria-pressed=true]{clip-path:var(--pixel-cut,polygon( 0 5px,5px 5px,5px 0,calc(100% - 5px) 0,calc(100% - 5px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px) ));border-color:var(--color-accent,#ffd075);background:var(--color-accent,#ffd075);color:var(--color-accent-foreground,#0f1023)}.ds-topics button:focus-visible{clip-path:none}.ds-topics button:focus-visible{outline:2px solid var(--color-accent,#ffd075);outline-offset:3px}"
     },
     {
-      "name": "Writing List",
-      "kind": "custom",
-      "refersTo": "writing-list",
-      "description": "Reading-first article row with metadata, title, description, tags, and a clear action.",
-      "html": "<section class=\"ds-writing-list\"><article><div class=\"ds-writing-meta\">Aug 31, 2026 · 6 min read</div><h3><a href=\"/blog/systems/\">Evidence before adjectives</a></h3><p>Implementation notes and tradeoffs from production systems.</p><div class=\"ds-writing-footer\"><span class=\"ds-writing-tag\">systems</span><a href=\"/blog/systems/\">Read article</a></div></article></section>",
-      "css": ".ds-writing-list { display: grid; gap: 1px; border: 1px solid var(--color-card-border); background: var(--color-card-border); } .ds-writing-list article { display: grid; gap: 14px; padding: 22px; background: var(--color-surface-raised); transition: transform 220ms ease, box-shadow 220ms ease; } .ds-writing-list article:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(0, 0, 0, .18); } .ds-writing-list h3, .ds-writing-list p { margin: 0; } .ds-writing-list h3 { font: 800 clamp(1.45rem, 3vw, 2.2rem)/1.08 Muli, sans-serif; } .ds-writing-list h3 a, .ds-writing-footer a { color: var(--color-text-primary); text-decoration: none; } .ds-writing-meta { color: var(--color-text-muted); font: .86rem/1.2 Muli, sans-serif; } .ds-writing-list p { color: var(--color-text-secondary); line-height: 1.7; } .ds-writing-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; } .ds-writing-tag { display: inline-flex; min-height: 44px; align-items: center; padding: 4px 12px; border: 1px solid color-mix(in srgb, var(--color-accent) 32%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--color-accent) 10%, transparent); color: var(--color-accent); font: 700 .875rem/1.2 Muli, sans-serif; } .ds-writing-footer a { color: var(--color-accent); font-weight: 800; }"
+      "name": "Contact field",
+      "kind": "input",
+      "refersTo": "contact-field",
+      "description": "A visible label and a stronger border distinguish the field from its panel.",
+      "html": "<label class=\"ds-field\">Email<input type=\"email\" name=\"email\" autocomplete=\"email\" placeholder=\"you@example.com\" required></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:.45rem;font:800 .98rem/1.5 var(--font-sans,Muli,sans-serif);color:var(--color-text-primary,#fff6de)}.ds-field input{box-sizing:border-box;min-height:3rem;padding:.7rem .9rem;border:1px solid var(--color-input-border,#8885ad);border-radius:0;background:var(--color-bg,#0f1023);color:var(--color-text-primary,#fff6de);font:400 1rem/1.5 var(--font-sans,Muli,sans-serif);transition:border-color .15s}.ds-field input::placeholder{color:var(--color-text-muted,#bab6d0);opacity:1}.ds-field input:focus{border-color:var(--color-accent,#ffd075);outline:2px solid var(--color-accent,#ffd075);outline-offset:2px}.ds-field input[aria-invalid=true]{border-color:var(--color-danger,#ff977c)}.ds-field input:focus-visible{outline:2px solid var(--color-accent,#ffd075);outline-offset:3px}"
+    },
+    {
+      "name": "Project selector",
+      "kind": "nav",
+      "refersTo": "project-selector",
+      "description": "The underline follows the selected cartridge.",
+      "html": "<div class=\"ds-projects\" role=\"group\" aria-label=\"Select a project\"><button type=\"button\" aria-pressed=\"true\">Cadence</button><button type=\"button\" aria-pressed=\"false\">agentgate</button><button type=\"button\" aria-pressed=\"false\">Understory</button></div>",
+      "css": ".ds-projects button{display:flex;align-items:center;min-height:44px;padding:0;border:0;background:none;cursor:pointer;font:800 15px/1.6 var(--font-sans,Muli,sans-serif);color:var(--color-text-secondary,#cdcbdf);transition:color .2s,background-color .2s}.ds-projects{display:flex;gap:clamp(23px,2vw,38px);border-bottom:1px solid var(--color-card-border,#393855)}.ds-projects button{color:var(--color-text-muted,#bab6d0);font-size:clamp(16px,1.32vw,21px);border-bottom:3px solid transparent;padding-bottom:8px;margin-bottom:-1px}.ds-projects button:hover,.ds-projects button[aria-pressed=true]{color:var(--tone,var(--color-accent,#ffd075))}.ds-projects button[aria-pressed=true]{border-color:currentColor}@media(max-width:820px){.ds-projects{justify-content:space-between}}@media(max-width:620px){.ds-projects{gap:5px}.ds-projects button{font-size:clamp(15px,4vw,18px)}}@media(max-width:385px){.ds-projects button{font-size:14px}}.ds-projects button:focus-visible{outline:3px solid var(--color-accent,#ffd075);outline-offset:5px}"
+    },
+    {
+      "name": "Flip cartridge",
+      "kind": "button",
+      "refersTo": "flip",
+      "description": "A keyboard alternative to dragging the model.",
+      "html": "<button type=\"button\" class=\"ds-flip\" aria-pressed=\"false\"><svg viewBox=\"0 0 16 16\" width=\"1em\" height=\"1em\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M1 3h2v2h2V3h8v2h2v4h-2V6H7v2H5v2H3V8H1zM1 11h2v1h10v-1h2v2h-2v1H3v-1H1z\"/></svg> Flip cartridge</button>",
+      "css": ".ds-flip{display:flex;align-items:center;min-height:44px;padding:0;border:0;background:none;cursor:pointer;font:800 15px/1.6 var(--font-sans,Muli,sans-serif);color:var(--color-text-secondary,#cdcbdf);transition:color .2s,background-color .2s}.ds-flip{gap:.57em}.ds-flip:hover{color:var(--tone,var(--color-accent,#ffd075))}.ds-flip:focus-visible{outline:3px solid var(--color-accent,#ffd075);outline-offset:5px}"
+    },
+    {
+      "name": "Meeting choices",
+      "kind": "button",
+      "refersTo": "option",
+      "description": "Each choice selects a quotation and time in the sample meeting.",
+      "html": "<div class=\"ds-meeting\" role=\"group\" aria-label=\"Find a decision in the sample meeting\"><button type=\"button\" aria-pressed=\"true\">Database</button><button type=\"button\" aria-pressed=\"false\">Sessions</button><button type=\"button\" aria-pressed=\"false\">Events</button></div>",
+      "css": ".ds-meeting button{display:flex;align-items:center;min-height:44px;padding:0;border:0;background:none;cursor:pointer;font:800 15px/1.6 var(--font-sans,Muli,sans-serif);color:var(--color-text-secondary,#cdcbdf);transition:color .2s,background-color .2s}.ds-meeting{display:flex;flex-wrap:wrap;gap:6px}.ds-meeting button{padding:.5em 1.02em;background:var(--color-bg,#0f1023);color:var(--color-text-primary,#fff6de);border-radius:5px}.ds-meeting button:hover{color:var(--color-accent,#ffd075)}.ds-meeting button[aria-pressed=true]{color:var(--color-accent-foreground,#0f1023);background:var(--tone,var(--color-accent,#ffd075))}@media(max-width:620px){.ds-meeting{gap:4px}.ds-meeting button{padding:8px 12px;font-size:14px}}@media(max-width:385px){.ds-meeting button{padding:7px 9px}}.ds-meeting button:focus-visible{outline:3px solid var(--color-accent,#ffd075);outline-offset:5px}"
+    },
+    {
+      "name": "Test check",
+      "kind": "card",
+      "refersTo": "demo",
+      "description": "The change and the reason for blocking it share a raised surface.",
+      "html": "<section class=\"ds-demo\"><div>Test check <span>Sample · cart.test.ts</span></div><div class=\"ds-changes\" role=\"group\" aria-label=\"Choose a proposed test change\"><button type=\"button\" aria-pressed=\"true\">Skip test</button><button type=\"button\" aria-pressed=\"false\">Run test</button><button type=\"button\" aria-pressed=\"false\">Focus test</button></div><pre>- test('cart', checkCart)\n+ <span>test.skip('cart', checkCart)</span></pre><p role=\"status\">Blocked · test-weakened. The test would never run.</p></section>",
+      "css": ".ds-demo{--tone:var(--color-danger,#ff977c);padding:clamp(16px,1.7vw,27px);border-radius:10px;background:var(--color-surface-raised,#1b1b36);color:var(--color-text-primary,#fff6de)}.ds-demo>div:first-child{display:flex;justify-content:space-between;gap:1em;font:600 13px/1.4 var(--font-mono,'Source Code Pro',monospace);color:var(--color-text-secondary,#cdcbdf)}.ds-demo div span{color:var(--tone);text-align:right}.ds-demo .ds-changes{margin:14px 0 20px}.ds-demo pre{margin:0;font:550 15px/1.7 var(--font-mono,'Source Code Pro',monospace);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--color-text-muted,#bab6d0)}.ds-demo pre span{color:var(--color-text-primary,#fff6de)}.ds-demo p{margin:18px 0 0;font:700 16px/1.5 var(--font-sans,Muli,sans-serif);color:var(--color-danger,#ff977c)}@media(max-width:385px){.ds-demo{padding:14px 11px}}.ds-changes button{display:flex;align-items:center;min-height:44px;padding:0;border:0;background:none;cursor:pointer;font:800 15px/1.6 var(--font-sans,Muli,sans-serif);color:var(--color-text-secondary,#cdcbdf);transition:color .2s,background-color .2s}.ds-changes{display:flex;flex-wrap:wrap;gap:6px}.ds-changes button{padding:.5em 1.02em;background:var(--color-bg,#0f1023);color:var(--color-text-primary,#fff6de);border-radius:5px}.ds-changes button:hover{color:var(--color-accent,#ffd075)}.ds-changes button[aria-pressed=true]{color:var(--color-accent-foreground,#0f1023);background:var(--tone,var(--color-accent,#ffd075))}@media(max-width:620px){.ds-changes{gap:4px}.ds-changes button{padding:8px 12px;font-size:14px}}@media(max-width:385px){.ds-changes button{padding:7px 9px}}.ds-changes button:focus-visible{outline:3px solid var(--color-accent,#ffd075);outline-offset:5px}"
     }
   ],
   "narrative": {
-    "northStar": "The Evidence Ledger",
-    "overview": "PiyushMehta.com is a public engineering record, not a generic personal brand template. The visual system treats every page as a legible ledger of decisions: cool ink surfaces hold the work, warm amber marks the signal, and typography carries the authority. The result is technical and editorial without pretending to be a dashboard. It should feel useful to an engineering leader evaluating judgment, a reader staying with a difficult idea, or a collaborator looking for proof.\n\nThe incumbent world is compact at the navigation level and spacious at section boundaries. It uses a dark-first palette with a warm paper/light theme, semantic tokens shared across both, and small tonal shifts rather than decorative noise. Motion is brief and state-oriented: opacity and transforms reveal content, controls respond with restrained translation, and reduced motion preserves hierarchy without blocking access. The authored direction generally avoids gradient text, emoji-led visual language, thick colored side rails, and bounce-heavy feedback, but the incumbent still has scoped exceptions: ArticleMeta and blog explainers retain Unicode/emoji glyphs, PostReactions uses a 1.28× reaction-pop overshoot, TechComparison uses a 1.05× selected-control scale, and body/legacy card surfaces retain background gradients. Treat these as content- or component-specific legacy treatments, not defaults for new UI.",
+    "northStar": "Toronto after hours",
+    "overview": "Piyush and his cat sit above Toronto at sunset. A streetcar crosses the city at the foot of the home page. Between those scenes, readers can flip a project cartridge, find a quote in a sample meeting or check whether a test would run.\n\nOn interior pages, the illustrations get smaller. Each project keeps its cover from the shelf through the index to the case study. A field note has a small picture beside its date, leaving room for the argument and the code.",
     "keyCharacteristics": [
-      "Evidence-first editorial hierarchy",
-      "Cool ink surfaces with a rare amber signal",
-      "Muli for voice; Source Code Pro for code and measured data",
-      "Tonal layering and thin borders before heavy shadows",
-      "Route-scoped responsive grids: homepage at 1180px/900px/640px/480px, writing at 860px/640px, and about/contact at 960px/640px"
+      "Custom pixel wordmark and original city scenes",
+      "Illustrated cartridges with a technical tradeoff on the back",
+      "Left-aligned reading columns and illustrated lists divided by thin rules"
     ],
     "rules": [
       {
-        "name": "The Ledger Rule",
-        "body": "Use the accent to mark decisions and actions, not to decorate every surface. Let neutral hierarchy do most of the speaking.",
+        "name": "The Scene Rule",
+        "body": "Keep the rooftop and streetcar scenes in their own palette. Use scene gold, ivory and plum ink for controls over the city. The Night and Sunset controls change the rooftop lighting independently of the reading theme.",
         "section": "colors"
       },
       {
-        "name": "The Two-Ink Rule",
-        "body": "Dark and light themes share semantic roles, but each theme chooses its own readable ink, surface, border, and signal values. Never paste dark-theme values into the light theme.",
+        "name": "The Project Color Rule",
+        "body": "On the home shelf, match the active underline, selected example and first link to the project. Cadence uses `--color-accent`, agentgate uses `--color-danger` and Understory uses `--color-success`. These resolve to gold, coral and mint in dark mode and rust, red and green in light mode.",
         "section": "colors"
       },
       {
-        "name": "The Weight Before Color Rule",
-        "body": "Establish hierarchy with size, weight, and spacing first; use the accent for a precise semantic distinction.",
+        "name": "The Reading Rule",
+        "body": "Set article headlines, project questions, controls and paragraphs in Mulish, registered as `Muli`. Reserve Source Code Pro for code, timestamps and technical details.",
         "section": "typography"
-      },
-      {
-        "name": "The Code Means Code Rule",
-        "body": "Use the monospace face for source, commands, dates, metrics, and other measured artifacts only.",
-        "section": "typography"
-      },
-      {
-        "name": "The Quiet Rest Rule",
-        "body": "A surface should be visually calm before interaction. Depth appears through tonal separation, borders, and purposeful hover/focus state.",
-        "section": "elevation"
       }
     ],
     "dos": [
-      "Do make the evidence, constraint, tradeoff, or outcome the visual focal point.",
-      "Do use semantic theme tokens from src/styles/global.css instead of introducing one-off palette values.",
-      "Do preserve the dark ink / warm paper theme pairing and its readable text roles.",
-      "Do use Muli for interface and prose, and monospace only for code, data, dates, or measurements.",
-      "Do keep focus states visible, touch targets comfortable, and mobile panels keyboard-operable.",
-      "Do use authored SVG icons with consistent stroke weight when an interface icon is needed.",
-      "Do prefer 1px full borders, tonal surfaces, and restrained shadows over decorative side rails."
+      "Do check articles, examples and direct links in both themes.",
+      "Do give icon controls accessible names and keep keyboard focus visible over the art.",
+      "Do use monochrome SVGs for controls and crisp pixel scaling for illustrations."
     ],
     "donts": [
-      "Don't invent testimonials, clients, metrics, credentials, or outcomes to fill visual space.",
-      "Don't use gradient text as decoration. Background gradients remain in the body wash, legacy cards, form shells, reaction sheen, and some content surfaces; they are scoped exceptions, not a general component recipe.",
-      "Don't make emoji or Unicode glyphs the default icon system. ArticleMeta share actions and blog explainers retain legacy/content-specific glyphs (including quiz feedback and TechComparison logos); new interface icons should use authored SVG.",
-      "Don't use interaction overshoot as a general feedback pattern. PostReactions' 1.28× icon pop and TechComparison's 1.05× selected scale are incumbent exceptions; ordinary controls should use restrained translation or color change.",
-      "Don't animate width, height, or other layout properties when a transform can express the same state.",
-      "Don't use bounce or spring motion for ordinary navigation, feedback, or reveal states.",
-      "Don't use thick colored border-left or border-right treatments on cards, callouts, list items, or alerts.",
-      "Don't make the accent omnipresent. Its rarity is what makes an active state legible."
+      "Don't apply pixel scaling to photographs or the rendered cartridge canvas.",
+      "Don't use color alone to communicate a result.",
+      "Don't add decorative gradients, glow, glass effects or grids of identical marketing cards."
     ]
   }
 }
