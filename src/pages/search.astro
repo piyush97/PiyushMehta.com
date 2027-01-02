@@ -86,7 +86,7 @@ export const prerender = true;
           showSubResults: true,
           showImages: false,
           translations: {
-            placeholder: 'Search posts, notes, and pages…',
+            placeholder: 'Search the site…',
             zero_results: 'Nothing matched [SEARCH_TERM]. Try a broader word.',
           },
         });
@@ -197,6 +197,11 @@ export const prerender = true;
   .search-shell :global(.pagefind-ui__search-input) {
     color: var(--color-text-primary);
     background: var(--color-surface-raised);
+  }
+
+  .search-shell :global(.pagefind-ui__search-input::placeholder) {
+    color: var(--color-text-muted);
+    opacity: 1;
   }
 
   .search-shell :global(.pagefind-ui__search-input:focus-visible) {

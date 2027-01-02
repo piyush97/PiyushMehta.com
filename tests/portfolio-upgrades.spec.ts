@@ -30,6 +30,20 @@ test.describe('portfolio high-leverage upgrades', () => {
     await expect(page.locator('[data-case-count]')).toHaveText('14');
   });
 
+  test('case diagrams scroll inside the article on small phones', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/projects/cadence', { waitUntil: 'networkidle' });
+    const tabs = page.locator('[data-case-diagram]').getByRole('tablist');
+    await expect(tabs).toBeVisible();
+    expect(await tabs.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    const last = tabs.getByRole('tab').last();
+    await tabs.getByRole('tab').first().press('End');
+    await expect(last).toHaveAttribute('aria-selected', 'true');
+    await expect(last).toBeInViewport();
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width).toBeLessThanOrEqual(320);
+  });
+
   test('case study dossiers render interactive diagrams, simulators, and backfilled sections', async ({
     page,
   }) => {

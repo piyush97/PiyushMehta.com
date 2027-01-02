@@ -25,7 +25,8 @@ test.describe('conversion beacons', () => {
     await page.waitForLoadState('load');
     await page.locator('[data-conversion="reading_path_click"]').first().click();
     await expect(page).toHaveURL(/\/blog\/[a-z0-9-]+\/?$/);
-    await expect.poll(() => events).toEqual(['reading_path_click']);
+    // A fresh visit also reports the destination post. Either beacon may arrive first.
+    await expect.poll(() => [...events].sort()).toEqual(['post_view', 'reading_path_click']);
   });
 
   test('stats page asks for a password', async ({ request }) => {

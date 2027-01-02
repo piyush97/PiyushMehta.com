@@ -171,7 +171,7 @@ const quickLinks = [
           showSubResults: true,
           showImages: false,
           translations: {
-            placeholder: 'Search posts, case studies, and notes…',
+            placeholder: 'Search the site…',
             zero_results: 'Nothing matched [SEARCH_TERM]. Try a broader word, or ask Piyush below.',
           },
         });
@@ -454,6 +454,11 @@ const quickLinks = [
     background: var(--color-bg);
     color: var(--color-text-primary);
     border-color: var(--color-input-border);
+  }
+
+  .site-search__mount :global(.pagefind-ui__search-input::placeholder) {
+    color: var(--color-text-muted);
+    opacity: 1;
   }
 
   .site-search__mount :global(.pagefind-ui__search-input:focus-visible) {
