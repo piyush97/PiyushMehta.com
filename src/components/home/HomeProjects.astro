@@ -1,71 +1,97 @@
 ---
 import { cartridges } from '../../utils/project-art';
 import { caseStudies, caseStudyHref, caseStudySlug } from '../../data/portfolio';
-const featured = cartridges.map(slug=>{
-  const study=caseStudies.find(s=>caseStudySlug(s)===slug);
-  if(!study)throw new Error(`Missing cartridge case study: ${slug}`);
+
+const featured = cartridges.map((slug) => {
+  const study = caseStudies.find((s) => caseStudySlug(s) === slug);
+  if (!study) throw new Error(`Missing cartridge case study: ${slug}`);
   return study;
 });
 ---
- <section class="band" id="work" aria-labelledby="work-heading">
-    <div class="bound">
-      <div class="heading"><h2 id="work-heading">Selected work</h2><a class="jump" href="/projects">All projects <svg aria-hidden="true"><use href="#upRight"/></svg></a></div>
-      <noscript><div class="links">
-        {featured.map(study => <a href={caseStudyHref(study)}>{study.title}</a>)}
-      </div></noscript>
-      <div class="library">
-        <div class="shelf">
-          <div class="model">
-            <svg aria-hidden="true"><use href="#star"/></svg><svg aria-hidden="true"><use href="#star"/></svg><svg aria-hidden="true"><use href="#star"/></svg>
-            <div id="cart" role="img" aria-label="Three-dimensional Cadence cartridge. Drag to rotate.">
-              <div id="fallback"><img src="/after-hours/cover0.png" alt=""><span>Python · SQLite · Rust</span></div>
+
+<section class="band" id="work" aria-labelledby="work-heading">
+  <div class="bound">
+    <div class="heading">
+      <h2 id="work-heading">Selected work</h2>
+      <a class="jump" href="/projects">All projects <svg aria-hidden="true"><use href="#upRight"/></svg></a>
+    </div>
+    <noscript><div class="links">
+      {featured.map((study) => <a href={caseStudyHref(study)}>{study.title}</a>)}
+    </div></noscript>
+    <div class="library">
+      <div class="shelf">
+        <div class="model">
+          <svg aria-hidden="true"><use href="#star"/></svg><svg aria-hidden="true"><use href="#star"/></svg><svg aria-hidden="true"><use href="#star"/></svg>
+          <div id="cart" role="img" aria-label="Three-dimensional Cadence cartridge. Drag to rotate.">
+            <div id="fallback"><img src="/after-hours/cover0.png" alt=""><span>Python · SQLite · Rust</span></div>
+          </div>
+        </div>
+        <p id="tradeoff" class="spoken" role="status" aria-atomic="true"></p>
+        <button id="turn" aria-describedby="tradeoff" aria-pressed="false"><svg aria-hidden="true"><use href="#repeat"/></svg> <span>Flip cartridge</span></button>
+      </div>
+      <div class="worknav" aria-label="Select a project" role="group">
+        {featured.map((study, i) => <button aria-controls={caseStudySlug(study)} aria-pressed={i === 0 ? 'true' : 'false'}>{study.title}</button>)}
+      </div>
+      <div class="projects">
+        <article id="cadence">
+          <h3>Who made that call?</h3>
+          <p>I built Cadence to answer questions across meetings. It searches transcripts locally and verifies every citation before it saves an answer.</p>
+          <div class="demo">
+            <div class="demohead">Sample meeting <span>Q4 architecture review</span></div>
+            <div class="options" role="group" aria-label="Find a decision in the sample meeting">
+              <button aria-pressed="true">Database</button>
+              <button aria-pressed="false">Sessions</button>
+              <button aria-pressed="false">Events</button>
+            </div>
+            <div id="quote" aria-live="polite">
+              <div class="wave"><span>03:20</span><canvas width="290" height="30" aria-hidden="true"></canvas><span>12:12</span></div>
+              <blockquote>“We agreed to defer Postgres sharding until Q2 next year and move forward with two dedicated read replicas plus PgBouncer transaction pooling capped at 25 backend connections per pod.”</blockquote>
+              <small>Maya Chen</small>
             </div>
           </div>
-          <p id="tradeoff" class="spoken" role="status" aria-atomic="true"></p>
-          <button id="turn" aria-describedby="tradeoff" aria-pressed="false"><svg aria-hidden="true"><use href="#repeat"/></svg> <span>Flip cartridge</span></button>
-        </div>
-        <div class="worknav" aria-label="Select a project" role="group">
-          {featured.map((study,i)=><button aria-controls={caseStudySlug(study)} aria-pressed={i===0?'true':'false'}>{study.title}</button>)}
-        </div>
-        <div class="projects">
-          <article id="cadence">
-            <h3>Who made that call?</h3>
-            <p>I built Cadence to answer questions across meetings. It searches transcripts locally and verifies every citation before it saves an answer.</p>
-            <div class="demo">
-              <div class="demohead">Sample meeting <span>Q4 architecture review</span></div>
-              <div class="options" role="group" aria-label="Find a decision in the sample meeting"><button aria-pressed="true">Database</button><button aria-pressed="false">Sessions</button><button aria-pressed="false">Events</button></div>
-              <div id="quote" aria-live="polite">
-                <div class="wave"><span>03:20</span><canvas width="290" height="30" aria-hidden="true"></canvas><span>12:12</span></div>
-                <blockquote>“We agreed to defer Postgres sharding until Q2 next year and move forward with two dedicated read replicas plus PgBouncer transaction pooling capped at 25 backend connections per pod.”</blockquote>
-                <small>Maya Chen</small>
-              </div>
+          <div class="links">
+            <a href={caseStudyHref(featured[0])}>Case study <svg aria-hidden="true"><use href="#upRight"/></svg></a>
+            <a href="https://github.com/piyush97/cadence-meeting-intelligence">Source code <svg aria-hidden="true"><use href="#upRight"/></svg></a>
+          </div>
+        </article>
+        <article id="agentgate" hidden>
+          <h3>The tests passed. Why?</h3>
+          <p>An agent can get a green build by skipping the failing test. My GitHub Action checks the diff against the rules from the base commit.</p>
+          <div class="demo">
+            <div class="demohead">Test check <span>Sample · cart.test.ts</span></div>
+            <div class="options" role="group" aria-label="Choose a proposed test change">
+              <button aria-pressed="true">Skip test</button>
+              <button aria-pressed="false">Run test</button>
+              <button aria-pressed="false">Focus test</button>
             </div>
-            <div class="links"><a href={caseStudyHref(featured[0])}>Case study <svg aria-hidden="true"><use href="#upRight"/></svg></a><a href="https://github.com/piyush97/cadence-meeting-intelligence">Source code <svg aria-hidden="true"><use href="#upRight"/></svg></a></div>
-          </article>
-          <article id="agentgate" hidden>
-            <h3>The tests passed. Why?</h3>
-            <p>An agent can get a green build by skipping the failing test. My GitHub Action checks the diff against the rules from the base commit.</p>
-            <div class="demo">
-              <div class="demohead">Test check <span>Sample · cart.test.ts</span></div>
-              <div class="options" role="group" aria-label="Choose a proposed test change"><button aria-pressed="true">Skip test</button><button aria-pressed="false">Run test</button><button aria-pressed="false">Focus test</button></div>
-              <pre><code>- test('cart', checkCart)
+            <pre><code>- test('cart', checkCart)
 + <span id="code">test.skip('cart', checkCart)</span></code></pre>
-              <p class="result" role="status"></p>
+            <p class="result" role="status"></p>
+          </div>
+          <div class="links">
+            <a href="/lab/agent-gate">Simulator <svg aria-hidden="true"><use href="#upRight"/></svg></a>
+            <a href={caseStudyHref(featured[1])}>Case study <svg aria-hidden="true"><use href="#upRight"/></svg></a>
+            <a href="https://github.com/piyush97/agentgate">Source code <svg aria-hidden="true"><use href="#upRight"/></svg></a>
+          </div>
+        </article>
+        <article id="understory" hidden>
+          <h3>Can I follow that source?</h3>
+          <p>Understory explains engineering articles. I check each citation before publishing, so a broken reference stops the draft before it reaches a reader.</p>
+          <div class="demo">
+            <div class="demohead">Reference check <span>Sample explainer</span></div>
+            <div class="options" role="group" aria-label="Change the citation reference">
+              <button aria-pressed="true">Known source</button>
+              <button aria-pressed="false">Missing source</button>
             </div>
-            <div class="links"><a href="/lab/agent-gate">Simulator <svg aria-hidden="true"><use href="#upRight"/></svg></a><a href={caseStudyHref(featured[1])}>Case study <svg aria-hidden="true"><use href="#upRight"/></svg></a><a href="https://github.com/piyush97/agentgate">Source code <svg aria-hidden="true"><use href="#upRight"/></svg></a></div>
-          </article>
-          <article id="understory" hidden>
-            <h3>Can I follow that source?</h3>
-            <p>Understory explains engineering articles. I check each citation before publishing, so a broken reference stops the draft before it reaches a reader.</p>
-            <div class="demo">
-              <div class="demohead">Reference check <span>Sample explainer</span></div>
-              <div class="options" role="group" aria-label="Change the citation reference"><button aria-pressed="true">Known source</button><button aria-pressed="false">Missing source</button></div>
-              <blockquote>“Article generation runs on a separate Worker.” <strong id="cite">[s1]</strong></blockquote>
-              <p class="result" role="status"></p>
-            </div>
-            <div class="links"><a href={caseStudyHref(featured[2])}>Case study <svg aria-hidden="true"><use href="#upRight"/></svg></a><a href="https://understory.piyushmehta.com/">Read Understory <svg aria-hidden="true"><use href="#upRight"/></svg></a></div>
-          </article>
-        </div>
+            <blockquote>“Article generation runs on a separate Worker.” <strong id="cite">[s1]</strong></blockquote>
+            <p class="result" role="status"></p>
+          </div>
+          <div class="links">
+            <a href={caseStudyHref(featured[2])}>Case study <svg aria-hidden="true"><use href="#upRight"/></svg></a>
+            <a href="https://understory.piyushmehta.com/">Read Understory <svg aria-hidden="true"><use href="#upRight"/></svg></a>
+          </div>
+        </article>
       </div>
     </div>
- </section>
+  </div>
+</section>

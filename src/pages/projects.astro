@@ -213,8 +213,15 @@ const legacyCaseSlugs = [
     margin-inline: auto;
   }
 
-  .work-lead {padding-top:clamp(1.65rem,4vw,3.5rem)}
-  .work-lead__links {display:flex;flex-wrap:wrap;gap:0 1.7rem;margin:1rem 0 0}
+  .work-lead {
+    padding-top: clamp(1.65rem, 4vw, 3.5rem);
+  }
+  .work-lead__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.7rem;
+    margin: 1rem 0 0;
+  }
 
   .work-lead__links a {
     display: inline-flex;
@@ -247,7 +254,7 @@ const legacyCaseSlugs = [
   .case-index__head h2 {
     margin: 0;
     color: var(--color-text-primary);
-    font:400 clamp(2.5rem,4.7vw,3.4rem)/1 var(--font-display);
+    font: 400 clamp(2.5rem, 4.7vw, 3.4rem)/1 var(--font-display);
     letter-spacing: -0.01em;
     line-height: 1.25;
   }
@@ -295,7 +302,7 @@ const legacyCaseSlugs = [
 
   .case-index__nav a {
     display: grid;
-    grid-template-columns: clamp(6.25rem,11vw,9.5rem) minmax(11rem, 1fr) minmax(0, 1.7fr) 6rem 1rem;
+    grid-template-columns: clamp(6.25rem, 11vw, 9.5rem) minmax(11rem, 1fr) minmax(0, 1.7fr) 6rem 1rem;
     gap: 1rem;
     min-height: 3.75rem;
     align-items: center;
@@ -315,9 +322,15 @@ const legacyCaseSlugs = [
     color: var(--color-accent);
   }
 
-  .case-index__number img {width:100%;height:auto;transition:transform .25s var(--motion-ease-out)}
-  @media (prefers-reduced-motion:no-preference) {
-    .case-index__nav a:is(:hover,:focus-visible) img {transform:rotate(-4deg) scale(1.04)}
+  .case-index__number img {
+    width: 100%;
+    height: auto;
+    transition: transform 0.25s var(--motion-ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .case-index__nav a:is(:hover, :focus-visible) img {
+      transform: rotate(-4deg) scale(1.04);
+    }
   }
 
   .case-index__number,
@@ -343,7 +356,7 @@ const legacyCaseSlugs = [
 
   .case-index__title {
     min-width: 0;
-    font-size:clamp(1.1rem,1.65vw,1.4rem);
+    font-size: clamp(1.1rem, 1.65vw, 1.4rem);
     font-weight: 800;
     line-height: 1.2;
     overflow-wrap: anywhere;
@@ -382,12 +395,12 @@ const legacyCaseSlugs = [
 
   /* The leading cases show what the work was and its first result, unclamped. */
   .case-index__featured a {
-    align-items:center;
+    align-items: center;
     padding-block: 1.75rem;
   }
 
   .case-index__featured .case-index__title {
-    font-size:clamp(1.35rem,2.2vw,1.85rem);
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
     letter-spacing: -0.01em;
     line-height: 1.2;
   }
@@ -447,11 +460,11 @@ const legacyCaseSlugs = [
 
   @media (max-width: 767.98px) {
     .case-index__nav a {
-      grid-template-columns:clamp(4.2rem,18vw,7rem) minmax(0,1fr) 1rem;
+      grid-template-columns: clamp(4.2rem, 18vw, 7rem) minmax(0, 1fr) 1rem;
       grid-template-areas:
-        'number title arrow'
-        'number timeframe arrow'
-        'outcome outcome outcome';
+        "number title arrow"
+        "number timeframe arrow"
+        "outcome outcome outcome";
       gap: 0.35rem 0.75rem;
       padding-block: 0.8rem;
     }
@@ -468,14 +481,14 @@ const legacyCaseSlugs = [
 
     .case-index__timeframe {
       grid-area: timeframe;
-      text-align:left;
+      text-align: left;
       align-self: start;
       padding-top: 0.2rem;
     }
 
     .case-index__outcome {
       grid-area: outcome;
-      padding-top:.5rem;
+      padding-top: 0.5rem;
     }
 
     .case-index__nav svg {

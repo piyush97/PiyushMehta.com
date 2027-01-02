@@ -349,7 +349,7 @@ const quickLinks = [
     border-radius: 3px;
     background: var(--color-surface-raised);
     color: var(--color-text-primary);
-    border-top:3px solid var(--color-accent);
+    border-top: 3px solid var(--color-accent);
     opacity: 0;
     transform: translateY(-0.5rem);
     transition-property: opacity, transform, display, overlay;
@@ -391,7 +391,10 @@ const quickLinks = [
     border-bottom: 1px solid var(--color-card-border);
   }
 
-  .site-search__head label {color:var(--color-text-primary);font:400 clamp(1.55rem,4vw,2.15rem)/1 var(--font-display)}
+  .site-search__head label {
+    color: var(--color-text-primary);
+    font: 400 clamp(1.55rem, 4vw, 2.15rem)/1 var(--font-display);
+  }
   .site-search__head-actions {
     display: flex;
     align-items: center;
@@ -551,12 +554,22 @@ const quickLinks = [
   }
 
   .site-search__quick-list .command-item {
-    display:grid;grid-template-columns:3.65rem 1fr;align-items:center;column-gap:.85rem;
-    border-radius:0;background:transparent;border-width:0 0 1px;
+    display: grid;
+    grid-template-columns: 3.65rem 1fr;
+    align-items: center;
+    column-gap: 0.85rem;
+    border-radius: 0;
+    background: transparent;
+    border-width: 0 0 1px;
   }
-  .site-search__quick-list img {grid-row:span 2;transition:transform .22s steps(3)}
-  @media(prefers-reduced-motion:no-preference){
-    .command-item:is(:hover,:focus-visible,[aria-selected='true']) img{transform:translateY(-3px)}
+  .site-search__quick-list img {
+    grid-row: span 2;
+    transition: transform 0.22s steps(3);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .command-item:is(:hover, :focus-visible, [aria-selected="true"]) img {
+      transform: translateY(-3px);
+    }
   }
   .command-item strong {
     font-size: 0.92rem;

@@ -76,7 +76,7 @@ export const prerender = true;
   }
 
   .page-hero {
-    padding-block:clamp(1.65rem,4vw,3.5rem);
+    padding-block: clamp(1.65rem, 4vw, 3.5rem);
   }
 
   .eyebrow {
@@ -97,7 +97,7 @@ export const prerender = true;
 
   .section-heading h2,
   .accent-cta h2 {
-    font:400 clamp(2.8rem,5vw,4.2rem)/.95 var(--font-display);
+    font: 400 clamp(2.8rem, 5vw, 4.2rem)/0.95 var(--font-display);
     line-height: 1.05;
   }
 
@@ -108,7 +108,7 @@ export const prerender = true;
   }
 
   .info-card {
-    border-top:1px solid var(--color-card-border);
+    border-top: 1px solid var(--color-card-border);
     padding: 1.25rem;
   }
 
@@ -121,11 +121,27 @@ export const prerender = true;
     padding-block: clamp(3rem, 7vw, 5rem) 0;
   }
 
-  .page-hero + .page-section {padding-top:0}
-  .tool-grid .info-card {display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1fr);gap:.8rem 2rem;padding:1.8rem 0}
-  .tool-grid .info-card h2 {grid-row:span 2;font:400 clamp(2.1rem,4vw,3.1rem)/.98 var(--font-display)}
-  .tool-grid .info-card :is(p,div) {margin:0}
-  @media(max-width:700px){.tool-grid .info-card{grid-template-columns:1fr}}
+  .page-hero + .page-section {
+    padding-top: 0;
+  }
+  .tool-grid .info-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr);
+    gap: 0.8rem 2rem;
+    padding: 1.8rem 0;
+  }
+  .tool-grid .info-card h2 {
+    grid-row: span 2;
+    font: 400 clamp(2.1rem, 4vw, 3.1rem)/0.98 var(--font-display);
+  }
+  .tool-grid .info-card :is(p, div) {
+    margin: 0;
+  }
+  @media (max-width: 700px) {
+    .tool-grid .info-card {
+      grid-template-columns: 1fr;
+    }
+  }
   .info-card p {
     margin: 0.75rem 0 0;
   }
@@ -172,7 +188,7 @@ export const prerender = true;
     align-items: end;
     margin-block: clamp(3rem, 7vw, 5rem);
     border: 1px solid var(--color-card-border);
-    clip-path:var(--pixel-cut);
+    clip-path: var(--pixel-cut);
     background: var(--color-accent);
     padding: clamp(1.5rem, 4vw, 3rem);
   }

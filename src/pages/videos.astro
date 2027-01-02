@@ -79,7 +79,7 @@ export const prerender = true;
   }
 
   .page-hero {
-    padding-block:clamp(1.65rem,4vw,3.5rem);
+    padding-block: clamp(1.65rem, 4vw, 3.5rem);
   }
 
   .eyebrow {
@@ -99,7 +99,7 @@ export const prerender = true;
   }
 
   .accent-cta h2 {
-    font:400 clamp(2.8rem,5vw,4.2rem)/.95 var(--font-display);
+    font: 400 clamp(2.8rem, 5vw, 4.2rem)/0.95 var(--font-display);
     line-height: 1.05;
   }
 
@@ -116,21 +116,38 @@ export const prerender = true;
     margin-top: 2rem;
   }
 
-  .video-grid {display:grid;gap:clamp(1.5rem,4vw,3.25rem)}
-  .video-card {border-top:1px solid var(--color-card-border);padding-top:1.75rem;display:grid;align-items:center;grid-template-columns:minmax(0,.75fr) minmax(0,1fr);gap:clamp(1rem,4vw,3rem)}
-  .video-card > a {overflow:hidden}
-  .video-card > a:focus-visible {outline-offset:3px}
-  .video-card > a:hover img {transform:scale(1.035)}
+  .video-grid {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3.25rem);
+  }
+  .video-card {
+    border-top: 1px solid var(--color-card-border);
+    padding-top: 1.75rem;
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+    gap: clamp(1rem, 4vw, 3rem);
+  }
+  .video-card > a {
+    overflow: hidden;
+  }
+  .video-card > a:focus-visible {
+    outline-offset: 3px;
+  }
+  .video-card > a:hover img {
+    transform: scale(1.035);
+  }
   .video-card img {
     display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    background:var(--color-darker);transition:transform .3s var(--motion-ease-out);
+    background: var(--color-darker);
+    transition: transform 0.3s var(--motion-ease-out);
   }
 
   .video-card div {
-    min-width:0;
+    min-width: 0;
   }
 
   .video-card span,
@@ -145,7 +162,7 @@ export const prerender = true;
 
   .video-card h2 {
     margin-top: 0.55rem;
-    font-size:clamp(1.5rem,2.35vw,2.15rem);
+    font-size: clamp(1.5rem, 2.35vw, 2.15rem);
     line-height: 1.25;
   }
 
@@ -169,7 +186,7 @@ export const prerender = true;
     gap: 1.5rem;
     margin-block: clamp(3rem, 7vw, 5rem);
     border: 1px solid var(--color-card-border);
-    clip-path:var(--pixel-cut);
+    clip-path: var(--pixel-cut);
     background: var(--color-accent);
     padding: clamp(1.5rem, 4vw, 3rem);
   }
@@ -204,8 +221,6 @@ export const prerender = true;
     .accent-cta {
       grid-template-columns: 1fr;
     }
-
-
   }
 
   @media (max-width: 640px) {

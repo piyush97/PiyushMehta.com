@@ -193,15 +193,32 @@ const calculateReadingTime = (content: string) => {
 </script>
 
 <style>
-  .note-art {max-width:100%;margin-bottom:.35rem}
-  @media(max-width:760px){.note-art{width:3.25rem;height:auto;margin-bottom:0}}
-  @media(max-width:380px){.note-art{width:2.5rem}}
+  .note-art {
+    max-width: 100%;
+    margin-bottom: 0.35rem;
+  }
+  @media (max-width: 760px) {
+    .note-art {
+      width: 3.25rem;
+      height: auto;
+      margin-bottom: 0;
+    }
+  }
+  @media (max-width: 380px) {
+    .note-art {
+      width: 2.5rem;
+    }
+  }
   .related-posts-section {
     width: min(100%, 1120px);
     margin-top: clamp(2rem, 4vw, 2.75rem);
   }
 
-  .related-posts-section__heading {margin:0 0 1rem;color:var(--color-text-primary);font:400 2.6rem/1 var(--font-display)}
+  .related-posts-section__heading {
+    margin: 0 0 1rem;
+    color: var(--color-text-primary);
+    font: 400 2.6rem/1 var(--font-display);
+  }
   .related-post-card__action {
     display: inline-flex;
     min-height: 2.75rem;

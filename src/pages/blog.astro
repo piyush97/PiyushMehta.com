@@ -376,7 +376,7 @@ const archiveSpan =
   .reading-paths__heading {
     margin: 0 0 1rem;
     color: var(--color-text-primary);
-    font:400 clamp(2.6rem,5vw,3.6rem)/1 var(--font-display);
+    font: 400 clamp(2.6rem, 5vw, 3.6rem)/1 var(--font-display);
     line-height: 1.2;
     letter-spacing: -0.01em;
     text-wrap: balance;
@@ -390,18 +390,23 @@ const archiveSpan =
 
   .reading-path-record {
     padding-top: 1rem;
-    border-top:1px solid var(--color-card-border);
+    border-top: 1px solid var(--color-card-border);
     scroll-margin-top: 6rem;
   }
 
-  .reading-path-record img {float:left;margin:0 1rem .6rem 0}
-  .reading-path-record ol {clear:both}
+  .reading-path-record img {
+    float: left;
+    margin: 0 1rem 0.6rem 0;
+  }
+  .reading-path-record ol {
+    clear: both;
+  }
   .reading-path-record h3 {
     margin: 0 0 0.75rem;
     color: var(--color-text-primary);
-    font-size:1.15rem;
-    font-weight:800;
-    line-height:1.25;
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.25;
   }
 
   .reading-path-record ol {
@@ -428,8 +433,9 @@ const archiveSpan =
   }
 
   .reading-path-step__label::before {
-    content: counter(path-step,decimal-leading-zero) '  ';
-    color:var(--color-accent);font-family:var(--font-mono);
+    content: counter(path-step, decimal-leading-zero) "  ";
+    color: var(--color-accent);
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 

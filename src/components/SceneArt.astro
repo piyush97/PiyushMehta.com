@@ -22,25 +22,69 @@ const { scene } = Astro.props;
   }
   .scene-art::before,
   .scene-art::after {
-    content: '';
+    content: "";
     position: absolute;
     left: 16.6%;
     top: 16.5%;
     background: var(--color-accent);
     width: 2.6%;
-    aspect-ratio: .72;
-    clip-path: polygon(40% 0,60% 0,60% 30%,73% 30%,73% 42%,100% 42%,100% 58%,73% 58%,73% 70%,60% 70%,60% 100%,40% 100%,40% 70%,27% 70%,27% 58%,0 58%,0 42%,27% 42%,27% 30%,40% 30%);
+    aspect-ratio: 0.72;
+    clip-path: polygon(
+      40% 0,
+      60% 0,
+      60% 30%,
+      73% 30%,
+      73% 42%,
+      100% 42%,
+      100% 58%,
+      73% 58%,
+      73% 70%,
+      60% 70%,
+      60% 100%,
+      40% 100%,
+      40% 70%,
+      27% 70%,
+      27% 58%,
+      0 58%,
+      0 42%,
+      27% 42%,
+      27% 30%,
+      40% 30%
+    );
   }
-  .scene-art::after {left:83.3%;top:12.7%;width:2.3%}
+  .scene-art::after {
+    left: 83.3%;
+    top: 12.7%;
+    width: 2.3%;
+  }
   @media (prefers-reduced-motion: no-preference) {
-    .scene-art::before, .scene-art::after {animation: twinkle 1.7s steps(4) 2;}
-    .scene-art::after {animation-delay:.6s}
-    .scene-art:hover img {animation: lift .38s steps(4)}
+    .scene-art::before,
+    .scene-art::after {
+      animation: twinkle 1.7s steps(4) 2;
+    }
+    .scene-art::after {
+      animation-delay: 0.6s;
+    }
+    .scene-art:hover img {
+      animation: lift 0.38s steps(4);
+    }
   }
   @keyframes twinkle {
-    45% {transform:scale(.25)}
-    65% {transform:scale(1.4)}
+    45% {
+      transform: scale(0.25);
+    }
+    65% {
+      transform: scale(1.4);
+    }
   }
-  @keyframes lift {50% {transform:translateY(-4px)}}
-  @media print {.scene-art {display:none}}
+  @keyframes lift {
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+  @media print {
+    .scene-art {
+      display: none;
+    }
+  }
 </style>

@@ -108,18 +108,30 @@ const {
     flex-direction: column;
     gap: 0.65rem;
     padding-top: 0.85rem;
-    border-top:0;
+    border-top: 0;
     color: var(--color-accent);
     font-family: var(--font-mono);
-    font-size: .9rem;
+    font-size: 0.9rem;
     font-weight: 700;
-    letter-spacing: .04em;
+    letter-spacing: 0.04em;
     line-height: 1.4;
     text-transform: uppercase;
   }
 
-  .article-masthead__folio .note-art {width:min(100%,10.5rem);height:auto;margin-bottom:.6rem}
-  @media(max-width:760px){.article-masthead__folio .note-art{width:3.5rem;margin-bottom:0}.article-masthead__folio span:last-child{margin-left:auto}}
+  .article-masthead__folio .note-art {
+    width: min(100%, 10.5rem);
+    height: auto;
+    margin-bottom: 0.6rem;
+  }
+  @media (max-width: 760px) {
+    .article-masthead__folio .note-art {
+      width: 3.5rem;
+      margin-bottom: 0;
+    }
+    .article-masthead__folio span:last-child {
+      margin-left: auto;
+    }
+  }
   .article-masthead__folio span:last-child {
     color: var(--color-text-secondary);
     letter-spacing: 0.04em;
@@ -133,12 +145,13 @@ const {
 
   .blog-post-title {
     text-align: left;
-    max-width:28ch;overflow-wrap:anywhere;
+    max-width: 28ch;
+    overflow-wrap: anywhere;
     margin: 0 0 1.25rem;
     color: var(--color-text-primary);
-    font-size:clamp(2.4rem,4.6vw,4.15rem);
-    font-weight:850;
-    line-height:1.06;
+    font-size: clamp(2.4rem, 4.6vw, 4.15rem);
+    font-weight: 850;
+    line-height: 1.06;
     letter-spacing: -0.03em;
     text-wrap: balance;
   }
@@ -240,8 +253,8 @@ const {
 
     .article-masthead__folio {
       flex-direction: row;
-      align-items:center;
-      justify-content:space-between;
+      align-items: center;
+      justify-content: space-between;
       gap: 1rem;
       padding-top: 0.5rem;
     }
@@ -270,7 +283,7 @@ const {
     .blog-post-title {
       max-width: 100%;
       margin-bottom: 0.75rem;
-      font-size:clamp(2rem,8.5vw,3.2rem);
+      font-size: clamp(2rem, 8.5vw, 3.2rem);
     }
   }
 </style>

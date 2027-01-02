@@ -179,7 +179,9 @@ function topicsForTags(tags: string[]): Exclude<TopicBucketId, 'all'>[] {
     padding-bottom: clamp(3rem, 8vw, 6rem);
   }
 
-  .lab-index__header {padding-block:clamp(1.65rem,4vw,3.5rem)}
+  .lab-index__header {
+    padding-block: clamp(1.65rem, 4vw, 3.5rem);
+  }
   .lab-index__controls {
     display: flex;
     flex-wrap: wrap;
@@ -223,7 +225,10 @@ function topicsForTags(tags: string[]): Exclude<TopicBucketId, 'all'>[] {
     border-bottom: 1px solid var(--color-card-border);
   }
 
-  .lab-index__item:is(:hover,:focus-within) :global(.lab-schematic) {color:var(--color-accent);border-color:currentColor}
+  .lab-index__item:is(:hover, :focus-within) :global(.lab-schematic) {
+    color: var(--color-accent);
+    border-color: currentColor;
+  }
 
   .lab-index__item[hidden] {
     display: none;
@@ -231,7 +236,7 @@ function topicsForTags(tags: string[]): Exclude<TopicBucketId, 'all'>[] {
 
   h2 {
     margin: 0;
-    font-size: clamp(1.5rem,2.4vw,1.9rem);
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
     line-height: 1.2;
   }
 

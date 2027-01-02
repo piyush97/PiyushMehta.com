@@ -193,7 +193,7 @@ const followUp = study.next
 
   .case-record__masthead {
     display: grid;
-    grid-template-columns:minmax(10rem,.32fr) minmax(0,1fr) minmax(10rem,.28fr);
+    grid-template-columns: minmax(10rem, 0.32fr) minmax(0, 1fr) minmax(10rem, 0.28fr);
     gap: clamp(1.25rem, 3.5vw, 3rem);
     padding-block: clamp(2.4rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem);
   }
@@ -211,7 +211,11 @@ const followUp = study.next
     text-transform: uppercase;
   }
 
-  .case-record__folio img {width:100%;height:auto;margin-bottom:.5rem}
+  .case-record__folio img {
+    width: 100%;
+    height: auto;
+    margin-bottom: 0.5rem;
+  }
   .case-record__folio span:last-child {
     color: var(--color-text-secondary);
   }
@@ -226,9 +230,9 @@ const followUp = study.next
   }
 
   .case-record__title {
-    margin:0;
-    color:var(--color-text-primary);
-    font:400 clamp(3.5rem,7vw,6rem)/.88 var(--font-display);
+    margin: 0;
+    color: var(--color-text-primary);
+    font: 400 clamp(3.5rem, 7vw, 6rem)/0.88 var(--font-display);
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
@@ -285,9 +289,9 @@ const followUp = study.next
 
   .case-record h2:not(.case-record__title),
   .case-record h3 {
-    margin:0 0 .7rem;
-    font:400 clamp(2rem,3.5vw,2.85rem)/1 var(--font-display);
-    color:var(--color-text-primary);
+    margin: 0 0 0.7rem;
+    font: 400 clamp(2rem, 3.5vw, 2.85rem)/1 var(--font-display);
+    color: var(--color-text-primary);
   }
 
   .case-record p,
@@ -472,15 +476,23 @@ const followUp = study.next
   }
 
   @media (max-width: 640px) {
-    .case-record__folio {display:grid;grid-template-columns:6rem 1fr;align-items:center;gap:.3rem 1rem}
-    .case-record__folio img {grid-row:span 2;margin:0}
+    .case-record__folio {
+      display: grid;
+      grid-template-columns: 6rem 1fr;
+      align-items: center;
+      gap: 0.3rem 1rem;
+    }
+    .case-record__folio img {
+      grid-row: span 2;
+      margin: 0;
+    }
     .case-record__masthead {
       grid-template-columns: 1fr;
       gap: 1.2rem;
     }
 
     .case-record__title {
-      font-size:clamp(3rem,13vw,4.5rem);
+      font-size: clamp(3rem, 13vw, 4.5rem);
     }
 
     .case-record__meta {

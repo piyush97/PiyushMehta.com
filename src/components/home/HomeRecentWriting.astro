@@ -10,22 +10,25 @@ interface Props {
 const { posts } = Astro.props;
 ---
 
- <section class="band" id="writing" aria-labelledby="writing-heading">
-    <div class="bound">
-      <div class="heading"><h2 id="writing-heading">Recent writing</h2><a class="jump" href="/blog">All articles <svg aria-hidden="true"><use href="#upRight"/></svg></a></div>
-
-      <ol>
-        {posts.map((post) => {
-          const slug = toPostSlug(post.id);
-          return (
-            <li class="story">
-              <img width="92" height="64" loading="lazy" src={storyArt(slug)} alt="" />
-              <h3 data-vt-title={`post-title-${slug}`}><a href={`/blog/${slug}`}>{post.data.title}</a></h3>
-              <time datetime={post.data.date.toISOString()}>{formatArticleDate(post.data.date)}</time>
-              <svg aria-hidden="true"><use href="#upRight"/></svg>
-            </li>
-          );
-        })}
-      </ol>
+<section class="band" id="writing" aria-labelledby="writing-heading">
+  <div class="bound">
+    <div class="heading">
+      <h2 id="writing-heading">Recent writing</h2>
+      <a class="jump" href="/blog">All articles <svg aria-hidden="true"><use href="#upRight"/></svg></a>
     </div>
-  </section>
+
+    <ol>
+      {posts.map((post) => {
+        const slug = toPostSlug(post.id);
+        return (
+          <li class="story">
+            <img width="92" height="64" loading="lazy" src={storyArt(slug)} alt="" />
+            <h3 data-vt-title={`post-title-${slug}`}><a href={`/blog/${slug}`}>{post.data.title}</a></h3>
+            <time datetime={post.data.date.toISOString()}>{formatArticleDate(post.data.date)}</time>
+            <svg aria-hidden="true"><use href="#upRight"/></svg>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>

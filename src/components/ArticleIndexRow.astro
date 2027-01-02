@@ -63,9 +63,22 @@ const formatDate = (dateString: string) =>
 </article>
 
 <style>
-  .note-art {max-width:100%;margin-bottom:.35rem}
-  @media(max-width:760px){.note-art{width:3.25rem;height:auto;margin-bottom:0}}
-  @media(max-width:380px){.note-art{width:2.5rem}}
+  .note-art {
+    max-width: 100%;
+    margin-bottom: 0.35rem;
+  }
+  @media (max-width: 760px) {
+    .note-art {
+      width: 3.25rem;
+      height: auto;
+      margin-bottom: 0;
+    }
+  }
+  @media (max-width: 380px) {
+    .note-art {
+      width: 2.5rem;
+    }
+  }
   .editorial-article-row {
     display: grid;
     grid-template-columns: minmax(8rem, 0.24fr) minmax(0, 1fr);
@@ -116,7 +129,7 @@ const formatDate = (dateString: string) =>
   @media (hover: hover) {
     .editorial-article-row h3 a:hover,
     .editorial-article-row h3 a:focus-visible {
-      text-decoration:underline;
+      text-decoration: underline;
     }
   }
 

@@ -11,7 +11,9 @@ import '../styles/after-hours.css';
 
 export const prerender = true;
 const published = await getCollection('blog', ({ data }) => data.draft !== true);
-const latestPosts = published.sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf()).slice(0,5);
+const latestPosts = published
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 5);
 ---
 
 <Layout

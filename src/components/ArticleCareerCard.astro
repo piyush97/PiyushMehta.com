@@ -16,13 +16,61 @@ import portrait from '../images/responsive/piyush-devfest-320.webp';
   </div>
 </aside>
 <style>
-  .article-career { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 1.25rem; align-items: start; padding-block: 2rem 2.5rem; border-top: 1px solid var(--color-card-border); margin-top: clamp(2rem, 4vw, 2.75rem); }
-  .article-career__portrait { width: 3.5rem; height: 3.5rem; object-fit: cover; object-position: center 20%; clip-path:var(--pixel-cut); }
-  .article-career h2 { margin: 0 0 0.4rem; font:400 2.25rem/1 var(--font-display); color: var(--color-text-primary); text-wrap: balance; }
-  .article-career p { margin: 0; max-width: 60ch; color: var(--color-text-secondary); font-size: 0.95rem; line-height: 1.6; }
-  .article-career__links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 0.5rem; }
-  .article-career__links a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--color-text-primary); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--color-text-primary) 35%, transparent); text-underline-offset: 0.25em; font-size: 0.875rem; }
-  .article-career__links a:first-child { color: var(--color-accent); font-weight: 800; text-decoration-color: currentColor; }
-  .article-career__links a:hover { text-decoration-color: currentColor; }
-  .article-career a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+  .article-career {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    padding-block: 2rem 2.5rem;
+    border-top: 1px solid var(--color-card-border);
+    margin-top: clamp(2rem, 4vw, 2.75rem);
+  }
+  .article-career__portrait {
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: cover;
+    object-position: center 20%;
+    clip-path: var(--pixel-cut);
+  }
+  .article-career h2 {
+    margin: 0 0 0.4rem;
+    font: 400 2.25rem/1 var(--font-display);
+    color: var(--color-text-primary);
+    text-wrap: balance;
+  }
+  .article-career p {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .article-career__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin-top: 0.5rem;
+  }
+  .article-career__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-text-primary);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-text-primary) 35%, transparent);
+    text-underline-offset: 0.25em;
+    font-size: 0.875rem;
+  }
+  .article-career__links a:first-child {
+    color: var(--color-accent);
+    font-weight: 800;
+    text-decoration-color: currentColor;
+  }
+  .article-career__links a:hover {
+    text-decoration-color: currentColor;
+  }
+  .article-career a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
 </style>
