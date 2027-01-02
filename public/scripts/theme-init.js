@@ -11,8 +11,7 @@
       saved = normalizeTheme(localStorage.getItem('theme'));
     } catch {}
     const theme =
-      saved ||
-      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      saved || 'dark';
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
     document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme);
@@ -21,7 +20,6 @@
   applyTheme();
   if (document.documentElement.dataset.themeInitBound !== 'true') {
     document.documentElement.dataset.themeInitBound = 'true';
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
     document.addEventListener('astro:after-swap', applyTheme);
   }
 })();

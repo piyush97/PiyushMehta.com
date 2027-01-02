@@ -1,21 +1,15 @@
 {
   "name": "Piyush Mehta - Senior Software Engineer",
   "short_name": "Piyush Mehta",
-  "description": "Senior Software Engineer & React Developer in Canada. Expert in React.js, Node.js, and modern web development technologies.",
+  "description": "Software projects, engineering notes and interactive demos by Piyush Mehta in Toronto.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#1a1a2e",
-  "theme_color": "#1a1a2e",
+  "background_color": "#0f1023",
+  "theme_color": "#0f1023",
   "orientation": "portrait-primary",
   "scope": "/",
   "categories": ["technology", "developer", "portfolio"],
   "icons": [
-    {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
     {
       "src": "/images/icon-192.png",
       "sizes": "192x192",
@@ -35,8 +29,8 @@
       "url": "/blog",
       "icons": [
         {
-          "src": "/favicon.svg",
-          "sizes": "96x96"
+          "src": "/after-hours/avatar.png",
+          "sizes": "32x33"
         }
       ]
     },
@@ -47,8 +41,8 @@
       "url": "/projects",
       "icons": [
         {
-          "src": "/favicon.svg",
-          "sizes": "96x96"
+          "src": "/after-hours/avatar.png",
+          "sizes": "32x33"
         }
       ]
     },
@@ -59,8 +53,8 @@
       "url": "/contact-me",
       "icons": [
         {
-          "src": "/favicon.svg",
-          "sizes": "96x96"
+          "src": "/after-hours/avatar.png",
+          "sizes": "32x33"
         }
       ]
     }

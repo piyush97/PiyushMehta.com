@@ -68,6 +68,7 @@
     "react-markdown": "^10.1.0",
     "satori": "^0.33.5",
     "tailwindcss": "^4.3.5",
+    "three": "0.180.0",
     "unist-util-visit": "^5.2.0",
     "varlock": "^1.26.0",
     "workers-ai-provider": "^4.0.1",

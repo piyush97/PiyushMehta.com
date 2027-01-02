@@ -1,68 +1,79 @@
-/* Single-layer semantic theme tokens.
-   Light (warm paper) is the default; dark uses warm charcoal/ink instead of generic navy/gold. */
+/* After Hours. The rooftop and the reading surfaces share the same inks. */
+:root {
+  --scene-sky: #242654;
+  --scene-ground: #0f1023;
+  --scene-ink: #161329;
+  --scene-paper: #fff6de;
+  --scene-gold: #ffd075;
+  --scene-gold-edge: #ef8751;
+  --scene-coral: #ff977c;
+  --scene-mint: #7ae1be;
+  --scene-detail: #757399;
+}
+
 :root,
 :root[data-theme='light'] {
   --motion-fast: 150ms;
   --motion-base: 220ms;
   --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --color-bg: #f6f3ea;
-  --color-bg-rgb: 246, 243, 234;
-  --color-bg-secondary: #efe8da;
-  --color-surface-raised: #fffaf0;
-  --color-surface-2: #efe8da;
-  --color-surface-sunken: #ece5d5;
-  --color-darker: #fffaf0;
-  --color-darker-rgb: 255, 250, 240;
+  --color-bg: #fff6e6;
+  --color-bg-rgb: 255, 246, 230;
+  --color-bg-secondary: #f7ebd3;
+  --color-surface-raised: #fffcf5;
+  --color-surface-2: #f7ebd3;
+  --color-surface-sunken: #f5e8ce;
+  --color-darker: #fffcf5;
+  --color-darker-rgb: 255, 252, 245;
 
-  --color-text: #323947;
-  --color-text-primary: #14171f;
-  --color-text-secondary: #4a5365;
-  --color-text-muted: #646c7d;
+  --color-text: #2c2643;
+  --color-text-primary: #1b1937;
+  --color-text-secondary: #48445c;
+  --color-text-muted: #645970;
 
-  --color-card-border: #dcd2c0;
-  --color-input-border: #857a69;
-  --color-accent: #8d3d1f;
-  --color-accent-rgb: 141, 61, 31;
-  --color-accent-foreground: #fffaf0;
+  --color-card-border: #dfcdb9;
+  --color-input-border: #887381;
+  --color-accent: #91341d;
+  --color-accent-rgb: 145, 52, 29;
+  --color-accent-foreground: #fffcf5;
 
   --color-success: #176b3a;
   --color-success-rgb: 23, 107, 58;
   --color-danger: #b42318;
   --color-info: #1f5c99;
 
-  --color-navbar-bg: rgba(246, 243, 234, 0.92);
+  --color-navbar-bg: var(--color-bg);
   --color-accent-darker: color-mix(in srgb, var(--color-accent) 78%, black);
   --color-card-border-hover: color-mix(in srgb, var(--color-card-border) 70%, var(--color-accent));
 }
 
 :root[data-theme='dark'] {
-  --color-bg: #141413;
-  --color-bg-rgb: 20, 20, 19;
-  --color-bg-secondary: #0e0e0d;
-  --color-surface-raised: #1c1c1a;
-  --color-surface-2: #242320;
-  --color-surface-sunken: #0e0e0d;
-  --color-darker: #0e0e0d;
-  --color-darker-rgb: 14, 14, 13;
+  --color-bg: #0f1023;
+  --color-bg-rgb: 15, 16, 35;
+  --color-bg-secondary: #0a0b1c;
+  --color-surface-raised: #1b1b36;
+  --color-surface-2: #262542;
+  --color-surface-sunken: #0a0b1c;
+  --color-darker: #0a0b1c;
+  --color-darker-rgb: 10, 11, 28;
 
-  --color-text: #d6d2c9;
-  --color-text-primary: #f3f1ec;
-  --color-text-secondary: #b5b1a8;
-  --color-text-muted: #8c887f;
+  --color-text: #e5deeb;
+  --color-text-primary: #fff6de;
+  --color-text-secondary: #cdcbdf;
+  --color-text-muted: #bab6d0;
 
-  --color-card-border: #2c2b28;
-  --color-input-border: #6c6860;
-  --color-accent: #e4a853;
-  --color-accent-rgb: 228, 168, 83;
-  --color-accent-foreground: #141413;
+  --color-card-border: #393855;
+  --color-input-border: #8885ad;
+  --color-accent: #ffd075;
+  --color-accent-rgb: 255, 208, 117;
+  --color-accent-foreground: #0f1023;
 
-  --color-success: #8dd1a0;
-  --color-success-rgb: 141, 209, 160;
-  --color-danger: #f28482;
-  --color-info: #8ec5fc;
+  --color-success: #7ae1be;
+  --color-success-rgb: 122, 225, 190;
+  --color-danger: #ff977c;
+  --color-info: #9ec9ff;
 
-  --color-navbar-bg: rgba(20, 20, 19, 0.92);
+  --color-navbar-bg: var(--color-bg);
   --color-accent-darker: color-mix(in srgb, var(--color-accent) 80%, black);
   --color-card-border-hover: color-mix(in srgb, var(--color-card-border) 70%, var(--color-accent));
 }
