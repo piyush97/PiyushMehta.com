@@ -1,4 +1,5 @@
 ---
+import { projectArt } from '../utils/project-art';
 import SpeakerPortrait from '../components/SpeakerPortrait.astro';
 import { Image } from 'astro:assets';
 import EditorialHeader from '../components/EditorialHeader.astro';
@@ -104,10 +105,10 @@ const speakingArtifacts = [
         description="See what I built, why I chose each approach and where it falls short."
       />
       <div class="proof-register">
-        {featuredStudies.map((study, index) => (
+        {featuredStudies.map((study) => (
           <article class="proof-record">
             <div class="proof-record__meta">
-              <img class="pixel-art" width="104" height="73" alt="" loading="lazy" src={`/after-hours/cover${index}.png`} />
+              <img class="pixel-art" width="104" height="73" alt="" loading="lazy" src={projectArt(study)} />
               <span>{study.eyebrow}</span>
             </div>
             <div>

@@ -1,4 +1,5 @@
 ---
+import LabSchematic from '../../components/lab/LabSchematic.astro';
 import { getCollection } from 'astro:content';
 import LabDemo from '../../components/lab/LabDemo.astro';
 import LabShare from '../../components/lab/LabShare.astro';
@@ -48,7 +49,7 @@ const postHref = `/blog/${demo.postSlug}`;
     </nav>
 
     <header class="lab-demo__header">
-      <p class="lab-demo__eyebrow">Interactive demo</p>
+      <LabSchematic slug={demo.slug} />
       <h1>{demo.title}</h1>
       <p class="lab-demo__lede">{demo.description}</p>
     </header>
@@ -84,7 +85,7 @@ const postHref = `/blog/${demo.postSlug}`;
     width: min(840px, calc(100% - 2rem));
     gap: 2rem;
     margin-inline: auto;
-    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 8vw, 6rem);
+    padding-block: clamp(1.25rem, 3vw, 2rem) clamp(3rem,8vw,6rem);
   }
 
   .lab-demo__crumbs {
@@ -104,20 +105,14 @@ const postHref = `/blog/${demo.postSlug}`;
     font-weight: 800;
   }
 
-  .lab-demo__eyebrow {
-    margin: 0 0 0.75rem;
-    color: var(--color-accent);
-    font-size: var(--text-xs);
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
+  .lab-demo__header {display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:1rem;align-items:center}
+  .lab-demo__header :global(.lab-schematic) {grid-area:1/2}
+  .lab-demo__header p {grid-column:1/-1}
+  @media(max-width:620px){.lab-demo__header{display:block}.lab-demo__header :global(.lab-schematic){display:none}}
   h1 {
     margin: 0;
     color: var(--color-text-primary);
-    font-size: clamp(2.2rem, 5vw, 3.4rem);
-    line-height: 1.05;
+    font:400 clamp(2.9rem,7vw,4.75rem)/.96 var(--font-display);
     text-wrap: balance;
   }
 
@@ -146,7 +141,7 @@ const postHref = `/blog/${demo.postSlug}`;
   .lab-demo__context h2 {
     margin: 0;
     color: var(--color-text-primary);
-    font-size: 1.35rem;
+    font:400 clamp(2rem,4vw,2.75rem)/1 var(--font-display);
     line-height: 1.2;
   }
 

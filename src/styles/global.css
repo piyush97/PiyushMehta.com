@@ -399,3 +399,31 @@ summary {
     scroll-behavior: auto;
   }
 }
+
+/* Shared selection state for the three collections. */
+.topic-button {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-card-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  font: 700 0.925rem/1.25 var(--font-sans);
+  transition:
+    color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+.topic-button:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.topic-button[aria-pressed='true'] {
+  clip-path: var(--pixel-cut);
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-foreground);
+}
+.topic-button:focus-visible {
+  clip-path: none;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}

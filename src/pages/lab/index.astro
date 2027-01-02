@@ -60,7 +60,7 @@ function topicsForTags(tags: string[]): Exclude<TopicBucketId, 'all'>[] {
             {topicBuckets.map((bucket, idx) => (
               <button
                 type="button"
-                class="lab-index__filter"
+                class="lab-index__filter topic-button"
                 data-lab-topic={bucket.id}
                 aria-pressed={idx === 0 ? 'true' : 'false'}
               >
@@ -195,36 +195,6 @@ function topicsForTags(tags: string[]): Exclude<TopicBucketId, 'all'>[] {
     gap: 0.5rem;
   }
 
-  .lab-index__filter {
-    min-height: 2.75rem;
-    padding: 0 0.9rem;
-    border: 1px solid var(--color-card-border);
-    border-radius: 999px;
-    background: var(--color-bg);
-    color: var(--color-text-secondary);
-    font: inherit;
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
-  }
-
-  .lab-index__filter:hover {
-    border-color: var(--color-accent);
-    color: var(--color-text-primary);
-  }
-
-  .lab-index__filter[aria-pressed='true'] {
-    border-color: var(--color-accent);
-    background: rgba(var(--color-accent-rgb), 0.14);
-    color: var(--color-accent);
-  }
-
-  .lab-index__filter:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-  }
-
   .lab-index__count {
     margin: 0;
     color: var(--color-text-secondary);
@@ -249,9 +219,11 @@ function topicsForTags(tags: string[]): Exclude<TopicBucketId, 'all'>[] {
     grid-template-columns: 120px minmax(0, 1fr) minmax(0, 13rem);
     gap: 1rem 1.75rem;
     align-items: start;
-    padding-block: 1.6rem;
+    padding-block: 2rem;
     border-bottom: 1px solid var(--color-card-border);
   }
+
+  .lab-index__item:is(:hover,:focus-within) :global(.lab-schematic) {color:var(--color-accent);border-color:currentColor}
 
   .lab-index__item[hidden] {
     display: none;
@@ -259,7 +231,7 @@ function topicsForTags(tags: string[]): Exclude<TopicBucketId, 'all'>[] {
 
   h2 {
     margin: 0;
-    font-size: 1.35rem;
+    font-size: clamp(1.5rem,2.4vw,1.9rem);
     line-height: 1.2;
   }
 

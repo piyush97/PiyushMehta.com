@@ -1,6 +1,7 @@
 ---
+import { cartridges } from '../../utils/project-art';
 import { caseStudies, caseStudyHref, caseStudySlug } from '../../data/portfolio';
-const featured = ['cadence','agentgate','understory'].map(slug=>{
+const featured = cartridges.map(slug=>{
   const study=caseStudies.find(s=>caseStudySlug(s)===slug);
   if(!study)throw new Error(`Missing cartridge case study: ${slug}`);
   return study;

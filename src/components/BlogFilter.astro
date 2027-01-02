@@ -66,14 +66,14 @@ const sortOptions = [
   </div>
 
   <div class="theme-filter" role="group" aria-label="Filter by topic" data-filter-themes>
-    <button type="button" class="theme-chip" data-theme-value="all" aria-pressed="true">All topics</button>
-    <button type="button" class="theme-chip theme-chip--saved" data-filter-saved aria-pressed="false" hidden>
+    <button type="button" class="topic-button theme-chip" data-theme-value="all" aria-pressed="true">All topics</button>
+    <button type="button" class="topic-button theme-chip theme-chip--saved" data-filter-saved aria-pressed="false" hidden>
       Saved <span class="theme-chip__count" data-saved-count aria-hidden="true">0</span>
     </button>
     <!-- Shown when a link asks for one detailed tag, such as those on article pages. -->
-    <button type="button" class="theme-chip" data-theme-value="" data-filter-tag aria-pressed="false" hidden></button>
+    <button type="button" class="topic-button theme-chip" data-theme-value="" data-filter-tag aria-pressed="false" hidden></button>
     {topics.map((topic) => (
-      <button type="button" class="theme-chip" data-theme-value={topic.name} aria-pressed="false">
+      <button type="button" class="topic-button theme-chip" data-theme-value={topic.name} aria-pressed="false">
         {topic.name} <span class="theme-chip__count" aria-hidden="true">{topic.count}</span>
       </button>
     ))}
