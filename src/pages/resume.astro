@@ -29,10 +29,8 @@ export const prerender = true;
         description="Senior software engineer in Toronto. I build web platforms and AI tools with TypeScript, React, Node.js and Python."
       >
         <div class="resume-actions">
-          <a class="btn-primary" href="/projects">Review case studies</a>
-          <a class="btn-secondary" href="/contact-me">Start a conversation</a>
           <a
-            class="btn-ghost resume-download"
+            class="btn-primary resume-download"
             href="/resume.pdf"
             download="piyush-mehta-resume.pdf"
             data-conversion="resume_download"
@@ -40,6 +38,8 @@ export const prerender = true;
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Download resume as PDF
           </a>
+          <a class="btn-secondary" href="/projects">Review case studies</a>
+          <a class="btn-secondary" href="/contact-me">Start a conversation</a>
         </div>
       </PageMasthead>
     </div>
@@ -138,7 +138,7 @@ export const prerender = true;
       <a class="btn-primary" href="/contact-me">Contact Piyush</a>
       <a class="btn-secondary" href="/blog">Read technical writing</a>
       <a
-        class="btn-ghost resume-download"
+        class="btn-primary resume-download"
         href="/resume.pdf"
         download="piyush-mehta-resume.pdf"
         data-conversion="resume_download"
@@ -213,43 +213,6 @@ export const prerender = true;
     line-height: 1.5;
   }
 
-  .metrics-band {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1px;
-    overflow: hidden;
-    border: 1px solid var(--color-card-border);
-    background: var(--color-card-border);
-  }
-
-  .metrics-band article {
-    min-height: 13.5rem;
-    padding: 1.5rem;
-    background: var(--color-surface-raised);
-  }
-
-  .metrics-band strong {
-    display: block;
-    color: var(--color-text-primary);
-    font-size: 2.4rem;
-    line-height: 1;
-  }
-
-  .metrics-band span {
-    display: block;
-    margin-top: 0.75rem;
-    color: var(--color-accent);
-    font-size: 0.92rem;
-    font-weight: 800;
-    line-height: 1.5;
-  }
-
-  .metrics-band p {
-    margin: 0.85rem 0 0;
-    color: var(--color-text-secondary);
-    line-height: 1.7;
-  }
-
   .resume-section {
     padding-block: clamp(3rem, 7vw, 5rem) 0;
   }
@@ -261,7 +224,7 @@ export const prerender = true;
 
   .section-heading h2,
   .resume-cta h2 {
-    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    font:400 clamp(2.8rem,5vw,4.2rem)/.95 var(--font-display);
   }
 
   .section-heading p {
@@ -276,9 +239,7 @@ export const prerender = true;
 
   .timeline-card,
   .info-card {
-    border: 1px solid var(--color-card-border);
-    border-radius: 8px;
-    background: var(--color-surface-raised);
+    border-top:1px solid var(--color-card-border);
   }
 
   .timeline-card {
@@ -288,11 +249,12 @@ export const prerender = true;
 
   .timeline-card__meta,
   .timeline-card__body {
-    padding: 1.35rem;
+    padding: 1.5rem 1rem;
   }
 
   .timeline-card__meta {
-    border-right: 1px solid var(--color-card-border);
+    font-family:var(--font-mono);
+    font-size:.95rem;
   }
 
   .timeline-card__meta span {
@@ -373,7 +335,6 @@ export const prerender = true;
   }
 
   @media (max-width: 960px) {
-    .resume-hero,
     .split-grid,
     .timeline-card {
       grid-template-columns: 1fr;
@@ -381,10 +342,9 @@ export const prerender = true;
 
     .timeline-card__meta {
       border-right: 0;
-      border-bottom: 1px solid var(--color-card-border);
+      padding-bottom:0;
     }
 
-    .metrics-band,
     .skills-grid,
     .achievement-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -392,7 +352,6 @@ export const prerender = true;
   }
 
   @media (max-width: 640px) {
-    .metrics-band,
     .skills-grid,
     .achievement-grid {
       grid-template-columns: 1fr;

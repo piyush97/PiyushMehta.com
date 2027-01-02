@@ -58,10 +58,6 @@ const proofPoints = caseStudies.slice(0, 4);
   <section class="page-section">
     <div class="section-heading">
       <h2>Ways to work together</h2>
-      <p>
-        The best consulting leaves a team with fewer mysteries: clearer tradeoffs, a working path
-        forward, and code or documentation that can survive review.
-      </p>
     </div>
     <div class="engagement-grid">
       {serviceEngagements.map((engagement) => (
@@ -152,7 +148,7 @@ const proofPoints = caseStudies.slice(0, 4);
 
   .section-heading h2,
   .accent-cta h2 {
-    font-size: clamp(2.1rem, 4vw, 3.35rem);
+    font:400 clamp(2.8rem,5vw,4.2rem)/.95 var(--font-display);
     line-height: 1.05;
   }
 
@@ -174,9 +170,7 @@ const proofPoints = caseStudies.slice(0, 4);
   }
 
   .info-card {
-    border: 1px solid var(--color-card-border);
-    border-radius: 8px;
-    background: var(--color-surface-raised);
+    border-top:1px solid var(--color-card-border);
   }
 
   .info-card span {
@@ -210,7 +204,7 @@ const proofPoints = caseStudies.slice(0, 4);
   }
 
   .proof-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2,minmax(0,1fr));
   }
 
   .split-grid {
@@ -220,11 +214,11 @@ const proofPoints = caseStudies.slice(0, 4);
   }
 
   .info-card {
-    padding: 1.2rem;
+    padding: 1.4rem 0;
   }
 
   .info-card h3 {
-    font-size: 1.2rem;
+    font-size:clamp(1.4rem,2vw,1.9rem);
     line-height: 1.2;
   }
 
@@ -270,7 +264,7 @@ const proofPoints = caseStudies.slice(0, 4);
     align-items: end;
     margin-block: clamp(3rem, 7vw, 5rem);
     border: 1px solid var(--color-card-border);
-    border-radius: 12px;
+    clip-path:var(--pixel-cut);
     background: var(--color-accent);
     padding: clamp(1.5rem, 4vw, 3rem);
   }
@@ -301,7 +295,6 @@ const proofPoints = caseStudies.slice(0, 4);
   }
 
   @media (max-width: 960px) {
-    .page-hero,
     .engagement-grid,
     .split-grid,
     .accent-cta {

@@ -1,4 +1,5 @@
 ---
+import SpeakerPortrait from '../components/SpeakerPortrait.astro';
 import { Image } from 'astro:assets';
 import EditorialHeader from '../components/EditorialHeader.astro';
 import EvidenceMetricRail from '../components/EvidenceMetricRail.astro';
@@ -57,30 +58,18 @@ const speakingArtifacts = [
   <div data-pagefind-body>
     <EditorialHeader
       class="page-hero"
-      eyebrow="About Piyush"
-      title="I build web platforms and AI tools that teams can actually maintain."
-      description="Senior software engineer across TypeScript, React, Node.js, Astro, AI-assisted workflows, and cloud-backed product systems. I care about what ships, what can be maintained, and what the team learns while building it."
+      eyebrow="Toronto, Canada"
+      title="Hi, I’m Piyush."
+      description="I build web platforms and AI tools at Tundra Technical Solutions. I also run a home lab where I can break things on purpose, practice recovering them, and write down what I learn."
       actions={[
         { href: '/projects', label: 'See work' },
         { href: '/resume', label: 'Read resume', variant: 'secondary' },
         { href: '/uses', label: 'What I use', variant: 'secondary' },
       ]}
-      asideLabel="Working thesis"
+      asideLabel="DevFest portrait"
       pagefindTitle="title"
     >
-      <div slot="aside">
-        <span>Working thesis</span>
-        <strong>Good engineering makes future decisions easier.</strong>
-        <p>
-          That shows up in code, docs, tests, migration plans, and how clearly a team can talk about
-          tradeoffs under pressure.
-        </p>
-        <ul>
-          <li>Clear constraints</li>
-          <li>Visible tradeoffs</li>
-          <li>Useful proof</li>
-        </ul>
-      </div>
+      <div slot="aside"><SpeakerPortrait original /></div>
     </EditorialHeader>
 
     <div class="metric-band-frame">
@@ -93,7 +82,6 @@ const speakingArtifacts = [
 
     <section class="page-section about-focus" data-about-section="focus">
       <SectionHeader
-        eyebrow="Focus"
         title="What I focus on"
         description="Most of my time goes into web architecture, pragmatic AI tooling, and keeping production systems boring to operate."
       />
@@ -112,15 +100,14 @@ const speakingArtifacts = [
 
     <section class="page-section about-proof" data-about-section="proof">
       <SectionHeader
-        eyebrow="Proof"
         title="Selected projects"
-        description="Recent systems I have built, shipped, and documented with their real constraints and tradeoffs."
+        description="See what I built, why I chose each approach and where it falls short."
       />
       <div class="proof-register">
         {featuredStudies.map((study, index) => (
           <article class="proof-record">
             <div class="proof-record__meta">
-              <span>0{index + 1}</span>
+              <img class="pixel-art" width="104" height="73" alt="" loading="lazy" src={`/after-hours/cover${index}.png`} />
               <span>{study.eyebrow}</span>
             </div>
             <div>
@@ -140,8 +127,7 @@ const speakingArtifacts = [
 
     <section class="page-section about-speaking" data-about-section="speaking">
       <SectionHeader
-        eyebrow="Speaking & teaching"
-        title="Workshops, talks, and walkthroughs."
+        title="Teaching & speaking"
         description="Community sessions, campus webinars, and recorded walkthroughs from mentoring 1,500+ developers."
       />
       <div class="speaking-grid">
@@ -174,10 +160,9 @@ const speakingArtifacts = [
     <section class="accent-cta" data-about-section="writing">
       <div>
         <p class="eyebrow">Writing and teaching</p>
-        <h2>I explain what I build.</h2>
+        <h2>From my notebook</h2>
         <p>
-          Good engineering scales through shared understanding. Writing and workshops are part of how
-          I make technical decisions easier for other people to inspect.
+          These are a few of the engineering questions I’ve explored in my writing.
         </p>
       </div>
       <div class="writing-list">
@@ -331,7 +316,7 @@ const speakingArtifacts = [
     align-items: center;
     margin-block: clamp(4rem, 9vw, 7rem);
     border: 1px solid var(--color-card-border);
-    border-radius: 12px;
+    clip-path:var(--pixel-cut);
     background: var(--color-accent);
     padding: clamp(1.5rem, 4vw, 3rem);
     color: var(--color-accent-foreground);
@@ -349,9 +334,7 @@ const speakingArtifacts = [
 
   .speaking-card {
     margin: 0;
-    border: 1px solid var(--color-card-border);
-    border-radius: 8px;
-    background: var(--color-surface-raised);
+    border-top:1px solid var(--color-card-border);
     overflow: hidden;
   }
 
@@ -395,9 +378,7 @@ const speakingArtifacts = [
     display: grid;
     gap: 0.3rem;
     padding: 0.95rem 1rem;
-    border: 1px solid var(--color-card-border);
-    border-radius: 8px;
-    background: var(--color-surface-raised);
+    border-top:1px solid var(--color-card-border);
     color: var(--color-text-primary);
     text-decoration: none;
     transition: border-color 150ms ease;

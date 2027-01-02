@@ -681,43 +681,6 @@
     align-items: center;
     gap: 9%;
   }
-  .portrait {
-    position: relative;
-    display: block;
-    isolation: isolate;
-    overflow: hidden;
-    width: 100%;
-    aspect-ratio: 1;
-  }
-  .portrait img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    image-rendering: auto;
-  }
-  .portrait .print {
-    position: absolute;
-    top: 0;
-    left: 0;
-    image-rendering: pixelated;
-    transition: clip-path 0.52s var(--motion-ease-out);
-    clip-path: inset(0);
-  }
-  .portrait:has(button[aria-pressed='true']) .print {
-    clip-path: inset(0 0 100%);
-  }
-  .portrait > button {
-    position: absolute;
-    bottom: 14px;
-    left: 14px;
-    display: flex;
-    align-items: center;
-    gap: 0.7em;
-    background: var(--color-bg);
-    font-weight: 800;
-    font-size: 14px;
-    padding: 10px 14px;
-  }
   .bio p {
     font-size: clamp(17px, 1.3vw, 20px);
     margin-top: 1.1em;
@@ -1031,9 +994,6 @@
     .intro {
       top: 50%;
     }
-  }
-  .portrait > button {
-    padding: 12px 15px;
   }
   @media (max-width: 560px) {
     #writing h2 {

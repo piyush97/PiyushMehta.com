@@ -99,7 +99,7 @@ export const prerender = true;
   }
 
   .accent-cta h2 {
-    font-size: clamp(2.1rem, 4vw, 3.35rem);
+    font:400 clamp(2.8rem,5vw,4.2rem)/.95 var(--font-display);
     line-height: 1.05;
   }
 
@@ -116,38 +116,21 @@ export const prerender = true;
     margin-top: 2rem;
   }
 
-  .video-card {
-    border: 1px solid var(--color-card-border);
-    border-radius: 8px;
-    background: var(--color-surface-raised);
-  }
-
-
-
-  .page-section {
-    padding-block: clamp(3rem, 7vw, 5rem) 0;
-  }
-
-  .video-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-  }
-
-  .video-card {
-    overflow: hidden;
-  }
-
+  .video-grid {display:grid;gap:clamp(1.5rem,4vw,3.25rem)}
+  .video-card {border-top:1px solid var(--color-card-border);padding-top:1.75rem;display:grid;align-items:center;grid-template-columns:minmax(0,.75fr) minmax(0,1fr);gap:clamp(1rem,4vw,3rem)}
+  .video-card > a {overflow:hidden}
+  .video-card > a:focus-visible {outline-offset:3px}
+  .video-card > a:hover img {transform:scale(1.035)}
   .video-card img {
     display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    background: var(--color-darker);
+    background:var(--color-darker);transition:transform .3s var(--motion-ease-out);
   }
 
   .video-card div {
-    padding: 1.1rem;
+    min-width:0;
   }
 
   .video-card span,
@@ -162,7 +145,7 @@ export const prerender = true;
 
   .video-card h2 {
     margin-top: 0.55rem;
-    font-size: 1.1rem;
+    font-size:clamp(1.5rem,2.35vw,2.15rem);
     line-height: 1.25;
   }
 
@@ -186,7 +169,7 @@ export const prerender = true;
     gap: 1.5rem;
     margin-block: clamp(3rem, 7vw, 5rem);
     border: 1px solid var(--color-card-border);
-    border-radius: 12px;
+    clip-path:var(--pixel-cut);
     background: var(--color-accent);
     padding: clamp(1.5rem, 4vw, 3rem);
   }
@@ -218,18 +201,15 @@ export const prerender = true;
   }
 
   @media (max-width: 960px) {
-    .page-hero,
     .accent-cta {
       grid-template-columns: 1fr;
     }
 
-    .video-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+
   }
 
   @media (max-width: 640px) {
-    .video-grid {
+    .video-card {
       grid-template-columns: 1fr;
     }
   }

@@ -1,13 +1,9 @@
 ---
-import portrait from '../../images/responsive/piyush-devfest-960.webp';
+import SpeakerPortrait from '../SpeakerPortrait.astro';
 ---
  <section class="band" id="about" aria-labelledby="about-heading">
     <div class="bound bio">
-      <div class="portrait" >
-        <img src={portrait.src} loading="lazy" width="640" height="640" alt="Piyush Mehta speaking on stage at a developer conference">
-        <img src="/after-hours/talk.png" width="210" height="210" alt="" class="print" loading="lazy">
-        <button type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#repeat"/></svg> <span>See original</span></button>
-      </div>
+      <SpeakerPortrait />
       <div>
         <h2 id="about-heading">About me</h2>
         <p>I’m Piyush, a senior software engineer in Toronto. At Tundra Technical Solutions, I build tools that help teams find and use information across their own systems.</p>

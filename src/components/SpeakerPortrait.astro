@@ -1,0 +1,34 @@
+---
+import portrait from '../images/responsive/piyush-devfest-960.webp';
+
+interface Props {
+  original?: boolean;
+}
+const {original=false} = Astro.props;
+---
+<div class="portrait">
+  <img src={portrait.src} loading={original?'eager':'lazy'} width="640" height="640" alt="Piyush Mehta speaking on stage at a developer conference" />
+  <img src="/after-hours/talk.png" width="210" height="210" alt="" class="print" loading="lazy" />
+  <button type="button" data-portrait-toggle aria-pressed={original?'true':'false'}>
+    <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M1 3h2v2h2V3h8v2h2v4h-2V6H7v2H5v2H3V8H1zM1 11h2v1h10v-1h2v2h-2v1H3v-1H1z"/></svg>
+    <span>{original?'Pixel art':'See original'}</span>
+  </button>
+</div>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const button = document.querySelector<HTMLButtonElement>('[data-portrait-toggle]');
+    if (!button) return;
+    button.onclick = () => {
+      const original = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed',String(original));
+      const text = button.querySelector('span');
+      if (text) text.textContent = original?'Pixel art':'See original';
+    };
+  });
+</script>
+<style>
+
+  button:hover {color:var(--color-accent)}
+  button svg {width:1em; height:1em;fill:currentColor}
+  @media (prefers-reduced-motion: reduce){.portrait .print {transition:none}}
+</style>

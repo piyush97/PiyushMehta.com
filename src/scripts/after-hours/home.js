@@ -21,16 +21,6 @@ export function initHome() {
   };
   clock();
   const clockTimer = setInterval(clock, 10000);
-  const photo = $('.portrait button');
-  photo.onclick = () => {
-    let value = photo.getAttribute('aria-pressed') !== 'true';
-    photo.setAttribute('aria-pressed', value);
-    photo.setAttribute(
-      'aria-label',
-      value ? 'Pixel art photograph' : 'See original DevFest photograph',
-    );
-    photo.querySelector('span').textContent = value ? 'Pixel art' : 'See original';
-  };
   const stock = [
     [
       'Cadence',
