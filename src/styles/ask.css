@@ -1,5 +1,3 @@
-/* Ask Piyush: split ledger. Left = conversation as a document; right = evidence rail.
-   Inherits Evidence Ledger tokens; no new palette. */
 .ask {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 19rem;
@@ -33,9 +31,10 @@
 }
 .ask__empty h2 {
   margin: 0 0 0.75rem;
-  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-size: clamp(1.6rem, 3.2vw, 2.25rem);
   font-weight: 800;
-  line-height: 1.02;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
   text-wrap: balance;
   color: var(--color-text-primary);
 }
@@ -145,7 +144,7 @@
   border-radius: 0.25rem;
 }
 .ask__a.is-active {
-  box-shadow: -1px 0 0 0 var(--color-accent);
+  border-left: 2px solid var(--color-accent);
   padding-left: 1rem;
   margin-left: -1rem;
 }
@@ -273,7 +272,7 @@
   position: static;
   padding: 0.9rem 1rem;
   border: 1px solid var(--color-card-border);
-  border-radius: 0.75rem;
+  border-radius: 3px;
   background: var(--color-surface-raised);
   transition: border-color 160ms ease-out;
 }
@@ -282,11 +281,12 @@
     position: sticky;
     bottom: 0.75rem;
     z-index: 10;
-    box-shadow: 0 -16px 24px -12px rgba(var(--color-bg-rgb), 0.92);
+    border-top: 2px solid var(--color-input-border);
   }
 }
 .ask__composer:focus-within {
-  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
 }
 .ask__composer textarea {
   width: 100%;
@@ -345,13 +345,18 @@
   cursor: pointer;
   transition: filter 160ms ease-out;
 }
+.ask__send:not(:focus-visible, :disabled) {
+  clip-path: var(--pixel-cut);
+  border-radius: 0;
+  border-bottom: 4px solid var(--color-accent-darker);
+}
 .ask__send:hover:not(:disabled) {
   filter: brightness(0.94);
 }
 .ask__send:disabled {
   background: transparent;
   color: var(--color-text-secondary);
-  box-shadow: inset 0 0 0 1px var(--color-card-border);
+  border: 1px solid var(--color-card-border);
   cursor: not-allowed;
 }
 
@@ -367,11 +372,8 @@
 }
 .ask__rail h2 {
   margin: 0 0 1rem;
-  font-size: var(--text-xs);
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
+  font: 400 2.15rem/1 var(--font-display);
+  color: var(--color-text-primary);
 }
 .ask__rail h3 {
   margin: 1.75rem 0 0.6rem;
@@ -415,7 +417,7 @@
   display: grid;
   place-items: center;
   border: 1px solid var(--color-card-border);
-  border-radius: 50%;
+  border-radius: 2px;
   color: var(--color-accent-foreground);
   transition:
     background-color 240ms ease-out,
@@ -530,15 +532,10 @@
   }
 }
 @keyframes ask-ring {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(var(--color-accent-rgb), 0.5);
-  }
   50% {
-    box-shadow: 0 0 0 5px rgba(var(--color-accent-rgb), 0);
+    transform: scale(0.83);
   }
 }
-
 /* Mobile evidence disclosure: hidden on desktop, shown below 900px */
 .ask__mobile-evidence {
   display: none;
