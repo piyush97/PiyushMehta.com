@@ -64,7 +64,6 @@ export function initWorld(home, signal) {
     hearts = 0;
   const q = Math.round,
     sin = Math.sin,
-    cos = Math.cos,
     PI = Math.PI;
   function line(c, x1, y1, x2, y2, color, k = 1) {
     c.fillStyle = color;

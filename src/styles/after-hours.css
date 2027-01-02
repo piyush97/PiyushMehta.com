@@ -195,19 +195,6 @@
     color: var(--color-text-primary);
     animation-delay: -1.5s;
   }
-  @keyframes shimmer {
-    0%,
-    100% {
-      transform: scale(1);
-    }
-    45% {
-      transform: scale(0.62);
-      opacity: 0.88;
-    }
-    55% {
-      transform: scale(1.07);
-    }
-  }
   .intro p,
   .intro a:not(.tile),
   .tools a,
@@ -344,14 +331,6 @@
     background: var(--color-accent);
     animation: ambient 0.75s ease-in-out infinite alternate;
   }
-  @keyframes ambient {
-    to {
-      height: 18%;
-    }
-    from {
-      height: 94%;
-    }
-  }
   .pause {
     margin-right: -12px;
   }
@@ -431,14 +410,6 @@
   article {
     padding-top: 28px;
     animation: read-in 0.45s var(--motion-ease-out) both;
-  }
-  @keyframes read-in {
-    from {
-      transform: translateY(8px);
-    }
-    to {
-      transform: translateY(0);
-    }
   }
   h3 {
     color: inherit;
@@ -999,5 +970,37 @@
     #writing h2 {
       font-size: clamp(30px, 8.4vw, 46px);
     }
+  }
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.62);
+    opacity: 0.88;
+  }
+  55% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes ambient {
+  to {
+    height: 18%;
+  }
+  from {
+    height: 94%;
+  }
+}
+
+@keyframes read-in {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: translateY(0);
   }
 }

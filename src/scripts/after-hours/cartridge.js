@@ -41,7 +41,10 @@ export function initCartridge(home, stock, initial, signal) {
   }
   function minted(group, points, depth, bevel, mat, z) {
     const shape = new T.Shape();
-    for (const [i, p] of points.entries()) i ? shape.lineTo(...p) : shape.moveTo(...p);
+    for (const [i, p] of points.entries()) {
+      if (i === 0) shape.moveTo(...p);
+      else shape.lineTo(...p);
+    }
     shape.closePath();
     const geo = new T.ExtrudeGeometry(shape, {
       depth,

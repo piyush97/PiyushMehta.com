@@ -239,7 +239,9 @@ export function initHome() {
   document.addEventListener(
     'visibilitychange',
     () => {
-      if (ac && active) document.hidden ? ac.suspend() : ac.resume();
+      if (!ac || !active) return;
+      if (document.hidden) void ac.suspend();
+      else void ac.resume();
     },
     { signal },
   );
