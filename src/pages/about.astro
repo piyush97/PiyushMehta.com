@@ -3,7 +3,7 @@ import PixelArrow from '../components/PixelArrow.astro';
 import { projectArt } from '../utils/project-art';
 import SpeakerPortrait from '../components/SpeakerPortrait.astro';
 import { Image } from 'astro:assets';
-import EditorialHeader from '../components/EditorialHeader.astro';
+import PageMasthead from '../components/PageMasthead.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import talk1 from '../images/talk1.webp';
 import talk2 from '../images/talk2.jpeg';
@@ -56,20 +56,20 @@ const speakingArtifacts = [
   type="website"
 >
   <div data-pagefind-body>
-    <EditorialHeader
-      class="page-hero"
+    <PageMasthead
+      class="editorial-header"
+      scene="about"
       title="Hi, I’m Piyush."
       description="I’m a software engineer in Toronto, Canada. I’ve spent more than five years building production software. At Tundra Technical Solutions I build web platforms and AI tools."
-      actions={[
-        { href: '/projects', label: 'See work' },
-        { href: '/resume', label: 'Read resume', variant: 'secondary' },
-        { href: '/uses', label: 'What I use', variant: 'secondary' },
-      ]}
-      asideLabel="DevFest portrait"
       pagefindTitle="title"
     >
-      <div slot="aside"><SpeakerPortrait original /></div>
-    </EditorialHeader>
+      <div class="about-actions">
+        <a class="btn-primary" href="/projects">See work <PixelArrow /></a>
+        <a class="btn-secondary" href="/resume">Read resume <PixelArrow /></a>
+        <a class="btn-secondary" href="/uses">What I use <PixelArrow /></a>
+      </div>
+      <SpeakerPortrait slot="portrait" original />
+    </PageMasthead>
 
     <section class="page-section about-focus" data-about-section="focus">
       <SectionHeader title="What I focus on" />
@@ -175,8 +175,14 @@ const speakingArtifacts = [
     padding-block: clamp(3.5rem, 8vw, 6.5rem) 0;
   }
 
+  .about-actions {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+  }
   .about-focus {
-    padding-top: 1rem;
+    padding-top: clamp(2rem, 4vw, 4rem);
   }
 
   .focus-register,

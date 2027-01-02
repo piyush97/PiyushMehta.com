@@ -1,90 +1,147 @@
 ---
 interface Props {
-  scene: 'projects' | 'writing' | 'lab' | 'search' | 'ask' | 'uses' | 'videos' | 'resume' | 'system' | 'mcp' | 'contact' | 'services' | 'lost';
+  scene: 'projects' | 'writing' | 'lab' | 'search' | 'ask' | 'uses' | 'videos' | 'resume' | 'system' | 'mcp' | 'contact' | 'services' | 'lost' | 'about';
 }
 const { scene } = Astro.props;
+const sunset = ['projects', 'contact', 'about', 'resume', 'videos', 'services'].includes(scene);
+const cabinets = [
+  { name: 'agentgate', slug: 'agentgate' },
+  { name: 'Cadence', slug: 'cadence' },
+  { name: 'Understory', slug: 'understory' },
+];
 ---
 
-<div class="scene-art" aria-hidden="true">
-  <img class="pixel-art" src={`/after-hours/scenes/${scene}.png`} width="256" height="152" alt="" />
+<div class="scene-art" data-room={scene} data-time={sunset ? 'dusk' : 'night'} data-pagefind-ignore>
+  <div class="room-view">
+    <div class="room-sky"></div>
+    <canvas class="pixel-art" width="400" height="244" data-window aria-hidden="true"></canvas>
+    <img class="room-layer pixel-art" src={`/after-hours/rooms/${scene}.png`} width="400" height="244" alt="" fetchpriority="high" />
+    <canvas class="pixel-art" width="400" height="244" data-desk aria-hidden="true"></canvas>
+    {scene === 'projects' && cabinets.map(({ name, slug }) => (
+      <a class="cabinet" href={`/projects/${slug}`} aria-label={`Open ${name} case study`}><span>Open {name}</span></a>
+    ))}
+    {scene === 'about' && <div class="photo"><slot /></div>}
+  </div>
+  <div class="room-controls" hidden>
+    {scene === 'writing' && <button type="button" data-rain aria-pressed="true">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1h6v2h2v2h2v5H1V5h2V3h2zM3 11h2v3H3zm4 1h2v4H7zm4-1h2v3h-2z"/></svg>Rain
+    </button>}
+    {scene === 'lab' && <button type="button" data-mix>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1h6v2h-1v4h1v2h2v2h1v4H2v-4h1V9h2V7h1V3H5zm2 2v5H6v2h4V8H9V3z" fill-rule="evenodd"/></svg>Mix colours
+    </button>}
+    <button type="button" data-light>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path class="moon" d="M5 1h3v2H6v4h2v2h2v1h4V8h1v4h-2v2h-3v1H6v-1H4v-2H2v-2H1V6h1V4h1V2h2zm6 0h1v2h2v1h-2v2h-1V4H9V3h2z"/><path class="sun" d="M7 0h2v3H7zM0 7h3v2H0zm13 0h3v2h-3zM7 13h2v3H7zM5 5h6v6H5zM2 2h2v2H2zm10 0h2v2h-2zM2 12h2v2H2zm10 0h2v2h-2z"/></svg>
+      <span>{sunset ? 'Night' : 'Sunset'}</span>
+    </button>
+    <button type="button" data-motion aria-label="Pause motion">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path class="pause" d="M3 2h4v12H3zm6 0h4v12H9z"/><path class="play" d="M4 1h2v2h3v2h2v2h3v2h-3v2H9v2H6v2H4z"/></svg>
+    </button>
+  </div>
 </div>
+
+<script>
+  import { initRoom } from '../scripts/after-hours/room';
+  document.addEventListener('astro:page-load', initRoom);
+</script>
 
 <style>
   .scene-art {
     position: relative;
-    width: 100%;
-    max-width: 32rem;
-    justify-self: center;
+    align-self: end;
+    isolation: isolate;
+    container-type: inline-size;
+    min-width: 0;
   }
-  img {
-    width: 100%;
-    height: auto;
-  }
-  .scene-art::before,
-  .scene-art::after {
-    content: "";
+  .room-view { position: relative; aspect-ratio: 400/244; }
+  .room-sky, .room-sky::before, .room-layer, canvas {
     position: absolute;
-    left: 16.6%;
-    top: 16.5%;
-    background: var(--color-accent);
-    width: 2.6%;
-    aspect-ratio: 0.72;
-    clip-path: polygon(
-      40% 0,
-      60% 0,
-      60% 30%,
-      73% 30%,
-      73% 42%,
-      100% 42%,
-      100% 58%,
-      73% 58%,
-      73% 70%,
-      60% 70%,
-      60% 100%,
-      40% 100%,
-      40% 70%,
-      27% 70%,
-      27% 58%,
-      0 58%,
-      0 42%,
-      27% 42%,
-      27% 30%,
-      40% 30%
-    );
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    pointer-events: none;
   }
-  .scene-art::after {
-    left: 83.3%;
-    top: 12.7%;
-    width: 2.3%;
+  .room-sky, .room-sky::before {
+    background: url('/after-hours/rooms/night.webp') center top / 100% auto no-repeat;
+  }
+  .room-sky::before {
+    content: '';
+    background-image: url('/after-hours/rooms/dusk.webp');
+    opacity: 0;
+  }
+  [data-time="dusk"] .room-sky::before { opacity: 1; }
+  .photo {position:absolute; top:16.8%; left:34.5%; width:33%;}
+  .photo :global(.portrait) {overflow:visible;}
+  .photo :global(.portrait > button) {
+    left: 50%;
+    top: calc(100% + 1.5cqw);
+    bottom: auto;
+    transform: translateX(-50%);
+    padding: 0.25rem 0.8rem;
+    white-space: nowrap;
+    clip-path: var(--pixel-cut);
+  }
+  .photo :global(.portrait > button:focus-visible) {clip-path: none;}
+  .cabinet {
+    position: absolute;
+    top: 24%;
+    height: 60%;
+    left: 10%;
+    width: 21%;
+    display: grid;
+    place-items: center;
+  }
+  .cabinet:nth-of-type(2) {top: 7%; height: 81%; left: 31%; width: 34%;}
+  .cabinet:nth-of-type(3) {top: 24%; height: 60%; left: 65%; width: 25%;}
+  .cabinet span {
+    opacity: 0;
+    white-space: nowrap;
+    color: var(--scene-ink);
+    background: var(--scene-gold);
+    font: 800 clamp(0.78rem, 2.1cqw, 1rem)/1 var(--font-sans);
+    padding: 0.7em 0.85em;
+    clip-path: var(--pixel-cut);
+    transition: opacity 140ms;
+  }
+  .cabinet:is(:hover,:focus-visible) {z-index: 1;}
+  .cabinet:is(:hover,:focus-visible) span { opacity: 1; }
+  .room-controls:not([hidden]) {
+    position: absolute;
+    display: flex;
+    right: clamp(0.65rem, 4cqw, 3rem);
+    bottom: 0;
+    background: var(--scene-ink);
+    padding: 0.15rem 0.35rem;
+    gap: 0.25rem;
+    clip-path: var(--pixel-cut);
+  }
+  .room-controls:focus-within {clip-path:none;}
+  .room-controls button {
+    display: inline-flex;
+    align-items:center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 0.7rem;
+    font: 800 0.9rem/1 var(--font-sans);
+    color: var(--scene-paper);
+  }
+  .room-controls button:focus-visible {outline-offset: -3px;}
+  .room-controls svg {width: 16px; height: 16px; fill: var(--scene-gold);}
+  .room-controls button:hover {color:var(--scene-gold);}
+  [data-time="dusk"] .sun, [data-time="night"] .moon,
+  [data-paused="true"] .pause, [data-paused="false"] .play {display:none;}
+  [data-rain][aria-pressed="false"] {text-decoration:line-through;}
+  @container (max-width: 660px) {
+    .room-view {margin-bottom: 1.75rem;}
+    .room-controls:not([hidden]) {right: 0.4rem; padding-block:0; gap:0;}
+    .room-controls button { font-size: 0.83rem; padding-inline: 0.5rem; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .scene-art::before,
-    .scene-art::after {
-      animation: twinkle 1.7s steps(4) 2;
-    }
-    .scene-art::after {
-      animation-delay: 0.6s;
-    }
-    .scene-art:hover img {
-      animation: lift 0.38s steps(4);
-    }
-  }
-  @keyframes twinkle {
-    45% {
-      transform: scale(0.25);
-    }
-    65% {
-      transform: scale(1.4);
-    }
-  }
-  @keyframes lift {
-    50% {
-      transform: translateY(-4px);
-    }
+    [data-paused="false"] .room-sky::before { transition: opacity 0.65s steps(8); }
   }
   @media print {
-    .scene-art {
-      display: none;
-    }
+    .scene-art {display: none;}
   }
 </style>

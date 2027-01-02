@@ -50,9 +50,10 @@ const legacyCaseSlugs = [
       scene="projects"
       title="Project library"
       titleId="work-title"
-      description="Explore the decisions behind my projects, from finding a quote in a meeting to catching a skipped test in a pull request."
+      description="Pick an arcade screen to open a project, or browse every case study below."
     >
     <p class="work-lead__links">
+      <a href="#case-index-heading">Browse projects</a>
       <a href="/contact-me">Discuss a system</a>
       <a href="/resume">View resume</a>
     </p>
@@ -213,9 +214,6 @@ const legacyCaseSlugs = [
     margin-inline: auto;
   }
 
-  .work-lead {
-    padding-top: clamp(1.65rem, 4vw, 3.5rem);
-  }
   .work-lead__links {
     display: flex;
     flex-wrap: wrap;
@@ -252,6 +250,7 @@ const legacyCaseSlugs = [
   }
 
   .case-index__head h2 {
+    scroll-margin-top: 5rem;
     margin: 0;
     color: var(--color-text-primary);
     font: 400 clamp(2.5rem, 4.7vw, 3.4rem)/1 var(--font-display);

@@ -76,7 +76,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
   .not-found {
     width: min(1120px, calc(100% - 2rem));
     margin-inline: auto;
-    padding-block: clamp(3rem, 7vw, 6rem);
+    padding-bottom: clamp(3rem, 7vw, 6rem);
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
